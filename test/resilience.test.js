@@ -42,8 +42,14 @@ function client(hello) {
   });
 }
 
+// Every server this file starts is killed when the file ends, however a test
+// ends. An assertion that failed before its own server.kill() used to leave the
+// child running, and the test process waited on it for ever (audit TST-07).
+const spawned = new Set();
+test.after(() => { for (const s of spawned) { try { s.kill('SIGKILL'); } catch { /* already gone */ } } });
+
 function boot(resume) {
-  return spawn(process.execPath, ['server.js'], {
+  const child = spawn(process.execPath, ['server.js'], {
     cwd: ROOT,
     env: {
       ...process.env,
@@ -57,6 +63,8 @@ function boot(resume) {
     },
     stdio: 'ignore',
   });
+  spawned.add(child);
+  return child;
 }
 
 async function waitUp() {

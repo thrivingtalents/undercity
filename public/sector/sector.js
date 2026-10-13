@@ -778,7 +778,9 @@
     if (wf.loaned > 0) extra.push(`LOANED OUT ${wf.loaned}`);
     if (wf.borrowed > 0) extra.push(`BORROWED ${wf.borrowed}`);
     // Brownout holds crew back without injuring anyone; say so.
-    const held = (Number(wf.active) || 0) + (Number(wf.borrowed) || 0) - (Number(wf.available) || 0);
+    // The brownout's own hold, from the server — the old sum counted borrowed
+    // workers twice and called an upgrade crew "held by the brownout" (audit ECO-09).
+    const held = Number(wf.brownout_held ?? 0) || 0;
     if (held > 0 && mine.brownout) extra.push(`HELD BACK ${held} (BROWNOUT)`);
     setText($('wf-extra'), extra.join(' · '));
     show($('wf-extra'), extra.length > 0);

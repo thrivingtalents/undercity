@@ -35,12 +35,18 @@ function makeAgent() {
   };
 }
 
+// Every server this file starts dies with the file, however a test ends (audit TST-07).
+const spawned = new Set();
+test.after(() => { for (const s of spawned) { try { s.kill('SIGKILL'); } catch { /* already gone */ } } });
+
 function boot(dataDir, env = {}) {
-  return spawn(process.execPath, ['server.js'], {
+  const child = spawn(process.execPath, ['server.js'], {
     cwd: ROOT,
     env: { ...process.env, PORT: String(PORT), DATA_DIR: dataDir, MODE: 'hosted', ...env },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
+  spawned.add(child);
+  return child;
 }
 
 async function waitUp() {

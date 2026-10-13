@@ -1589,16 +1589,22 @@ setInterval(() => {
     const game = entry.game;
     try { game.tick(elapsed, now); } catch (err) { console.error('[tick] failed:', err); }
     const heartbeat = Number(game.cfg.broadcast_ms || 10000);
-    if (game.changed !== entry.lastChanged || now - (entry.lastBroadcast || 0) >= heartbeat) {
-      broadcast(entry);
-    } else {
-      flushStings(entry);
-    }
+    // One session's frame failing to build must not throw out of the timer and
+    // take every other session on the process with it (audit SRV-06).
+    try {
+      if (game.changed !== entry.lastChanged || now - (entry.lastBroadcast || 0) >= heartbeat) {
+        broadcast(entry);
+      } else {
+        flushStings(entry);
+      }
+    } catch (err) { console.error('[broadcast] failed:', err); }
   }
 }, tickMs);
 
 setInterval(() => {
-  for (const entry of registry.entries()) entry.log.writeSnapshot(entry.game.serialise());
+  for (const entry of registry.entries()) {
+    try { entry.log.writeSnapshot(entry.game.serialise()); } catch (err) { console.error('[snapshot] failed:', err); }
+  }
 }, rounds.defaults.snapshot_ms);
 
 setInterval(() => {
