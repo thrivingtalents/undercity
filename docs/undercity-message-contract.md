@@ -39,7 +39,7 @@ On websocket open, client sends `hello`; server replies `state` (full snapshot) 
 { "type": "welcome", "role": "sector", "sector": "POW", "server_time": "2026-09-14T09:02:11.482Z" }
 ```
 
-Rules: reject `control` without a matching token (closes socket). A second `control` connection is allowed (facilitator laptop dies mid-run — this must not be fatal). Sector clients reconnect freely; identity is the URL, there are no accounts or sessions.
+Rules: reject `control` without a matching token (closes socket). A second `control` connection is allowed (facilitator laptop dies mid-run — this must not be fatal). Sector clients reconnect freely; identity is the URL. (LAN mode has no accounts; hosted mode has facilitator accounts and per-session codes and tokens.) A socket says hello once: a second `hello` on the same socket is refused `already_identified` — reconnecting is a new socket. A hello refused `session_ended`, `unknown_session`, `unknown_sector` or `bad_token` is final, and clients stop retrying.
 
 **Heartbeat:** server pings every 20 s; client replies pong. Sector dashboard shows a small connection dot — amber on missed pong, red on disconnect, with "RECONNECTING". A frozen dashboard mid-crisis with no indicator is the worst possible failure mode in the room.
 
@@ -57,7 +57,7 @@ The only message that carries game state. Full snapshot every time.
   "mode": "PLAY",
   "round": "R2",
   "round_clock": { "status": "running", "running": true, "remaining_s": 1140, "duration_s": 900, "target_end_at": 1790000000000, "started_at": "…", "paused_at": null },
-  "council_clock": { "running": false, "remaining_s": 180 },
+  "council_clock": { "running": false, "remaining_s": 60 },
   "core_integrity": 74,
   "sectors": {
     "POW": {
@@ -178,12 +178,11 @@ Every message requires the token. Grouped by control-panel column (§6.3 of the 
 
 **Col 3 — Tempo**
 ```json
-{ "type": "set_round", "round": "R3" }
+{ "type": "set_round", "round": "R3" }       // routed through activate_round (billed and refreshed like NEXT ROUND); unknown → error
 { "type": "clock", "action": "start" }        // start (= resume) | pause | end | add | set, with "seconds" | reset
 { "type": "set_mode", "mode": "COUNCIL" }     // = call_council: the one-minute discussion clock
 { "type": "announce", "text": "Core output dropping to 60 percent." }
 { "type": "sting", "sound": "klaxon" }        // klaxon | chime | silence
-{ "type": "breather", "on": true }            // pauses ALL decay and clocks
 ```
 
 **Col 4 — Observation pad.** Removed from the console on 2026-09-28: there is
@@ -216,7 +215,7 @@ Log every: fault fired/resolved/cleared, every submit (accepted *and* rejected �
 
 ## 6. Build order for Claude Code
 
-1. **Server skeleton** — Express + `ws`, load the three JSON fixtures, in-memory state, 10 s decay tick, snapshot to disk every 10 s, `runlog.jsonl` appender.
+1. **Server skeleton** — Express + `ws`, load the three JSON fixtures, in-memory state, 1 s decay tick, snapshot to disk every 10 s, `runlog.jsonl` appender.
 2. **`hello`/`state` loop + visibility filter** — get the filtering right here; retrofitting it later means auditing every view.
 3. **Sector dashboard** — three columns per spec §6.1. Test against F-201 (two valid codes) and a fault whose `valid_codes` you empty by hand (the false-alarm shape) before building anything else.
 4. **Control panel** — ugly is fine, complete is not. Runbook column first.
@@ -260,12 +259,12 @@ The Admin page prompts for the token if the URL does not carry one.
 
 ```json
 {
-  "phase": "ROUND_2", "phase_name": "Round 2 — Interdependence",
+  "phase": "ROUND_2",
   "round": "R2", "round_name": "Interdependence", "round_length_s": 900,   // the round timer's full length — control frame only
   "round_clock":   { "status": "running", "running": true, "remaining_s": 1140, "duration_s": 900, "target_end_at": 1790000000000 },   // the ROUND TIMER; see §8.7
-  "council_clock": { "running": false, "remaining_s": 180 },
+  "council_clock": { "running": false, "remaining_s": 60 },
   "cycle": { "number": 3, "running": false },   // economy passes; no clock — see §8.7
-  "paused": false, "breather": false, "frozen": false,
+  "paused": false, "frozen": false,
   "core_output": 83, "core_integrity": 83,
   "city_stability": 71, "stability_mode": "auto",   // control frame ONLY — no participant frame carries an aggregate city figure (v15)
   "council": { "active": false, "count": 1, "order_submitted": false, "no_order": false, "started_at": null },
@@ -277,11 +276,11 @@ The Admin page prompts for the token if the URL does not carry one.
 }
 ```
 
-Phases: `SETUP ORIENTATION ROUND_1 ROUND_2 ROUND_3 DEBRIEF_1 AFTERSHOCK DEBRIEF_2 FINISHED`
+Phases: `ROUND_0 ROUND_1 ROUND_2 ROUND_3 ROUND_4 ROUND_5 ROUND_6 ROUND_7 ENDED` — each phase is its round; ENDED keeps the round the city ended in
 (`lib/rounds.json` → `phases[]`, each mapping to a round and a mode).
 
 **Clocks.** A clock's `running` is already false whenever the simulation is
-frozen (pause, breather, briefing). Clients count down locally between frames
+frozen (pause, briefing, end of simulation). Clients count down locally between frames
 with `Undercity.countdown(clock, frame.frozen)` and never past zero. The
 server ticks every second and broadcasts on change or every `broadcast_ms`.
 
@@ -397,8 +396,8 @@ vanishes while COM is DARK and `com_dark_hides_wall_detail` is on
 `round_number` and a `freshness` word per sector, and the `announcement`);
 `requests[]` and `transfers[]` are the open movement (§8.7). `feed[]` is the
 ticker filtered to public kinds, newest first, capped at `wall_feed_max`.
-`debrief` carries the Round 3 vs Aftershock comparison once the facilitator
-turns `wall_debrief` on. Never: real `inventory`, `city_stability` or any
+The Round 3 against Round 7 comparison lives in Admin › SESSION REVIEW, not
+on the wall. Never: real `inventory`, `city_stability` or any
 aggregate city figure, an answer key, a procedure, a flavour line.
 
 **Big Screen contract v15 (2026-09-18).** The wall is display-only and prints:
@@ -489,7 +488,6 @@ requires stock.
 { "type": "cycle", "action": "process" }   // the economy pass by hand; the old clock actions are refused
 { "type": "pause" }  { "type": "resume" }
 { "type": "fire_preset", "preset_id": "r2_wave_a" }
-{ "type": "fault_add_time", "sector": "POW", "fault_code": "F-201", "seconds": 60 }
 { "type": "adjust_integrity", "sector": "POW", "delta": -10 }
 { "type": "injure_worker", "sector": "POW", "count": 1 }   { "type": "recover_worker", "sector": "POW", "count": 1 }
 { "type": "set_core_output", "value": 60 }   { "type": "adjust_core", "delta": -10 }
@@ -525,8 +523,7 @@ requires stock.
 { "type": "agr_reroll" }                                        // logged as agr_admin_reroll
 { "type": "agr_activate", "card": "AGR_POWER_SURGE", "target": null, "force": true }   // agr_admin_force_activate
 { "type": "agr_card_enabled", "card": "AGR_RELIEF_CREW", "enabled": false }
-{ "type": "wall_debrief", "on": true }
-{ "type": "reset_run", "run_id": "…", "scenario_id": "haven9-hard", "confirm": true }
+{ "type": "reset_run", "run_id": "…", "scenario_id": "haven9-demo", "confirm": true }
 ```
 
 `set_mode: "COUNCIL"` still works and is equivalent to `call_council`.
@@ -1005,3 +1002,31 @@ correction_published/expired/broadcast_cleared/force_cleared/cancelled`; the
 analytics timeline carries them as kind `telemetry`, never as faults, with
 `time_until_com_broadcast_s`, `round_end_time` and the metric
 `com_communicated_before_expiry`.
+
+---
+
+## Refusals added by the 2026-10-13 audit
+
+Every one is an `error` frame (`{ "type": "error", "reason": … }`) or a
+result with `ok: false`, and none changes state.
+
+| reason | when |
+|---|---|
+| `run_ended` | any participant intent except `fault_open` / `agr_acknowledge_notice`, `call_council`, the round clock, `fire_fault`, `false_alert_fire`, AGR decisions — after END SIMULATION. `activate_round` to any round but the one the city ended in. |
+| `already_identified` | a second `hello` on a socket that already said who it is |
+| `unknown_sector` | a control intent naming a sector that is not one of the six (including `__proto__`, `constructor`) |
+| `invalid_time` | `clock` add / set with a value that is not a finite number of seconds |
+| `invalid_value` / `invalid_status` | a facilitator correction with a non-number, or a status other than ACTIVE / BROWNOUT / DARK (CRITICAL is derived, never set) |
+| `no_worker_to_injure` / `no_injured_worker` | `injure_worker` / `recover_worker` that would move nobody |
+| `unknown_phase` / `unknown_round` / `no_next_phase` | `set_phase`, `set_round`, `next_phase` with nothing to go to |
+| `use_end_simulation` | `set_mode ENDED` — the end is `end_simulation` |
+| `wrong_sector_for_fault` | `fire_fault` onto a sector whose binder does not hold the card |
+| `cannot_request_from_self` / `not_party` | a sector's `transfer_request` must be for itself, from another table |
+| `duplicate_request` / `too_many_open_requests` | the same open ask twice; twenty open asks from one table |
+| `regular_approvals_left` / `trn_health_too_low` | TRN's emergency valve while a regular approval is left, or when it would take Transport dark |
+| `sector_dark` | a dark AGR choosing or playing a card; a dark TRN answering a freight-slot proposal |
+| `agr_decision_pending` | `agr_reroll` while a freight-slot proposal is open |
+| `com_not_notified` / `com_unavailable` | a COM correction for an alert COM was never told of, or while COM is dark or blind |
+
+`admin_override` now answers `ok: false` with the inner intent's reason when
+that intent was refused, and writes no `admin_override` record for it.

@@ -67,13 +67,19 @@ const files = fs.readdirSync(KIT)
     };
   });
 
+// The same list the server checks at boot (lib/kit.js), so every content
+// file the kit was built from is fingerprinted — the reference chains and the
+// late shift included, which the manifest used to skip (audit CNT-01).
+const { CONTENT_FILES } = require('../../lib/kit');
+const { loadContent } = require('../../lib/content');
 const content = {};
-for (const f of ['faults.json', 'specs.json', 'sectors.json']) {
+for (const f of CONTENT_FILES) {
   const p = path.join(CONTENT, f);
   if (fs.existsSync(p)) content[f] = sha(p);
 }
 
-const faults = JSON.parse(fs.readFileSync(path.join(CONTENT, 'faults.json'), 'utf8'));
+// The whole deck the server plays, merged as the server merges it.
+const faults = loadContent(CONTENT).faults;
 
 const manifest = {
   generated_at: new Date().toISOString(),
@@ -88,6 +94,7 @@ const manifest = {
   counts: {
     faults: faults.faults.length,
     specs: faults.meta.spec_count,
+    sectors: Object.fromEntries([...new Set(faults.faults.map((f) => f.sector))].sort().map((s) => [s, faults.faults.filter((f) => f.sector === s).length])),
     documents: files.length,
   },
   files,

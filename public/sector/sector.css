@@ -295,7 +295,8 @@
 
 /* -- the NEW REQUEST form ---------------------------------------------------- */
 
-.rx-modal { background: rgba(6, 8, 10, 0.82); z-index: 55; }
+/* Under the PAUSED / DARK / ENDED overlays (z-index 50), never over them (audit UI-07). */
+.rx-modal { background: rgba(6, 8, 10, 0.82); z-index: 48; }
 .rx-form { width: min(420px, 92vw); display: flex; flex-direction: column; gap: 10px; padding: 18px 20px; text-align: left; }
 .rx-form .ptitle { font-size: 13px; letter-spacing: 0.2em; color: var(--ink); }
 .qty { display: flex; align-items: center; gap: 10px; }

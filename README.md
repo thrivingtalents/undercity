@@ -4,7 +4,7 @@ The game control system for the UNDERCITY crisis-leadership simulation: one
 server, three synchronised screens, one live game state.
 
 Six sector tables (18–36 participants) keep an underground city alive through
-a four-round shift while a facilitator turns the pressure dials from a game
+an eight-round shift (Rounds 0–7) while a facilitator turns the pressure dials from a game
 master console. **The software is the world engine, not the product** — it
 creates time pressure, scarcity and visible consequences, and records what
 happened. The participants still talk, negotiate, walk, consult binders, sign
@@ -68,7 +68,7 @@ does not carry one.
 ```bash
 PORT=3000 FACILITATOR_TOKEN=haven9 MODE=lan node server.js
 RUNLOG_PATH=/media/usb/run.jsonl SNAPSHOT_PATH=/media/usb/snap.json MODE=lan node server.js   # log to a stick
-npm test                                                                            # ~160 tests
+npm test                                                                            # ~700 tests
 ```
 
 ### Demo scenario
@@ -81,13 +81,13 @@ npm run demo                 # DEMO_FAST=1 for a quicker run; DEMO_URL / DEMO_TO
 ```
 
 It resets the run to the **HAVEN-9 DEMO** scenario
-(`config/scenarios/haven9-demo.json`: a 90-second council,
-short deadlines, six sectors that start at visibly different integrity and
-stock, and an R2 script that fires itself) and walks the thirteen beats of
-spec §50 — normal state, fault, countdown, wrong code, lockout, correct code
-(stock deducted, +5 integrity), transfer stamped by TRN, integrity loss,
-CRITICAL, Council, Continuity Order, brownout, sector DARK, and the Round 3 vs
-Aftershock comparison on the wall. `DEMO_SCENARIO=haven9-standard` runs the
+(`config/scenarios/haven9-demo.json`: short round clocks and six sectors
+that start at visibly different integrity and stock) and walks the beats of
+spec §50 — normal state, fault, wrong code, lockout, correct code (materials
+spent, the fault's fixed reward paid), a request fulfilled and approved by
+TRN, healing by MED, integrity loss, CRITICAL, the Council's discussion
+clock, brownout, sector DARK, and the Round 3 against Round 7 table in Admin
+› SESSION REVIEW. Every fault is fired by hand, as in a real session. `DEMO_SCENARIO=haven9-standard` runs the
 same beats on the standard clocks. Demo values are demo values, not balance;
 pick HAVEN-9 STANDARD again (Admin → SETTINGS → RESET RUN WITH SCENARIO)
 before a real cohort.
@@ -127,15 +127,21 @@ npm start                                            # http://localhost:3000/adm
 
 ## How a round works
 
-1. **Phases.** `SETUP → ORIENTATION → ROUND_1 → ROUND_2 → ROUND_3 → DEBRIEF_1 →
-   AFTERSHOCK → DEBRIEF_2 → FINISHED` (`lib/rounds.json`). Each phase maps to a
-   round and a mode; every change is timestamped. Admin: START / PAUSE /
-   RESUME / END PHASE / NEXT PHASE. PAUSE freezes every timer (master clock,
+1. **Rounds.** `ROUND_0 → ROUND_1 → … → ROUND_7 → ENDED` (`lib/rounds.json`).
+   Each phase is its round; ENDED keeps the round the city ended in. Every
+   change is timestamped. Admin: NEXT ROUND / ‹ PREV / START / PAUSE / END
+   SIMULATION. A round is refreshed (allowances, AGR's hand, "this round"
+   effects ending, "next round" consequences landing) once, the first time the
+   city moves into it; going back or restarting a round reloads its timer and
+   nothing else. Leaving a round the room played (its timer was started)
+   charges that round's upkeep, once. PAUSE freezes every timer (master clock,
    fault countdowns, council, temporary effects) and the wall and
    sectors say SIMULATION PAUSED. RESUME continues from the exact remaining
    times. RESET requires confirmation.
-2. **Faults.** Admin fires one from the picker (one click), a preset ("ROUND 2
-   WAVE A", several faults with delays) or the round's **timeline**. The fault
+2. **Faults.** Every fault is fired by hand: from the library picker (one
+   click, onto the sector whose binder holds its card), or a beat of the
+   round's **timeline** the facilitator presses. A preset's delayed faults are
+   dropped and logged, never fired on their own. The fault
    appears on that sector's screen with its countdown, and as the wall's
    The card says what is wrong, how fast it bleeds and what it pays — never
    the crew, the materials, the procedure or where to look; the team finds
@@ -180,8 +186,8 @@ npm start                                            # http://localhost:3000/adm
    Admin v18 adds RESOURCE CONTROL in the sector drawer (a staged
    draft, one atomic apply with a reason, the real tray only) and a GAME
    TIMER popover on the one round clock (±1/±5 min, set MM:SS, reset to
-   the round default, timer-only pause) — 00:00 still moves nothing. Deadline reached → `EXPIRED`, an integrity penalty by severity, and
-   the fault stays solvable (all configurable).
+   the round default, timer-only pause) — 00:00 still moves nothing. A fault
+   has no deadline: decay is the only clock on it, and it stays solvable.
 3. **Round upkeep.** One clock: the round's. POW and WTR generate their own
    output by pressing **GENERATE** once a round (+3, straight into their real
    tray; halved in brownout, scaled by core output for POW). When a played
@@ -252,8 +258,7 @@ npm start                                            # http://localhost:3000/adm
 9. **Debrief.** Admin → DEBRIEF folds the log into per-round numbers (faults
    resolved, time to first action, average response, failed console entries,
    lockouts, transfers and their timing, critical entries, council decision
-   time) and a neutral Round 3 vs Aftershock table that can be put on the
-   wall. No winner is declared.
+   time) and a neutral Round 3 against Round 7 table. No winner is declared.
 
 The facilitator's eyes belong on the room: nothing on the Admin console is
 more than two clicks away and only destructive actions confirm.
@@ -286,9 +291,9 @@ The transfer and healing rules are these keys, all in the same place:
 | `require_supplier_acceptance` | `true` | Transport sees only what a supplier fulfilled |
 | `enforce_supplier_stock` | `true` | Stock is checked on fulfil and again at approval |
 | `insufficient_stock_behavior` | `refuse` | `legacy_partial_if_supported` restores the old part-delivery |
-| `expire_pending_requests_on_round_change` | `true` | Unanswered asks die at the round boundary |
-| `expire_pending_transfers_on_round_change` | `true` | Unapproved transfers die at the round boundary |
-| `expire_pending_healing_on_round_change` | `true` | Unhealed requests die at the round boundary |
+| `expire_pending_requests_on_round_change` | `false` | When on, unanswered asks expire at the round change |
+| `expire_pending_transfers_on_round_change` | `false` | When on (and carrying is off), unapproved transfers expire at the round change; otherwise they carry over marked DELAYED |
+| `expire_pending_healing_on_round_change` | `false` | When on, unhealed requests expire at the round change |
 | `require_physical_transfer_chit` | `true` | No approval until Transport confirms the signed paper |
 | `allow_facilitator_force_transfer` | `true` | The facilitator may force an approval |
 | `allow_facilitator_force_heal` | `true` | The facilitator may force a heal |
@@ -344,7 +349,7 @@ lib/
   crisis.js              council, Continuity Order, rolling blackout, events, scheduled queue, timeline
   resolve.js             submit_code, in the contract's exact order (deduction is a switch)
   visibility.js          per-role filtering — THE SECURITY BOUNDARY
-  analytics.js           runlog.jsonl → per-round stats, Round 3 vs Aftershock comparison, timeline
+  analytics.js           runlog.jsonl → per-round stats, Round 3 vs Round 7 comparison, timeline
   log.js                 runlog.jsonl appender (+ round/phase context) and snapshot writer
   rounds.json            rounds and phases from spec §8
   db.js                  SQLite: facilitators, sessions, teams, scenarios
@@ -400,13 +405,13 @@ Migrations are additive and run at boot (`lib/db.js` → `migrate`).
 ## Adding faults, events, presets and timelines
 
 - **A new fault** starts in `tools/undercity-crossref-matrix.xlsx` (see *Content
-  pipeline* below), never in `content/faults.json`. Deadlines and injuries can
-  be set per fault there; a fault with no deadline gets the scenario's default
-  for its severity (`deadline_default_s`).
-- **Tuning one fault for a run** (deadline, expiry penalty, extra accepted
-  codes) is a scenario override — Admin → SETTINGS → *Fault overrides*, or
-  `fault_overrides: { "F-201": { "deadline_s": 480, "integrity_penalty": 10,
-  "extra_valid_codes": ["P-03-290"] } }` in the file. It applies to faults
+  pipeline* below), never in `content/faults.json`. Decay and injuries are set
+  per fault there. There are no fault deadlines: a `deadline_s` column is
+  exported but the engine ignores it — decay is the only clock on a fault.
+- **Tuning one fault for a run** (its decay, extra accepted codes) is a
+  scenario override — Admin → SETTINGS → *Fault overrides*, or
+  `fault_overrides: { "F-201": { "extra_valid_codes": ["P-03-290"] } }` in the
+  file (a `deadline_s` there is read and ignored: faults have no deadline). It applies to faults
   fired from then on. An extra code is added *beside* the content answer, never
   instead of it: that lets a facilitator honour a binder misprint mid-session
   without desynchronising paper from server, which is why the answer itself is

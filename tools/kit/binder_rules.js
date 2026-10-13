@@ -49,11 +49,14 @@ function buildRules() {
   const rounds = (roundsFile.rounds || []).map((r) => r.id);
   const roundNo = (id) => Number(String(id).replace(/^R/, ''));
   const disabled = new Set(d.agr_disabled_cards || []);
+  const withWhen = (l) => (l.when && l.when !== 'NOW' ? `${l.text} · ${agrCopy.timingLabel(l.when)}` : l.text);
   const cards = deck.cards.filter((c) => !disabled.has(c.id)).map((c) => {
     const s = agrCopy.agrCardSummary(c, {});
     return {
       id: c.id, title: c.title, risk: c.risk || null,
-      gain: s.gain.map((l) => l.text), trade_off: s.trade_off.map((l) => l.text),
+      // Each line keeps its timing (THIS ROUND, NEXT UPKEEP, NEXT 2 UPKEEPS…),
+      // as the console prints it — "+1 WATER UPKEEP" alone read as a one-off (audit AGR-12).
+      gain: s.gain.map(withWhen), trade_off: s.trade_off.map(withWhen),
       needs_trn: c.requires === 'TRN',
     };
   });

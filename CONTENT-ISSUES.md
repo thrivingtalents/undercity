@@ -204,7 +204,7 @@ and the export will now correctly refuse to run.
 - No duplicate spec values; the reserved value 290 does not appear in any spec table.
 - No ambiguous codes (no two faults in one sector share a resolution code).
 - Exactly one buried Appendix C spec per binder — `PC-1`, `WC-1`, `MC-1`, `TC-1`, `AC-1`, `CC-1`.
-- Both structural edge cases intact: `F-201` carries two valid codes, `F-210` carries zero.
+- Both structural edge cases intact: `F-201` carries two valid codes, `F-210` carries zero (since corrected: F-210 is a real fault with one code, P-04-452).
 - Discrepancy seed intact: `W4-3` Lower Reservoir = 340, flagged; big screen telemetry = 290.
 - 21 specs are unreferenced — intentional decoy rows, marked "decoy row" in the matrix.
 
@@ -238,7 +238,7 @@ The source is `tools/build_crossref.py`, which now refuses an uneven deck.
   They were a seeded shuffle, so any change to the deck would have reshuffled
   every binder's decoys. Same four rows per binder as before; the label reads
   "Not an AGR system fault" instead of "Not a AGR".
-- `lib/reward-pools.json` fault records are derived by the new
+- (Superseded 2026-09-29 by the fixed rewards in `lib/fault-rewards.json`; the files below no longer exist.) `lib/reward-pools.json` fault records were derived by the then-new
   `tools/build_reward_pools.js` (content + `difficultyFor()`; the derivation
   reproduces every pre-existing record). The tests check the records against
   `test/fixtures/fault-rewards-balance.json` instead of a file in Downloads.

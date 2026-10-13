@@ -33,4 +33,14 @@ function logEvents(game, ev) {
   return raw.split('\n').map((l) => JSON.parse(l)).filter((e) => !ev || e.ev === ev);
 }
 
-module.exports = { newGame, loadContent, rounds, logEvents };
+/**
+ * A port for a spawned test server. Each test file has its own base (3222…,
+ * all distinct modulo 16); the process id moves the whole set, so two suites
+ * running at once — or a stray server from an earlier run — no longer share a
+ * port and talk to each other's server (audit 2026-10-13, TST-02).
+ */
+function testPort(base) {
+  return base + (process.pid % 400) * 16;
+}
+
+module.exports = { newGame, loadContent, rounds, logEvents, testPort };

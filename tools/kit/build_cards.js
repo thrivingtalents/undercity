@@ -259,7 +259,7 @@ for (const f of deck) {
     : Object.entries(f.resources_required).map(([k, v]) => `${v}×${k}`).join(", ") + `  /  crew ${f.crew_required}`;
   const note = [
     f.facilitator_notes || "",
-    (f.injures_workforce && !/INJUR/i.test(f.facilitator_notes || "")) ? `INJURES ${f.injures_workforce} WORKFORCE → tokens to MED` : "",
+    (f.injures_workforce && !/INJUR/i.test(f.facilitator_notes || "")) ? `INJURES ${f.injures_workforce} WORKFORCE → tokens face down at the station` : "",
   ].filter(Boolean).join(" · ");
 
   const flag = f.false_alarm || (f.valid_codes.length > 1);

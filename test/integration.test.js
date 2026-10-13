@@ -15,7 +15,7 @@ const { spawn } = require('child_process');
 const WebSocket = require('ws');
 
 const ROOT = path.join(__dirname, '..');
-const PORT = 3222;
+const PORT = require('./helpers').testPort(3222);
 const TOKEN = 'test-token';
 const SECTORS = ['POW', 'WTR', 'MED', 'TRN', 'AGR', 'COM'];
 
@@ -255,10 +255,39 @@ test('a full R1→R4 dry run, six sectors on one server', async (t) => {
   });
 
   await t.test('a bad facilitator token is refused and the socket closed', async () => {
-    await assert.rejects(
-      () => client({ type: 'hello', role: 'control', token: 'wrong' }),
-      'a control client with the wrong token must never be welcomed'
-    );
+    // The refusal itself, not a timeout: the server answers bad_token and
+    // closes the socket, and no state frame ever arrives (audit TST-04 — this
+    // used to pass on the client's 5-second "never welcomed" timeout).
+    const seen = await new Promise((resolve, reject) => {
+      const ws = new WebSocket(`ws://localhost:${PORT}`);
+      const got = { messages: [], closed: false };
+      const timer = setTimeout(() => reject(new Error('the server neither refused nor closed')), 3000);
+      ws.on('open', () => ws.send(JSON.stringify({ type: 'hello', role: 'control', token: 'wrong' })));
+      ws.on('message', (raw) => got.messages.push(JSON.parse(raw.toString())));
+      ws.on('close', () => { clearTimeout(timer); got.closed = true; resolve(got); });
+      ws.on('error', reject);
+    });
+    assert.equal(seen.closed, true, 'the socket stayed open');
+    assert.ok(seen.messages.some((m) => m.type === 'error' && m.reason === 'bad_token'), 'no bad_token refusal arrived');
+    assert.ok(!seen.messages.some((m) => m.type === 'state'), 'a state frame reached an unauthorised control socket');
+  });
+
+  await t.test('a socket says who it is once: a second hello is refused (audit SEC-02)', async () => {
+    const spy = await client({ type: 'hello', role: 'sector', sector: 'POW' });
+    spy.ws.send(JSON.stringify({ type: 'hello', role: 'control', token: TOKEN }));
+    await wait(300);
+    assert.ok(spy.messages.some((m) => m.type === 'error' && m.reason === 'already_identified'), 'a second hello was accepted');
+    assert.ok(!spy.messages.some((m) => m.type === 'welcome' && m.role === 'control'), 'the socket became a control socket');
+    spy.ws.close();
+  });
+
+  await t.test('a sector named __proto__ never reaches the engine (audit SEC-03)', async () => {
+    say({ type: 'set_integrity', sector: '__proto__', value: 5 });
+    say({ type: 'set_status', sector: 'constructor', value: 'DARK' });
+    await wait(300);
+    const errs = control.messages.filter((m) => m.type === 'error' && m.reason === 'unknown_sector');
+    assert.ok(errs.length >= 2, 'the server did not refuse an inherited sector name');
+    for (const s of Object.values(control.state.sectors)) assert.notEqual(s.integrity, 5);
   });
 
   await t.test('runlog.jsonl is complete and timestamp-aligned', () => {

@@ -21,6 +21,8 @@
   let lastFrameAt = 0;   // performance.now() when the latest state frame arrived
   let serverOffsetMs = 0;   // the server's clock minus this machine's, from the latest frame
 
+  const TERMINAL = new Set(['session_ended', 'unknown_session', 'unknown_sector', 'unknown_role', 'bad_token']);
+
   function connect({ hello, onState, onMessage, onStatus }) {
     let ws = null;
     let backoff = RECONNECT_MIN_MS;
@@ -48,6 +50,14 @@
           msg = JSON.parse(event.data);
         } catch {
           return;
+        }
+        // The server refused who this screen says it is: the session has ended,
+        // the link is wrong, or the token is. Reconnecting cannot change that, so
+        // the screen stops retrying (and stops writing an auth_rejected line to
+        // the run log every five seconds) and says so (audit UI-09).
+        if (msg.type === 'error' && TERMINAL.has(msg.reason)) {
+          closedByUs = true;
+          setStatus(msg.reason === 'session_ended' ? 'ended' : 'refused');
         }
         if (msg.type === 'state') {
           lastFrameAt = performance.now();

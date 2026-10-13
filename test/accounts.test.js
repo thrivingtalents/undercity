@@ -11,7 +11,7 @@ const path = require('path');
 const { spawn } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
-const PORT = 3225;
+const PORT = require('./helpers').testPort(3225);
 const BASE = `http://localhost:${PORT}`;
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));

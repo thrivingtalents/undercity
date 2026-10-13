@@ -54,7 +54,7 @@
     const body = $('core-body');
     body.setAttribute('class', `core-body ${core < 30 ? 'critical' : core < 60 ? 'warn' : ''}`);
 
-    $('round').textContent = `CYCLE ${state.period_number}`;
+    $('round').textContent = `ROUND ${state.period_number ?? ''}`;   // screens say ROUND (audit UI-15)
     const clock = $('clock');
     clock.textContent = U.mmss(state.round_clock.remaining_s);
     clock.classList.toggle('low', state.round_clock.remaining_s <= 60 && state.round_clock.running);
@@ -170,8 +170,7 @@
     clock.textContent = U.mmss(remaining);
     clock.classList.toggle('low', remaining <= 60);
 
-    // R3's council is the triage vote; R2's is information pooling.
-    $('c-agenda').textContent =
-      state.round === 'R3' ? 'CONTINUITY ORDER DUE' : 'COUNCIL IN SESSION';
+    // The Council is one discussion timer (2026-09-29); there is no Continuity Order to announce (audit UI-15).
+    $('c-agenda').textContent = 'COUNCIL IN SESSION';
   }
 })();

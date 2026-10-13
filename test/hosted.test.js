@@ -15,7 +15,7 @@ const { spawn } = require('child_process');
 const WebSocket = require('ws');
 
 const ROOT = path.join(__dirname, '..');
-const PORT = 3224;
+const PORT = require('./helpers').testPort(3224);
 const BASE = `http://localhost:${PORT}`;
 const PASSWORD = 'test-password-123';
 

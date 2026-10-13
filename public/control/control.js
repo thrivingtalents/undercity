@@ -97,18 +97,25 @@
     onState: render,
     onStatus: (status) => {
       $('conn').dataset.status = status;
-      $('conn-text').textContent = status === 'live' ? 'LIVE' : status === 'stale' ? 'DELAYED' : 'RECONNECTING';
+      $('conn-text').textContent = status === 'live' ? 'LIVE' : status === 'stale' ? 'DELAYED'
+        : status === 'ended' ? 'SESSION ENDED' : status === 'refused' ? 'NOT AUTHORISED' : 'RECONNECTING';
     },
     onMessage: (msg) => {
       if (msg.type === 'error' && msg.reason === 'bad_token') {
         $('token-gate').classList.remove('hidden');
         $('token-error').classList.remove('hidden');
-        $('token-form').addEventListener('submit', (e) => {
-          e.preventDefault();
-          params.set('token', $('token-input').value.trim());
-          location.search = params.toString();
-        });
+        const form = $('token-form');
+        if (!form.dataset.bound) {
+          form.dataset.bound = '1';   // once, not once per refusal (audit UI-09)
+          form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            params.set('token', $('token-input').value.trim());
+            location.search = params.toString();
+          });
+        }
       }
+      if (msg.type === 'error' && msg.reason === 'run_ended') toast('THE SIMULATION HAS ENDED — resume its round with ‹ PREV to change anything');
+      if (msg.type === 'error' && msg.reason === 'invalid_time') toast('That time is not a number of seconds');
       if (msg.type === 'error' && msg.reason === 'round_already_active') toast('THAT ROUND IS ALREADY ACTIVE — press its button and confirm to restart it');
       if (msg.type === 'export_ready') window.open(msg.url, '_blank');
       if (msg.type === 'welcome' && msg.urls) urls = msg.urls;
@@ -298,7 +305,13 @@
   $('btn-prev-round').addEventListener('click', () => {
     const prev = prevPhase();
     if (!prev) return;
-    if (!confirm(`GO BACK TO ${roundLabel(prev)}?\n\nThat round's timer reloads at full length, READY. No fault is dealt or replayed; whatever is on the tables stays.`)) return;
+    // From the end, ‹ PREV resumes the round the city ended in — it never
+    // jumps to Round 7 and bills the round that was live (audit RND-01).
+    const resuming = state && state.mode === 'ENDED';
+    const ask = resuming
+      ? `RESUME ${roundLabel(prev)}?\n\nThe simulation leaves END and the city carries on from where it stood. Its timer stays where it stopped.`
+      : `GO BACK TO ${roundLabel(prev)}?\n\nThat round's timer reloads at full length, READY. No fault is dealt or replayed, no allowance is handed back; whatever is on the tables stays.`;
+    if (!confirm(ask)) return;
     send({ type: 'activate_round', round: prev.round });
   });
   /** The next round in the visible sequence, or null at the end of it. */
@@ -311,6 +324,8 @@
   /** The one before it. Going back arms that round's injects and resets nothing. */
   function prevPhase() {
     if (!state || !state.phases) return null;
+    // After END the way back is the round the city ended in, whatever the phase list says.
+    if (state.mode === 'ENDED') return state.phases.find((p) => p.round === state.round && p.number !== null && p.number !== undefined) || null;
     const i = state.phases.findIndex((p) => p.id === state.phase);
     return i > 0 ? state.phases[i - 1] : null;
   }
@@ -1353,6 +1368,7 @@
     const clk = state.council_clock || {};
     const active = !!c.active;
     $('btn-call-council').classList.toggle('hidden', active);
+    $('btn-call-council').disabled = state.mode === 'ENDED';   // the end is final (audit RND-02)
     $('council-live').classList.toggle('hidden', !active);
     $('council-qg').classList.toggle('on', active);
     if (!active) return;
@@ -1835,7 +1851,7 @@
         ${stat(fmtS(o.faults.avg_first_action_s), 'AVG TIME TO FIRST ACTION')}
         ${stat(fmtS(o.faults.avg_resolution_s), 'AVG RESPONSE')}
         ${stat(o.console.invalid_code, 'FAILED CONSOLE ENTRIES')}
-        ${stat(o.transfers.requested, 'TRANSFERS')}
+        ${stat(o.transfers.created, 'TRANSFERS')}
         ${stat(fmtS(o.transfers.avg_request_to_stamp_s), 'AVG TRANSFER TIME')}
         ${stat(o.sectors.critical_entries, 'CRITICAL ENTRIES')}
         ${stat(o.council.avg_time_used_s != null ? U.mmss(o.council.avg_time_used_s) : '—', 'COUNCIL DECISION')}
@@ -1844,7 +1860,7 @@
         <table><tr><th></th><th>${esc(cmpLabel(cmp.from))}</th><th>${esc(cmpLabel(cmp.to))}</th></tr>
         ${cmp.rows.map((r) => `<tr><td>${esc(r.label)}</td><td>${cell(cmp[cmp.from], r)}</td><td>${cell(cmp[cmp.to], r)}</td></tr>`).join('')}
         </table></div>
-      <div class="rounds-list">${Object.values(d.rounds).map((R) => `<details><summary>${R.round} — ${R.faults.fired} faults · ${R.faults.resolved} resolved · ${R.console.invalid_code} bad entries · ${R.transfers.requested} transfers · council ${R.council.called}${R.overrides ? ` · ${R.overrides} overrides` : ''}</summary>
+      <div class="rounds-list">${Object.values(d.rounds).map((R) => `<details><summary>${R.round} — ${R.faults.fired} faults · ${R.faults.resolved} resolved · ${R.console.invalid_code} bad entries · ${R.transfers.created} transfers · council ${R.council.called}${R.overrides ? ` · ${R.overrides} overrides` : ''}</summary>
         ${R.faults.list.map((f) => `<div class="dtl"><span class="t">${f.code} ${f.sector}</span><span>${f.outcome}</span><span>first ${fmtS(f.time_to_first_action_s)}</span><span>solve ${fmtS(f.time_to_resolution_s)}</span><span>${f.attempts} att</span>${f.cross_sector ? '<span>x-sector</span>' : ''}</div>`).join('')}
         ${R.transfers.list.map((t) => `<div class="dtl"><span class="t">${t.from}→${t.to}</span><span>${t.amount} ${t.resource}</span><span>${t.status}</span><span>stamp ${fmtS(t.request_to_stamp_s)}</span></div>`).join('')}
         ${R.council.list.map((c) => `<div class="dtl"><span class="t">council</span><span>${c.order ? c.order.join(' › ') : (c.order_submitted ? 'order' : 'no order')}</span><span>${fmtS(c.time_used_s)} used</span></div>`).join('')}

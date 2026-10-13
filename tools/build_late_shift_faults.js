@@ -188,7 +188,11 @@ for (const f of src.faults || []) {
     false_alarm: false,
     injures_workforce: 0,
     triggered_by: null,
-    facilitator_notes: (f.facilitator_notes || `${src.meta.section} · ${f.procedure}${proc.time_critical ? ' · TIME-CRITICAL' : ''}`) + overlaps.map((o) => ` · ${o}`).join(''),
+    // The section and the TIME-CRITICAL tag always lead the note; a fault's own
+    // note (an approved substitution) follows them instead of replacing them, so
+    // the answer key never loses the tag (audit 2026-10-13, CNT-06).
+    facilitator_notes: `${src.meta.section} · ${f.procedure}${proc.time_critical ? ' · TIME-CRITICAL' : ''}`
+      + (f.facilitator_notes ? ` · ${f.facilitator_notes}` : '') + overlaps.map((o) => ` · ${o}`).join(''),
     section: src.meta.section,
     recommended_from: src.meta.recommended_from,
     late_shift: true,

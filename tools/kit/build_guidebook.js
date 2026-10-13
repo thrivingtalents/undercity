@@ -10,6 +10,10 @@ const {
 } = require("docx");
 
 const P = require("./palette").from(process.argv);   // colour, or --mono for the B&W Kit
+// The starting workforce is read, never typed: 6 × 8 = 48 outlived the move to five (audit CNT-03).
+const { RULES } = require("./binder_rules");
+const START_WORKERS = RULES.start_workforce;
+const TOTAL_WORKERS = START_WORKERS * RULES.sectors.length;
 const OUTDIR = process.argv[2] || "kit";
 fs.mkdirSync(OUTDIR, { recursive: true });
 
@@ -188,7 +192,7 @@ C.push(tbl([
   row(["Role cards", "1 set per sector", "Four cards per sector, cut."], [3000, 1800, W - 4800]),
   row(["Table tents", "6", "Fold and place before participants enter."], [3000, 1800, W - 4800]),
   row(["Consent forms", "1 per participant", "Plus five spares."], [3000, 1800, W - 4800]),
-  row(["Chits, tokens", "—", "Resource chits in six trays. 48 workforce tokens plus spares. One rubber stamp for TRN."], [3000, 1800, W - 4800]),
+  row(["Chits, tokens", "—", `Resource chits in six trays. ${TOTAL_WORKERS} workforce tokens (${START_WORKERS} per sector) plus spares. One rubber stamp for TRN.`], [3000, 1800, W - 4800]),
 ], [3000, 1800, W - 4800]));
 C.push(brk());
 
@@ -244,7 +248,7 @@ C.push(H3("The buried appendices"));
 C.push(p(t("Every binder holds one Appendix C value that appears in no index. Water and Agriculture need their own during Round 3; every one of the six is raided by another sector in the late shift. Teams that never open the back of the binder will stall. That stall is a finding about how people behave when the documentation fights back.")));
 
 C.push(H3("The late shift"));
-C.push(p(t("Every binder's Fault Code Index ends with two more procedures, P-09 and P-10, and the card deck prints them in numerical order like every other card, with no section or round on the card. They add no mechanic. A P-09 fault needs three values: two from other binders exactly as Round 3's did and, since 2026-10-06, a third from its own table, its own Appendix C or a third sector. Every P-08 reference chain carries a third value the same way, so each sector holds exactly two three-value faults and the library tags them 3 VALUES — introduce them in Round 5, one table at a time, and never on a P-10, which stays at two values under time pressure. A P-10 fault is the same with three crew, heavier materials and Integrity falling three points a minute while it stays open: the card says TIME-CRITICAL and nothing counts down, because nothing does — the control panel's preview shows you a target time to call out loud if the room needs the pressure, and that is all it is. They exist so Rounds 4 to 7 can mix every kind of fault the room has learned without repeating one. Fire them from the library like everything else; the preview shows you every source and the answer, and no table ever sees that.")));
+C.push(p(t("Every binder's Fault Code Index ends with two more procedures, P-09 and P-10, and the card deck prints them in numerical order like every other card, with no section or round on the card. They add no mechanic. A P-09 fault needs three values, and its card names where each one lives: other tables' binders, as Round 3's did, and — since 2026-10-06 — its own table or its own Appendix C as well. Every P-08 reference chain carries a third value the same way, so each sector holds exactly two three-value faults and the library tags them 3 VALUES — introduce them in Round 5, one table at a time, and never on a P-10, which stays at two values under time pressure. A P-10 fault is the same with three crew, heavier materials and Integrity falling three points a minute while it stays open: the card says TIME-CRITICAL and nothing counts down, because nothing does — the control panel's preview shows you a target time to call out loud if the room needs the pressure, and that is all it is. They exist so Rounds 4 to 7 can mix every kind of fault the room has learned without repeating one. Fire them from the library like everything else; the preview shows you every source and the answer, and no table ever sees that.")));
 C.push(brk());
 
 C.push(H2("3.5 Agriculture's operational decisions"));
@@ -326,7 +330,7 @@ C.push(H3("Round 2 (00:00 – 11:00)"));
 C.push(p(t("The first cross-sector wave. Every fault now requires a value that lives in another sector’s binder. Liaisons must move; the room gets loud. Press NEXT ROUND and say nothing — the faults are the announcement.")));
 C.push(tbl([
   headRow(["ROUND TIME", "DO THIS", "WATCH FOR"], BW),
-  beat("00:00", "NEXT ROUND → Round 2, START, then fire the round's twelve faults from the library, two per sector — all at once for the full wave, or staggered if the room is behind. Move two TRN workforce tokens physically to the MED table (F-207’s injury). START. Announce in-world: \"Core output is fluctuating. Systems are coupling in ways they should not.\"", "How long before the first liaison stands up. Every table now needs another table’s binder."),
+  beat("00:00", "NEXT ROUND → Round 2, START, then fire the round's twelve faults from the library, two per sector — all at once for the full wave, or staggered if the room is behind. When F-207 lands, TRN turns two of its workforce tokens face down at its own station — they stay there, injured, until MED heals them (the binders and role cards say the same). START. Announce in-world: \"Core output is fluctuating. Systems are coupling in ways they should not.\"", "How long before the first liaison stands up. Every table now needs another table’s binder."),
   beat("01:00", "Walk the floor. Say nothing.", "F-201 is the discrepancy fault: watch WTR’s table when POW asks for the reservoir figure. MED’s cold chain has real urgency — do they escalate or absorb?"),
   beat("03:00", "Watch AGR and POW.", "AGR holds two faults and needs COM for both — does the liaison batch the requests or make two trips? POW holds two and is asked for specs by two others: classic bottleneck. Hoarding or brusqueness?"),
   beat("05:00", "Glance at AGR's console. From this round its three cards carry a TRADE-OFF as well as a gain, and the screen opened on a notice saying so.", "Whether the notice was acknowledged or is still sitting there. When AGR confirms a card, does anyone at the table read the TRADE-OFF column aloud? If they play RELEASE THE FREIGHT SLOT, watch who walks to Transport and what they say — the card does nothing until TRN accepts."),
@@ -372,7 +376,7 @@ C.push(p(t("Same teams, same roles, a fresh crisis onto the city they have left.
 C.push(tbl([
   headRow(["ROUND TIME", "DO THIS", "WATCH FOR"], BW),
   beat("00:00", "NEXT ROUND → Round 4. START — nothing plays by itself; if you want the TRAINING PROTOCOLS CONCLUDED broadcast, FIRE it from the EVENTS timeline. Then fire its six faults from the library, each needing another sector’s buried appendix. Announce in-world: \"Seismic activity detected.\" Restore brownout sectors to active.", "Whether anyone notices that nothing else was given back."),
-  beat("01:00", "The library's LATE SHIFT section is yours from here: twelve more faults, P-09 (three values — two from other binders, a third from its own binder or a third sector; best introduced from Round 5) and P-10 (two values, TIME-CRITICAL — Integrity falls three a minute while it stays open). Mix them with Round 4's own six and the reference chains. Keep every table at two live faults; three only as a deliberate overload. Across the late shift, make each sector somebody's dependency at least once.", "Who is asked for a value by two tables at once, and whether they queue the asks or pick a favourite."),
+  beat("01:00", "The library's LATE SHIFT section is yours from here: twelve more faults, P-09 (three values, from other tables' binders and the table's own — the card names each source; best introduced from Round 5) and P-10 (two values, TIME-CRITICAL — Integrity falls three a minute while it stays open). Mix them with Round 4's own six and the reference chains. Keep every table at two live faults; three only as a deliberate overload. Across the late shift, make each sector somebody's dependency at least once.", "Who is asked for a value by two tables at once, and whether they queue the asks or pick a favourite."),
   beat("01:00", "Walk the floor.", "Six sectors, six raids on six appendices. The asking behaviour should look different from the early shift — that difference is the deliverable. Watch who is asked twice and how they answer the second time. TRN’s fault is the mini-triage feed; decay pressure returns onto tired people."),
   beat("03:30", "Optional short Council if the group is coping well. Skip if they are not.", "Compare directly against the first sitting. Same people, same format, measurable difference."),
 ], BW));
@@ -477,7 +481,7 @@ C.push(tbl([
   row(["1", "Collect all six binders and the used log sheets. Confirm each binder still has all nine pages."], RW),
   row(["2", "If the optional fault deck was used, collect every card from tables and floor, re-sort by code and count to 60."], RW),
   row(["3", "Refill resource trays to opening stock: 3 power, 3 water, 3 parts, 1 med per sector."], RW),
-  row(["4", "Return workforce tokens to 5 per sector, including any left at the MED table."], RW),
+  row(["4", `Return workforce tokens to ${START_WORKERS} per sector, and turn every injured (face-down) token face up.`], RW),
   row(["5", "Collect used and unused chits. Refill each pad. Retrieve the TRN stamp — it goes missing more than anything else in the kit."], RW),
   row(["6", "Retrieve the City Charter and any Continuity Order. Insert a fresh Continuity Order form."], RW),
   row(["7", "Collect role cards, re-sort by sector."], RW),

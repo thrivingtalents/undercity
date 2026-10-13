@@ -238,7 +238,7 @@ test('a save writes the whole document or none of it', () => {
 // -- over the wire -------------------------------------------------------------
 
 test('the regions are public to read and gated to write', async (t) => {
-  const PORT = 3231;
+  const PORT = require('./helpers').testPort(3231);
   const BASE = `http://localhost:${PORT}`;
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'undercity-map-srv-'));
   const server = spawn(process.execPath, ['server.js'], {

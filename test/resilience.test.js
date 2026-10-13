@@ -15,7 +15,7 @@ const { spawn } = require('child_process');
 const WebSocket = require('ws');
 
 const ROOT = path.join(__dirname, '..');
-const PORT = 3223;
+const PORT = require('./helpers').testPort(3223);
 const TOKEN = 'test-token';
 
 // Own scratch files, so a stray server from another suite cannot overwrite

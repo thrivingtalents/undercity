@@ -360,7 +360,7 @@
         <!-- FALSE TELEMETRY (2026-10-06): shown while this editor is a correction for one of COM's private anomaly cards -->
         <div class="bc-correction" id="bc-correction" hidden></div>
         <input type="text" id="bc-head" maxlength="40" placeholder="Headline (40 characters)">
-        <textarea id="bc-msg" maxlength="180" rows="2" placeholder="Message (180 characters)"></textarea>
+        <textarea id="bc-msg" maxlength="160" rows="2" placeholder="Message (160 characters)"></textarea>
         <div class="agr-btns">
           <button type="button" class="primary" id="bc-publish">PUBLISH</button>
           <button type="button" class="ghost" id="bc-clear">CLEAR</button>
@@ -520,8 +520,8 @@
   </div>
 
   <div class="overlay pause-overlay" id="pause-overlay" hidden>
-    <div class="stencil pause">SIMULATION PAUSED</div>
-    <div class="overlay-sub">Every clock is frozen.</div>
+    <div class="stencil pause" id="pause-word">SIMULATION PAUSED</div>
+    <div class="overlay-sub" id="pause-sub">Every clock is frozen.</div>
   </div>
 
   <div class="sound-hint" id="sound-hint">🔈 CLICK ANYWHERE TO ENABLE SOUND</div>

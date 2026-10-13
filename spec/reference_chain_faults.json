@@ -154,7 +154,7 @@
       "sector": "TRN",
       "procedure": "P-08",
       "name": "Emergency tunnel routing blackout",
-      "flavour": "The beacons, the diversion and the emergency bus each want a figure, and none is a transport figure.",
+      "flavour": "The beacons, the diversion and the emergency bus each want a figure, and none of them is where you would look first.",
       "crew_required": 3,
       "resources_required": { "parts": 2, "power": 1 },
       "chains": [

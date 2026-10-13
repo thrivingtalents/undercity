@@ -11,7 +11,7 @@ Pipeline: matrix -> recalc -> export_faults.py (server JSON)
 Both branches read the SAME cells, so paper and server cannot disagree.
 
 The sector's self-guided operating manual (sections 1-11 of every binder)
-is NOT assembled here: tools/kit/binder_manual.js builds it from the scenario
+is NOT assembled here: tools/kit/binder_compact.js (with binder_rules.js) builds it from the scenario
 config, the engine's own modules and roles.json, and build_binders.js renders
 it in front of the reference pages this file produces. This file supplies the
 reference half: the fault index, the procedures, the specification tables, the
@@ -72,7 +72,7 @@ SECTOR_INFO = {
     },
 }
 
-# Opening stock and upkeep are no longer written here: binder_manual.js reads
+# Opening stock and upkeep are no longer written here: binder_rules.js reads
 # them from the scenario the kit is built for, so paper cannot drift from play.
 
 wb = load_workbook(XLSX, data_only=True)

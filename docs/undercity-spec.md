@@ -24,7 +24,7 @@ Corporate teams cannot see their own behaviour under pressure — domination, pa
 ### Locked design decisions (from design sessions)
 1. Hybrid format: physical sector tables + paper artifacts + digital dashboards + big screen.
 2. Facilitator-driven engine (Wizard-of-Oz): no automated cascade AI in MVP. A game master fires all events from a control panel.
-3. Four rounds, not three: R1 baseline → R2 interdependence → R3 triage climax → **debrief → R4 re-entry** with second measurement pass (pre/post delta is the flagship output).
+3. Eight rounds (since 2026-10-05): R0 onboarding, R1 baseline → R2 interdependence → R3 triage climax, then R4–R7 mixing every kind of fault the room has learned. The debrief compares Round 3 with Round 7 (the pre/post delta is the flagship output).
 4. No participant exile mechanics. Sacrifice decisions target fictional populations; personnel pressure via workforce reallocation only.
 5. Individual analytics go to the participant only; client organisation receives aggregate team patterns. PDPA consent form signed before play.
 6. Audio: one mic per sector table, post-hoc transcription; only headline metrics computed same-day for R4.
@@ -111,7 +111,7 @@ Cohort sizing: 3–6 participants per sector. 18 = minimum viable cohort; 36 = m
 - Selected faults injure 1–2 workforce (facilitator judgement): tokens go to MED's table and return after MED spends Med Supplies + 1 round.
 
 ### 3.5 The Council Meeting
-- Facilitator-triggered: big screen switches to COUNCIL MODE — 5:00 hard countdown, all liaisons + sector chiefs to the centre table, one dedicated centre-table mic.
+- Facilitator-triggered: a one-minute discussion timer (`council_clock_s`, 60 s; pause, ±0:30, reset, close) shows on every console — all liaisons + sector chiefs to the centre table, one dedicated centre-table mic. It triggers nothing at 00:00 (2026-09-29).
 - Used once in R2 (information pooling under time pressure) and once in R3 (the triage vote).
 - **This is the analytics centrepiece**: compressed, whole-group, high-stakes dialogue.
 
@@ -189,8 +189,8 @@ Business-card size. Roles per sector: **Sector Chief** (accountable voice), **Li
 - Table tent per sector: "🎙 This table is being recorded for your personal development report."
 
 ### 4.7 Kit logistics (associate-trainer-proofing)
-- **Packing list** (laminated, in kit lid): 6 binders, fault deck, chit pads ×2, stamp, charter, role cards, consent forms, chit trays ×6, meeples ×48+spares, 6 table mics + recorder, spare batteries.
-- **Reset Checklist**: re-sort fault deck by round tab; refill chit trays to starting inventory (printed per-sector start table); return meeples 8/8/8/8/8/8; fresh log sheets into binders (page 11 is the only consumable binder page — keep it loose-leaf); wipe dashboard state via facilitator panel "RESET RUN" button.
+- **Packing list** (laminated, in kit lid): 6 binders, fault deck, chit pads ×2, stamp, charter, role cards, consent forms, chit trays ×6, meeples ×30+spares (5 per sector), 6 table mics + recorder, spare batteries.
+- **Reset Checklist**: re-sort fault deck by round tab; refill chit trays to starting inventory (printed per-sector start table); return meeples 5/5/5/5/5/5; fresh log sheets into binders (page 11 is the only consumable binder page — keep it loose-leaf); wipe dashboard state via facilitator panel "RESET RUN" button.
 - **Facilitator Artifact Map**: one A3 sheet showing which artifact goes to which table at which inject — mirrors the control panel runbook column 1:1 (§6.4), so paper and screen never desynchronise.
 
 ---
@@ -236,7 +236,7 @@ Business-card size. Roles per sector: **Sector Chief** (accountable voice), **Li
 }
 ```
 - Fault definitions (codes, valid resolution codes, decay rates, crew req, artifact refs) live in a static `faults.json` — the digital twin of the answer key. One file to edit when playtesting rebalances.
-- Integrity decay is computed server-side on a 10s tick from active faults; facilitator overrides write directly to state.
+- Integrity decay is computed server-side on a 1 s tick from active faults; facilitator overrides write directly to state.
 
 ### 5.3 Build estimate sanity check
 Server + state + tick loop: ~2 days. Three views: ~2 days each. Styling/polish: 2 days. Playtest fixes: 3 days. **≈ 3 weeks part-time** — fits the month with the document-writing weekend, provided §9's P0 line is held.
@@ -265,7 +265,7 @@ Fixed 1366×768 min. Sector colour theming from URL param. Layout, 3 columns:
 **Right — CITY FEED (deliberately degraded)**
 - Other sectors: name + integrity bar only, **updated on a 60-second delay**, no fault detail (COM's dashboard is the exception: COM sees all sectors' fault codes in real time — their asymmetric-information role)
 - Announcements feed (facilitator broadcasts)
-- Council indicator: when mode=COUNCIL, right column becomes a full-height 5:00 countdown with "SEND LIAISON + CHIEF TO COUNCIL TABLE"
+- Council indicator: when the Council sits, a banner with its one-minute discussion clock and "CHIEF + LIAISON REPORT TO CENTRAL COUNCIL"
 
 Explicitly excluded from this screen: any chat/messaging feature. **All inter-sector communication is voice or feet.** A chat box would route your diagnostic data into silent text.
 
@@ -277,7 +277,7 @@ Dark theme, readable at 10 m. Design language: brutalist industrial (amber/green
 - **Top bar:** CORE INTEGRITY dial (large) + round label + round countdown.
 - **Right rail:** six sector integrity bars with workforce icons.
 - **Bottom ticker:** scrolling event feed (faults fired, faults resolved with sector credit, transfers stamped, facilitator announcements). The ticker is the public-shame/public-credit instrument — it should name sectors, never individuals.
-- **COUNCIL MODE takeover:** map dims, giant 5:00 countdown + agenda line ("CONTINUITY ORDER DUE") centred.
+- **Council:** the wall shows COUNCIL IN SESSION with the one-minute discussion clock. There is no Continuity Order (retired 2026-09-29).
 - **R4 close:** big screen shows the cohort's aggregate deltas (interruptions ↓, questions ↑, talk-time balance) as the final image of the day — the product shot.
 - Telemetry panel (small, lower-left): rotating "sensor readings" including WTR reservoir pressure **290** (the seeded discrepancy's public half).
 
@@ -313,17 +313,14 @@ Header: run ID, mode, RESET RUN (double-confirm), snapshot-now, export log.
 
 | Round | Length | Injects | Mechanics active | Measurement purpose |
 |-------|--------|---------|------------------|---------------------|
-| R0 Onboarding | 20 min | 1 tutorial fault/sector (self-contained) | Everything, zero stakes | Interface fluency; role self-assignment observation |
-| R1 Stable Ops | 15 min | 1 minor/sector, staggered | Intra-sector only | **Baseline capture** — must feel comfortably manageable |
-| — breather 5 min | | | decay paused | contrast |
-| R2 Interdependence | 15 min | Cross-sector cascades, 2/sector; discrepancy live | Transfers, liaisons, Council #1 at ~18:00 | First stress delta; information-sharing latency |
-| — breather 5 min | | | | |
-| R3 Core Failure | 12 min | Critical stack ×3; Core drops to 60% at 05:00; Continuity Order due 25:00 | Triage, irreversibility, brownouts | Peak stress; values conflict; decision under deadline |
-| Debrief 1 | 60 min | — | — | Individual headline metrics; trigger identification; 1 written behavioural commitment each |
-| R4 Aftershock | 8 min | 6 novel-combination faults (1/sector) + 1 mini-triage | Same systems, fresh crisis | **Post-measurement** — the delta is the product |
-| Debrief 2 | 45 min | — | — | Deltas on big screen; back-at-work transfer plan |
+| R0 | 20 min | 1 tutorial fault/sector (self-contained) | Everything, zero stakes | Interface fluency; role self-assignment observation |
+| R1 | 15 min | 1 minor/sector | Intra-sector only | **Baseline capture** — must feel comfortably manageable |
+| R2 | 15 min | Cross-sector faults, 2/sector; discrepancy live | Transfers, liaisons, the Council timer, AGR trade-offs from here | First stress delta; information-sharing latency |
+| R3 | 12 min | Critical faults; Core drops to 60% at 02:00 | Triage, irreversibility, brownouts | Peak stress; values conflict — **the first comparison point** |
+| R4 | 8 min | 6 faults (1/sector), plus the library's late shift and reference chains | Same systems, fresh mixes | Pressure, nothing new to learn |
+| R5–R7 | 10 min each | Late shift (P-09/P-10) and reference chains mixed with the round's own | Every mechanic | **Post-measurement** — Round 7 against Round 3 is the delta |
 
-Total: 70 min play (20 min orientation, then four timed rounds, 50 min) + 105 min debrief. Every length is a scenario value the admin can change in SETTINGS. Each round runs on its own ROUND TIMER (2026-09-28, `undercity_round_timer_spec` v1.0): a round change loads the full length in READY, the admin presses START, and the clock stops at 00:00.
+Total: 20 min orientation (R0) + 80 min live play (R1–R7); there are no breathers between rounds (continuous gameflow, 2026-09-21). Every fault is fired by hand from the library. Every length is a scenario value the admin can change in SETTINGS. Each round runs on its own ROUND TIMER (2026-09-28, `undercity_round_timer_spec` v1.0): a round change loads the full length in READY, the admin presses START, and the clock stops at 00:00.
 
 ---
 

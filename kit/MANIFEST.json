@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-06T03:27:07.792Z",
+  "generated_at": "2026-10-13T02:34:01.455Z",
   "sources": {
     "matrix": {
       "file": "undercity-crossref-matrix.xlsx",
@@ -8,12 +8,22 @@
     "content": {
       "faults.json": "db693a1d66183afa209d1f5d5e981b4152be2dd2fac3a59ec0d9f3dd40adf981",
       "specs.json": "caadae632604890a2f3be4cd62dfaabf5304bd7cd43379e65d99c9ffefb2acb3",
-      "sectors.json": "c10cea985fc20b905236d995d3e0ec4f00128bdbd5b48a9feafc3d120dd2f5da"
+      "sectors.json": "c10cea985fc20b905236d995d3e0ec4f00128bdbd5b48a9feafc3d120dd2f5da",
+      "faults.reference-chain.json": "3faae5a15d46a08bf9aafd915d8b28e3eac12b822f95bfb9c700005c7712586c",
+      "faults.late-shift.json": "9c24cfbb7cf78636513760686d7c798867fcc5f6904d9d2922118e3ba7dea292"
     }
   },
   "counts": {
-    "faults": 36,
+    "faults": 60,
     "specs": 66,
+    "sectors": {
+      "AGR": 10,
+      "COM": 10,
+      "MED": 10,
+      "POW": 10,
+      "TRN": 10,
+      "WTR": 10
+    },
     "documents": 14
   },
   "files": [
@@ -21,99 +31,99 @@
       "file": "UNDERCITY_AnswerKey.docx",
       "title": "Answer key — every resolution code",
       "audience": "facilitator",
-      "bytes": 15553,
-      "sha256": "7d2159aa6fb74e4da4dd8a8a0bc5db124611b22fd79d11c9f11b4603065a1328"
+      "bytes": 15576,
+      "sha256": "c81e9eb12ee75b4e1c933a681e0d419e1f66c68374ac6e0a589b52425faed4c3"
     },
     {
       "file": "UNDERCITY_Binder_AGR.docx",
       "title": "Sector binder — AGR (nine pages; the station's quick reference)",
       "audience": "participant",
-      "bytes": 27025,
-      "sha256": "a00f16dddab1352d05e7c2205b361d5059a6c85ceea82c4ccb383d563bcc05ba"
+      "bytes": 27049,
+      "sha256": "9fc7b2f2bbbe7edd0faae92574297e907e426810d1d7cb3f6546ea2dc0212f2d"
     },
     {
       "file": "UNDERCITY_Binder_COM.docx",
       "title": "Sector binder — COM (nine pages; the station's quick reference)",
       "audience": "participant",
       "bytes": 25949,
-      "sha256": "1a60e6e7c62cc63949f4d0c6ab0591cee0e2424f1c123312d70c36620a09f31a"
+      "sha256": "ea0497037d7785686710aacbb5f41e4ee6c1d59dfc88db6cb19c834b40692272"
     },
     {
       "file": "UNDERCITY_Binder_MED.docx",
       "title": "Sector binder — MED (nine pages; the station's quick reference)",
       "audience": "participant",
-      "bytes": 25742,
-      "sha256": "cf0cd12376dad2fcffc89208826e742b0fa2b99af13e4ad1b55d90349ee58d48"
+      "bytes": 25741,
+      "sha256": "69e09e3552f8d112fbc1f8690acbdf70635e77ec14f957d31cf504a3ae61d779"
     },
     {
       "file": "UNDERCITY_Binder_POW.docx",
       "title": "Sector binder — POW (nine pages; the station's quick reference)",
       "audience": "participant",
-      "bytes": 26130,
-      "sha256": "f059fc7ce069dd7a580af3d64ffee174efaefd303342debc373622cc083ef059"
+      "bytes": 26129,
+      "sha256": "5116a1f010cbd3e0ea91b2e9a6437441177ebc208f3668d2859ac0d0613c10bc"
     },
     {
       "file": "UNDERCITY_Binder_TRN.docx",
       "title": "Sector binder — TRN (nine pages; the station's quick reference)",
       "audience": "participant",
       "bytes": 26027,
-      "sha256": "6ff36242dcb4c35dac2cbcebcb4dd29e1d0debbf3786a849f6bf269298250eea"
+      "sha256": "65b5d161d2835e490a7f7e6e0eb8dc9c67d258513143a3162f15520c81d596e8"
     },
     {
       "file": "UNDERCITY_Binder_WTR.docx",
       "title": "Sector binder — WTR (nine pages; the station's quick reference)",
       "audience": "participant",
       "bytes": 26093,
-      "sha256": "6175792af0f35e4f39ce0ef9870b6ce1ff0f394533ef7e6c4a7e3dbe91e45718"
+      "sha256": "6755c9c92b935daea97555c6642449fa37b76057aee072f776063eda49af1543"
     },
     {
       "file": "UNDERCITY_CityCharter.docx",
       "title": "City Charter + Continuity Order ballot",
       "audience": "participant",
-      "bytes": 11184,
-      "sha256": "85d2c1d663577b28d94b63ce98ef5ed2d2d06039def4bdf6257641a8653de2ae"
+      "bytes": 11183,
+      "sha256": "4d42616b198bf10f92a6c61c7e7057f4774c8be7c572daa38a318f90f84fa207"
     },
     {
       "file": "UNDERCITY_ConsentPack_TableTents.docx",
       "title": "PDPA consent pack + table tents",
       "audience": "participant",
-      "bytes": 10613,
-      "sha256": "a611bc2c7a29608ff0db713d8167cff608a6be25a19f72feb6ff7c1b9c4ad262"
+      "bytes": 10614,
+      "sha256": "45bd3ddc3cffda82edfe0fd668ccb31281db30bdaee15b2f9e96355bcfe19541"
     },
     {
       "file": "UNDERCITY_Facilitator_Guidebook.docx",
       "title": "Facilitator & Administrator Guidebook",
       "audience": "facilitator",
-      "bytes": 38885,
-      "sha256": "f8272fa5f1ca6d5281be99812e3d4ebfb01854436cf14dee60414672a1b8dff1"
+      "bytes": 38951,
+      "sha256": "f1552f15c9c72395b4f2d72bc4785fa4dbabb490289c11f6c1e4a011188b9df5"
     },
     {
       "file": "UNDERCITY_FaultCards.docx",
       "title": "Fault card deck — optional props, 60 cards 15-up on four landscape A4 sheets, cut on the grey lines; the console is the alert",
       "audience": "participant",
-      "bytes": 15307,
-      "sha256": "ac982b73e28b6649813ac26a94fc790c397f5d62b73b5b6dfb14025eb0e34de5"
+      "bytes": 15321,
+      "sha256": "ef331a2a946c3e7690f7de9bfdf56f572078e410aed497eb3b6ab74262f3100b"
     },
     {
       "file": "UNDERCITY_RoleCards.docx",
       "title": "Role cards — one per participant",
       "audience": "participant",
       "bytes": 12234,
-      "sha256": "3acd476d328952561c5f6702c1727d1ebe4567d81aaed0972d08dba0294cc022"
+      "sha256": "401c580be075c5e52fad0722746d4266bc28beb77f6150f734b616ac301dd2b1"
     },
     {
       "file": "UNDERCITY_StationLog.docx",
       "title": "Station Operations Log — loose sheets, one per sector",
       "audience": "participant",
       "bytes": 15196,
-      "sha256": "bcaa7f99dc7aea3463a9baf34bab3748b209b044832b945dd2e0b152e9cf4f5e"
+      "sha256": "df7e5d7cff1721b1bbc71e88ff3ac82f8f4e03faab4acd386934dcd0e1a31fbd"
     },
     {
       "file": "UNDERCITY_TransferChits.docx",
       "title": "Transfer chits",
       "audience": "participant",
       "bytes": 13733,
-      "sha256": "d19a34e7a085c6841789e14fa2d2a018613212d34debd5a56b9bcd7396f0abef"
+      "sha256": "cb9180c1aae4afe6a8a17e5e3338686620423e79d058f3fb93a933185b853c4d"
     }
   ]
 }

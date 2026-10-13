@@ -136,7 +136,7 @@
   }
 
   /**
-   * The ROUND a report was filed in, as the card's tag: R0 … R4.
+   * The ROUND a report was filed in, as the card's tag: R0 … R7.
    *
    * It comes off the row's own stamp, so it holds still while the game moves
    * on — a POW report filed in Round 1 still reads R1 in Round 2, and only a

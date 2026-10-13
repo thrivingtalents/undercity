@@ -86,6 +86,8 @@
   let correctionFor = null;   // { id, code, sector }
   let resultBanner = null;    // { until }
   let pendingTransferAction = null; // 'transfer' | 'stamp' — routes transfer_result to a panel
+  let submitting = null;          // { code, at } while a code is on its way: a second Enter is not a second strike (UI-04)
+  let consoleNote = null;         // { text, until }: a word the console line must show for a moment (NOT SENT)
   let lastDisabled = null;
   // -- connection -------------------------------------------------------------
 
@@ -101,7 +103,11 @@
         el.textContent = teamName;
         el.hidden = false;
       }
-      if (msg.type === 'submit_result') handleResult(msg);
+      if (msg.type === 'submit_result') { submitting = null; handleResult(msg); }
+      // A refusal the server sends as an error frame (not_party, run_ended,
+      // not_ready...) reaches the panel that asked, and clears the routing slots
+      // so the next answer is not shown in the wrong place (audit UI-05).
+      if (msg.type === 'error') handleErrorFrame(msg);
       if (msg.type === 'false_alert_prepare_result') handlePrepareResult(msg);
       if (msg.type === 'opportunity_result') handleOpportunityResult(msg);
       if (['transfer_result', 'heal_result', 'broadcast_result', 'agr_result', 'output_result'].includes(msg.type)) handleTransferResult(msg);
@@ -113,7 +119,8 @@
     const el = $('conn');
     el.dataset.status = status;
     $('conn-text').textContent =
-      status === 'live' ? 'LIVE' : status === 'stale' ? 'DELAYED' : 'RECONNECTING';
+      status === 'live' ? 'LIVE' : status === 'stale' ? 'DELAYED'
+        : status === 'ended' ? 'SESSION ENDED' : status === 'refused' ? 'INVALID LINK' : 'RECONNECTING';
   }
 
   // -- small DOM helpers ------------------------------------------------------
@@ -262,13 +269,32 @@
     const f = selectedFault();
     if (!f) return;
     if ($('submit-btn').disabled) return;
-    socket.send({
+    // One code in flight at a time: a double Enter used to cost two attempts
+    // toward the lockout (audit UI-04). The guard lifts on the answer, or after 3 s.
+    if (submitting && submitting.code === f.code && performance.now() - submitting.at < 3000) return;
+    const sent = socket.send({
       type: 'submit_code',
       sector: SECTOR,
       fault_code: f.code,
       code: $('code-input').value.trim(),
       workers_assigned: Number($('workers-select').value || 0),
     });
+    if (!sent) { consoleNote = { text: 'NOT SENT — RECONNECTING. TRY AGAIN IN A MOMENT.', until: performance.now() + 5000 }; updateConsole(f); return; }
+    submitting = { code: f.code, at: performance.now() };
+  }
+
+  /** Nothing leaves while the connection is down; say so instead of acting as if it had (audit UI-08). */
+  function notSent(id) {
+    transientMsg(id, 'NOT SENT — RECONNECTING. TRY AGAIN IN A MOMENT.', 'bad', 5000);
+  }
+
+  function handleErrorFrame(msg) {
+    submitting = null;
+    if (pendingTransferAction || queueActing || movementActing) {
+      handleTransferResult({ type: 'transfer_result', ok: false, reason: msg.reason, action: msg.got || null });
+    }
+    queueActing = null;
+    movementActing = null;
   }
 
   function selectFault(code) {
@@ -299,7 +325,11 @@
     const resource = $('tf-res').value;
     const amount = Number($('tf-amt').value || 1);
     pendingTransferAction = 'transfer';
-    socket.send({ type: 'transfer_request', from: other, to: SECTOR, resource, amount });
+    if (!socket.send({ type: 'transfer_request', from: other, to: SECTOR, resource, amount })) {
+      pendingTransferAction = null;
+      notSent('transfer-msg');
+      return;   // the form stays open with what was typed (UI-08)
+    }
     // Back to the queue, on the view the new request lands in. No other page
     // opens itself under the player.
     closeRequestForm();
@@ -464,6 +494,7 @@
     const target = {
       stamp: 'queue-msg', heal: 'heal-msg', healing: 'healing-msg',
       broadcast: 'broadcast-msg', agr: 'agr-msg', output: 'output-msg',
+      focus: 'broadcast-msg',   // SECTOR FOCUS answers on COM's own page (UI-06)
     }[pendingTransferAction] || 'transfer-msg';
     pendingTransferAction = null;
     if (msg.type === 'output_result') {
@@ -485,7 +516,10 @@
     }
     if (msg.ok && msg.type === 'broadcast_result') {
       const word = msg.action === 'row' ? `ROW SAVED — LAST UPDATED: ROUND ${state ? state.broadcast.round_number : ''}`
-        : msg.action === 'announce' ? 'ANNOUNCEMENT PUBLISHED' : 'ANNOUNCEMENT CLEARED';
+        : msg.action === 'announce' ? 'ANNOUNCEMENT PUBLISHED'
+          : msg.action === 'focus' ? 'SECTOR FOCUS ON THE BIG SCREEN'
+            : msg.action === 'focus_clear' ? 'SECTOR FOCUS CLEARED'
+              : 'ANNOUNCEMENT CLEARED';
       if (msg.action === 'announce') { $('bc-head').value = ''; $('bc-msg').value = ''; }
       // FALSE TELEMETRY: a correction published — the alert is withdrawn from its sector; say so, then back to a plain editor.
       if (msg.action === 'announce' && correctionFor) {
@@ -635,12 +669,19 @@
     body.classList.toggle('is-critical', critical);
     body.classList.toggle('is-brownout', word === 'BROWNOUT');
     body.classList.toggle('is-dark', word === 'DARK');
-    body.classList.toggle('is-paused', !!state.paused);
+    // END OF SIMULATION reads as a stop on every table, like PAUSE, with its
+    // own words: the final state stands and nothing can be sent (audit UI-02).
+    const ended = state.mode === 'ENDED';
+    body.classList.toggle('is-paused', !!state.paused || ended);
 
     show($('banner-brownout'), word === 'BROWNOUT');
     show($('critical-overlay'), critical);
     show($('dark-overlay'), word === 'DARK');
-    show($('pause-overlay'), !!state.paused);
+    show($('pause-overlay'), !!state.paused || ended);
+    setText($('pause-word'), ended ? 'SIMULATION ENDED' : 'SIMULATION PAUSED');
+    setText($('pause-sub'), ended ? 'The final state of the city stands.' : 'Every clock is frozen.');
+    // The request form never sits over a stop: it closes under PAUSE, DARK or the end (UI-07).
+    if (state.paused || ended || word === 'DARK') closeRequestForm();
 
     // THE COUNCIL (2026-09-29): a summons banner with the facilitator's discussion
     // clock and nothing to press; the rest of the screen keeps working.
@@ -809,7 +850,7 @@
     if (!ro) return;
     const resKey = Object.keys(ro.base)[0];
     const resName = (RES[resKey] || { name: resKey }).name;
-    setText($('output-round'), `ROUND ${state.period_number || ''}`);
+    setText($('output-round'), `ROUND ${state.period_number ?? ''}`);   // Round 0 is a number too (UI-14)
     setText($('output-amount'), ro.used ? fmtAdded(ro.added) : (fmtAdded(ro.amount) || `+0 ${resName}`));
     $('output-amount').classList.toggle('reduced', !ro.used && ro.reduced);
     const note = [];
@@ -1696,7 +1737,8 @@
     $('agr-panel').classList.toggle('used', !!a.used);
 
     // THE ONE-TIME NOTICE. Modal, AGR only, until acknowledged.
-    show($('agr-notice'), !!a.notice);
+    // The one-time notice never stacks over the DARK curtain (UI-18): it waits for the lights.
+    show($('agr-notice'), !!a.notice && statusWord(mine) !== 'DARK');
     renderAgrResult(a);
 
     /*
@@ -1980,7 +2022,7 @@
     if ($('rd-workers').dataset.ok !== (Number($('workers-select').value || 0) > 0 ? 'yes' : 'no')) renderReadiness(f);
     const lock = lockRemaining(f);
     const dark = statusWord(mine) === 'DARK';
-    const disabled = lock > 0 || dark || !!state.paused;
+    const disabled = lock > 0 || dark || !!state.paused || state.mode === 'ENDED';
     const input = $('code-input');
     const select = $('workers-select');
     const btn = $('submit-btn');
@@ -1997,7 +2039,11 @@
     const msgEl = $('console-msg');
     let cls = '';
     let text = '';
-    if (dark) {
+    if (state.mode === 'ENDED') {
+      cls = 'bad'; text = 'SIMULATION ENDED — THE FINAL STATE STANDS';
+    } else if (consoleNote && performance.now() < consoleNote.until) {
+      cls = 'bad'; text = consoleNote.text;
+    } else if (dark) {
       cls = 'bad'; text = 'SECTOR IS DARK — CONSOLE DISABLED';
     } else if (lock > 0) {
       cls = 'locked'; text = `CONSOLE LOCKED ${U.mmss(lock)}`;

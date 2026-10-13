@@ -21,7 +21,7 @@
     "kit:bw": "node tools/kit/build_binders.js build/binder_content.json \"B&W Kit\" --mono && node tools/kit/build_cards.js content/faults.json \"B&W Kit\" --mono && node tools/kit/build_kit.js \"B&W Kit\" --mono && node tools/kit/build_guidebook.js \"B&W Kit\" --mono"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "dependencies": {
     "better-sqlite3": "^13.0.3",

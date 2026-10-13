@@ -308,10 +308,15 @@ test('EVT-UI-011: deactivating CITY RECOVERY PROTOCOL keeps the +5 Health and th
   assert.equal(fire(g, 'CITY_RECOVERY_PROTOCOL').ok, true);
   for (const s of SECTORS) assert.equal(health(g, s), 65, s);
   assert.equal(g.medCapacity(), 5);
-  // a heal performed under the lifted capacity stays performed
-  const ask = g.requestHeal ? g.requestHeal('AGR') : null;
-  const healed = ask && ask.ok && g.healWorker ? g.healWorker(ask.id, { by: 'MED' }) : null;
+  // a heal performed under the lifted capacity stays performed. The engine's
+  // method is requestHealing — this used to call a requestHeal that does not
+  // exist, so no heal ever happened and the check below compared 1 with 1 (audit TST-03).
+  const ask = g.requestHealing('AGR', { by: 'AGR' });
+  assert.equal(ask.ok, true, ask.reason);
+  const healed = g.healWorker(ask.healing.id, { by: 'MED' });
+  assert.equal(healed.ok, true, healed.reason);
   const injuredAfterHeal = g.state.sectors.AGR.workforce.injured;
+  assert.equal(injuredAfterHeal, 0, 'the heal did not happen');
   const off = stop(g, 'CITY_RECOVERY_PROTOCOL');
   assert.equal(off.ok, true);
   for (const s of SECTORS) assert.equal(health(g, s), 65, `${s} lost the Health again`);
@@ -319,7 +324,7 @@ test('EVT-UI-011: deactivating CITY RECOVERY PROTOCOL keeps the +5 Health and th
   assert.equal(g.state.sectors.AGR.workforce.injured, injuredAfterHeal, 'a heal was undone');
   assert.deepEqual(off.effects_removed.map((e) => [e.kind, e.delta]), [['med_capacity', 2]]);
   assert.deepEqual(off.effects_not_reversed.map((i) => i.kind), ['health']);
-  if (healed) assert.equal(healed.ok, true);
+
 });
 
 test('EVT-UI-012: deactivating EMERGENCY LOCKDOWN keeps the Health damage and removes the TRN and MED penalties', () => {

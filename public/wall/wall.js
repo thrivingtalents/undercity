@@ -825,8 +825,10 @@
     const n = Number(frame.cycle && frame.cycle.number);
     if (prevCycle !== null && Number.isFinite(n) && n > prevCycle) {
       const feed = Array.isArray(frame.ticker) ? frame.ticker : (frame.feed || []);
-      const cost = feed.filter((e) => e.kind === 'cycle' && ageOf(e.t) < 6 && /missed upkeep/i.test(e.text))
-        .map((e) => `${e.text.slice(0, 3)} MISSED UPKEEP`);
+      // The engine says "POW upkeep shortfall −10 health" since the all-or-nothing
+      // bill (2026-10-05); the old "missed upkeep" words never match now (audit UI-10).
+      const cost = feed.filter((e) => e.kind === 'cycle' && ageOf(e.t) < 6 && /upkeep shortfall|missed upkeep/i.test(e.text))
+        .map((e) => `${e.text.slice(0, 3)} UPKEEP SHORTFALL`);
       setText($('cycle-flash-title'), 'UPKEEP CHARGED');
       setText($('cycle-flash-sub'), cost.length ? cost.join('  ·  ') : '');
       cycleFlashUntil = performance.now() + CYCLE_FLASH_MS;

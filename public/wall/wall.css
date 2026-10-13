@@ -687,7 +687,11 @@
 /* CITY EVENTS (2026-10-06): the activation wash sits under the facilitator's alert (8) and
    SIMULATION PAUSED (9); the lasting state is an edge glow on the map frame alone, so the
    sector cards and their CRITICAL / DARK words are never under it. */
-.takeover.city { z-index: 7; background: rgba(30, 170, 90, 0.20); }
+/* The City Event wash covers the map only. It stops at the sector-status column
+   (.main is 74fr 26fr), so no card, CRITICAL or DARK word is ever under it — the
+   promise in wall.js, which a full-width wash broke (audit 2026-10-13, UI-11). */
+.takeover.city { z-index: 7; right: 26%; background: rgba(30, 170, 90, 0.20); }
+.takeover.city .t-inner { max-width: 92%; }
 .takeover.city.bad { background: rgba(210, 45, 45, 0.22); }
 .city .t-inner { border-color: #2EAD63; }
 .city .t-tag, .city .t-title { color: #2EAD63; }

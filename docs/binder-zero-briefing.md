@@ -139,6 +139,8 @@ ZB-009's filter, which named the old numbering of the new-round list.
 
 ## The 27-page edition (superseded the same day; reconciliation record)
 
+> Historical record. The files it names (`tools/kit/binder_manual.js`, `test/binder-manual.test.js`) and its test count belong to that edition and no longer exist. The current builder is `tools/kit/binder_compact.js` with `binder_rules.js`, tested by `test/binder-compact.test.js`.
+
 ## 1. Paper versus software: reconciliation
 
 The spec required the implemented rules to win wherever the documents and the

@@ -4,4 +4,9 @@ snapshot.json
 *.log
 .DS_Store
 data/
+# every local data directory (data-lan-1139/ was committed by mistake — audit HYG-01)
+data-*/
+# Word's lock files while a kit document is open, and stray archives (HYG-03)
+~$*
+*.zip
 build/

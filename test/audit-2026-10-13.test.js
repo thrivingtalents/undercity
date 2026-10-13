@@ -292,3 +292,61 @@ test('PER-02 a SETTINGS change to production replaces the map across a keep-scen
   g.reset('next', { scenario: g.refreshedScenario(library.resolve('haven9-standard')), keepSectorPatches: true });
   assert.deepEqual(g.scenario.sectors.POW.production, { water: 1 });
 });
+
+// -- part 2: content, kit, analytics, persistence, the wall --------------------------------------------
+
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const ROOT = path.join(__dirname, '..');
+
+test('CNT-02 a generated fault whose code is taken stops the boot instead of vanishing', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'undercity-collide-'));
+  for (const f of fs.readdirSync(path.join(ROOT, 'content'))) fs.copyFileSync(path.join(ROOT, 'content', f), path.join(dir, f));
+  const late = JSON.parse(fs.readFileSync(path.join(dir, 'faults.late-shift.json'), 'utf8'));
+  late.faults[0].code = 'F-101';   // a workbook fault's code
+  fs.writeFileSync(path.join(dir, 'faults.late-shift.json'), JSON.stringify(late));
+  const { loadContent: load } = require('../lib/content');
+  assert.throws(() => load(dir), /F-101/);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('CNT-01 the kit manifest fingerprints every content file the server checks, and counts all sixty faults', () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'kit', 'MANIFEST.json'), 'utf8'));
+  const { CONTENT_FILES } = require('../lib/kit');
+  assert.deepEqual(Object.keys(manifest.sources.content).sort(), [...CONTENT_FILES].sort());
+  assert.equal(manifest.counts.faults, 60);
+});
+
+test('ANA-01 / ANA-02 the debrief counts transfers, and the run totals carry every round figure', () => {
+  const { analyse } = require('../lib/analytics');
+  const at2 = (ev, extra = {}) => JSON.stringify({ t: new Date().toISOString(), ev, round: 'R3', ...extra });
+  const text = [
+    at2('run_reset', { run_id: 'x' }),
+    at2('transfer_created', { id: 'T-1', from: 'WTR', to: 'POW', resource: 'water', amount: 1 }),
+    at2('city_event_activated', { event_id: 'MONSTER_ATTACK' }),
+  ].join('\n');
+  const d = analyse(text);
+  assert.equal(d.comparison.R3.transfers, 1, 'a delivered transfer counted as 0');
+  assert.equal(d.rounds.R3.city_events, 1);
+  assert.equal(d.overall.city_events, 1, 'the run total dropped the round City Event');
+});
+
+test('PER-03 an unreadable snapshot is set aside and the backup copy is read', () => {
+  const { RunLog } = require('../lib/log');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'undercity-snap-'));
+  const log = new RunLog(path.join(dir, 'runlog.jsonl'), path.join(dir, 'snapshot.json'));
+  log.writeSnapshot({ state: { run_id: 'first' } });
+  log.writeSnapshot({ state: { run_id: 'second' } });   // the first becomes the .bak
+  fs.writeFileSync(path.join(dir, 'snapshot.json'), '{"state": {"run_id": "sec');   // a torn write
+  const snap = log.readSnapshot();
+  assert.equal(snap.state.run_id, 'first', 'the backup was not read');
+  assert.ok(fs.readdirSync(dir).some((f) => f.startsWith('snapshot.json.unreadable-')), 'the bad file was not set aside');
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('UI-11 the wall\'s City Event wash stops at the sector-status column', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'public', 'wall', 'wall.css'), 'utf8');
+  assert.match(css, /\.takeover\.city \{[^}]*right: 26%/);
+  assert.match(css, /\.main \{[^}]*grid-template-columns: 74fr 26fr/, 'the column split moved; move the wash edge with it');
+});

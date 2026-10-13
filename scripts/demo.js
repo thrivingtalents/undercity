@@ -62,15 +62,14 @@ async function main() {
   say(`0. Reset to a fresh run of the ${SCENARIO} scenario`);
   A({ type: 'reset_run', run_id: `demo-${new Date().toISOString().slice(11, 16).replace(':', '')}`, scenario_id: SCENARIO, confirm: true });
   await wait(2);
-  A({ type: 'set_phase', phase: 'ROUND_2' });
+  A({ type: 'activate_round', round: 'R2' });
   A({ type: 'clock', which: 'round', action: 'start' });
   A({ type: 'announce', text: 'DEMO — Round 2 begins. Watch the wall, POW and TRN screens.' });
   say('1. Normal state — six distinct sectors (MED starts DEGRADED), cycle counting down');
   await wait(6);
 
   say('2. Trigger F-201 on POW — it appears on the POW screen and as the wall headline fault');
-  // In the demo scenario the R2 script has already fired it (AUTO at 00:05);
-  // firing again is refused as already_active, which is exactly right.
+  // Every fault is the facilitator's to fire (2026-10-04): nothing deals it for us.
   A({ type: 'fire_fault', fault_code: 'F-201', sector: 'POW' });
   await wait(6);
 
@@ -143,8 +142,8 @@ async function main() {
   await wait(8);
   A({ type: 'set_status', sector: 'TRN', value: 'ACTIVE' });
 
-  say('13. Aftershock — Round 3 vs Aftershock comparison on the wall');
-  A({ type: 'set_phase', phase: 'ROUND_3' });
+  say('13. Round 3 against Round 7 — the comparison Admin › SESSION REVIEW prints');
+  A({ type: 'activate_round', round: 'R3' });
   A({ type: 'clock', which: 'round', action: 'start' });
   A({ type: 'fire_fault', fault_code: 'F-301', sector: 'POW' });
   await wait(4);
@@ -152,17 +151,17 @@ async function main() {
   await wait(3);
   send(pow, { type: 'submit_code', sector: 'POW', fault_code: 'F-301', code: 'P-05-142-261', workers_assigned: 3 });
   await wait(3);
-  A({ type: 'set_phase', phase: 'AFTERSHOCK' });
+  // Straight to the last round (the rounds between are the facilitator's to play).
+  A({ type: 'activate_round', round: 'R7' });
   A({ type: 'clock', which: 'round', action: 'start' });
   A({ type: 'fire_fault', fault_code: 'F-401', sector: 'POW' });
   await wait(4);
   send(pow, { type: 'submit_code', sector: 'POW', fault_code: 'F-401', code: 'P-06-243-534', workers_assigned: 2 });
   await wait(3);
-  A({ type: 'set_phase', phase: 'DEBRIEF_2' });
-  A({ type: 'wall_debrief', on: true });
-  await wait(10);
+  A({ type: 'end_simulation' });
+  await wait(4);
 
-  say('Done. The wall holds the comparison until you press HIDE FROM WALL in Admin → DEBRIEF. Export the log from the Admin top bar.');
+  say('Done. Admin › SESSION REVIEW shows Round 3 against Round 7. Export the log from the Admin top bar.');
   for (const c of [admin, pow, trn]) c.ws.close();
 }
 
