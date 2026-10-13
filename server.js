@@ -314,12 +314,38 @@ app.post('/api/auth/setup', (req, res) => {
   });
 });
 
+// LOGIN THROTTLE (audit 2026-10-13, SEC-07). Each password check is a
+// synchronous scrypt that holds the event loop — and every live game's tick —
+// so failed attempts are limited per address, and an unknown email costs the
+// same check as a known one, so the timing no longer says which emails exist.
+const LOGIN_WINDOW_MS = 5 * 60 * 1000;
+const LOGIN_MAX_FAILURES = 10;
+const loginFailures = new Map();   // ip -> { count, since }
+const DUMMY_HASH = hashPassword(require('crypto').randomBytes(16).toString('hex'));
+function loginBlocked(ip) {
+  const f = loginFailures.get(ip);
+  if (!f) return false;
+  if (Date.now() - f.since > LOGIN_WINDOW_MS) { loginFailures.delete(ip); return false; }
+  return f.count >= LOGIN_MAX_FAILURES;
+}
+function noteLoginFailure(ip) {
+  const f = loginFailures.get(ip);
+  if (!f || Date.now() - f.since > LOGIN_WINDOW_MS) loginFailures.set(ip, { count: 1, since: Date.now() });
+  else f.count += 1;
+  if (loginFailures.size > 10000) loginFailures.clear();
+}
+
 app.post('/api/auth/login', (req, res) => {
+  const ip = req.ip || (req.socket && req.socket.remoteAddress) || 'unknown';
+  if (loginBlocked(ip)) return res.status(429).json({ error: 'Too many attempts. Wait a few minutes and try again.' });
   const { email, password } = req.body || {};
   const user = store.facilitatorByEmail(email);
-  if (!user || !verifyPassword(password, user.password_hash)) {
+  const good = verifyPassword(password, user ? user.password_hash : DUMMY_HASH) && !!user;
+  if (!good) {
+    noteLoginFailure(ip);
     return res.status(401).json({ error: 'Incorrect email or password.' });
   }
+  loginFailures.delete(ip);
   auth.login(res, user.id);
   res.json({ ok: true, user: { name: user.name, email: user.email, is_admin: !!user.is_admin } });
 });
@@ -580,7 +606,7 @@ function controlSession(req, res) {
   const code = String(req.query.session || (MODE === 'lan' ? LAN_CODE : '')).toUpperCase();
   const row = store.sessionByCode(code);
   const token = req.query.token || (req.body || {}).token;
-  if (!row || token !== row.control_token) {
+  if (!row || !tokenMatches(token, row.control_token)) {
     res.status(403).json({ error: 'forbidden' });
     return null;
   }
@@ -713,7 +739,9 @@ app.get('/', (_req, res) => res.redirect(MODE === 'lan' ? '/wall' : '/admin'));
 // -- websockets ---------------------------------------------------------------
 
 const server = http.createServer(app);
-const wss = new WebSocketServer({ server });
+// No frame a console or the admin sends comes near 64 KB; the library's 100 MB
+// default let one anonymous socket push tens of megabytes (audit SRV-04).
+const wss = new WebSocketServer({ server, maxPayload: 64 * 1024 });
 
 function send(ws, payload) {
   if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(payload));
@@ -801,7 +829,23 @@ function handleMessage(client, msg) {
   return handleControl(client, entry, msg);
 }
 
+/** Token comparison that takes the same time however much of the token matches (audit SEC-08). */
+function tokenMatches(given, expected) {
+  const crypto = require('crypto');
+  const a = Buffer.from(String(given ?? ''));
+  const b = Buffer.from(String(expected ?? ''));
+  if (!b.length || a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
 function handleHello(client, msg) {
+  // A socket says who it is once. A second hello used to move it into another
+  // session (or role) without leaving the first, so a socket joined to one
+  // session kept receiving its frames — answer key included — after naming a
+  // second one (audit 2026-10-13, SEC-02). Reconnecting is a new socket.
+  if (client.ready || client.session) {
+    return send(client.ws, { type: 'error', reason: 'already_identified' });
+  }
   const code = String(msg.session || (MODE === 'lan' ? LAN_CODE : '')).toUpperCase();
   const row = store.sessionByCode(code);
   if (!row) {
@@ -814,7 +858,7 @@ function handleHello(client, msg) {
   }
 
   if (msg.role === 'control') {
-    if (msg.token !== row.control_token) {
+    if (!tokenMatches(msg.token, row.control_token)) {
       send(client.ws, { type: 'error', reason: 'bad_token' });
       const known = registry.live.get(code);
       if (known) known.log.write('auth_rejected', { role: 'control' });
@@ -825,7 +869,7 @@ function handleHello(client, msg) {
     client.role = 'bigscreen';
   } else if (msg.role === 'sector') {
     const sector = String(msg.sector || '').toUpperCase();
-    if (!content.sectors.sectors[sector]) {
+    if (!Object.prototype.hasOwnProperty.call(content.sectors.sectors, sector)) {
       send(client.ws, { type: 'error', reason: 'unknown_sector' });
       return client.ws.close();
     }
@@ -866,6 +910,12 @@ function handleSector(client, entry, msg) {
   if (msg.sector && String(msg.sector).toUpperCase() !== mine) {
     return send(client.ws, { type: 'error', reason: 'wrong_sector' });
   }
+  // END OF SIMULATION: the final city state stands. A table can still open a
+  // card or dismiss a notice, but nothing it sends changes the city any more
+  // — no repair, decision, transfer or heal lands after the end (audit 2026-10-13, RND-03).
+  if (game.ended && !['fault_open', 'agr_acknowledge_notice'].includes(msg.type)) {
+    return send(client.ws, { type: 'error', reason: 'run_ended', got: msg.type });
+  }
 
   switch (msg.type) {
     case 'submit_code':
@@ -899,7 +949,11 @@ function handleSector(client, entry, msg) {
     case 'transfer_request': {
       const from = String(msg.from || '').toUpperCase();
       const to = String(msg.to || mine).toUpperCase();
-      if (from !== mine && to !== mine) return send(client.ws, { type: 'error', reason: 'not_party' });
+      // v20 ONE DOOR: a table asks for something for itself. A "request" from
+      // itself to someone else was an offer it could then fulfil itself — the
+      // removed OFFER RESOURCE by another name (audit 2026-10-13, SRV-01).
+      if (to !== mine) return send(client.ws, { type: 'error', reason: 'not_party' });
+      if (from === mine) return send(client.ws, { type: 'error', reason: 'cannot_request_from_self' });
       const result = game.requestTransfer({
         from, to, resource: msg.resource, amount: msg.amount, by: mine,
       });
@@ -1165,6 +1219,18 @@ function handleControl(client, entry, msg) {
   const ok = () => broadcast(entry);
   const reply = (payload) => send(client.ws, payload);
 
+  // A sector named by the facilitator must be one of the city's six, by its
+  // own key: '__proto__' or 'constructor' would otherwise reach the reducers
+  // as Object.prototype and pollute every session on the process (audit
+  // 2026-10-13, SEC-03). Names are normalised to upper case once, here.
+  if (msg.sector !== undefined && msg.sector !== null && msg.sector !== '') {
+    const code = String(msg.sector).toUpperCase();
+    if (!Object.prototype.hasOwnProperty.call(game.state.sectors, code)) {
+      return reply({ type: 'error', reason: 'unknown_sector', got: msg.type });
+    }
+    msg.sector = code;
+  }
+
   switch (msg.type) {
     // -- faults
     case 'fire_fault':
@@ -1184,7 +1250,7 @@ function handleControl(client, entry, msg) {
     case 'revoke_opportunity':
       reply({ type: 'opportunity_result', action: 'revoke', ...game.revokeOpportunity(String(msg.sector || '').toUpperCase(), msg.token, { by: 'facilitator', reason: msg.reason || null }) });
       return ok();
-    case 'accelerate_fault': game.accelerateFault(msg.sector, msg.fault_code, msg.decay_per_min); return ok();
+    case 'accelerate_fault': return game.accelerateFault(msg.sector, msg.fault_code, msg.decay_per_min) ? ok() : reply({ type: 'error', reason: 'invalid_value', got: msg.type });
     case 'pause_fault':      game.pauseFault(msg.sector, msg.fault_code, msg.paused); return ok();
     case 'runbook_mark': {
       if (msg.done) game.runbookDone.add(msg.beat_id);
@@ -1194,18 +1260,20 @@ function handleControl(client, entry, msg) {
     }
 
     // -- sectors
-    case 'set_integrity':      game.setIntegrity(msg.sector, msg.value); return ok();
-    case 'adjust_integrity':   game.adjustIntegrity(msg.sector, msg.delta); return ok();
-    case 'set_status':         game.setStatus(msg.sector, msg.value); return ok();
-    case 'adjust_workforce':   game.adjustWorkforce(msg.sector, msg.active, msg.injured); return ok();
-    case 'injure_worker':      game.injure(msg.sector, msg.count || 1); return ok();
-    case 'recover_worker':     game.recover(msg.sector, msg.count || 1); return ok();
-    case 'adjust_inventory':   game.adjustInventory(msg.sector, msg.delta); return ok();
-    case 'set_sector_config':  game.patchSectorConfig(msg.sector, msg.patch || {}); return ok();
+    // Each correction answers when it did nothing: an unknown sector, a value
+    // that is not a number, nobody to injure (audit 2026-10-13, ECO-08 / SEC-09).
+    case 'set_integrity':      return game.setIntegrity(msg.sector, msg.value) ? ok() : reply({ type: 'error', reason: 'invalid_value', got: msg.type });
+    case 'adjust_integrity':   return game.adjustIntegrity(msg.sector, msg.delta) ? ok() : reply({ type: 'error', reason: 'invalid_value', got: msg.type });
+    case 'set_status':         return game.setStatus(msg.sector, msg.value) ? ok() : reply({ type: 'error', reason: 'invalid_status', got: msg.type });
+    case 'adjust_workforce':   return game.adjustWorkforce(msg.sector, msg.active, msg.injured) ? ok() : reply({ type: 'error', reason: 'invalid_value', got: msg.type });
+    case 'injure_worker':      return game.injure(msg.sector, msg.count || 1) ? ok() : reply({ type: 'error', reason: 'no_worker_to_injure', got: msg.type });
+    case 'recover_worker':     return game.recover(msg.sector, msg.count || 1) ? ok() : reply({ type: 'error', reason: 'no_injured_worker', got: msg.type });
+    case 'adjust_inventory':   return game.adjustInventory(msg.sector, msg.delta) ? ok() : reply({ type: 'error', reason: 'invalid_value', got: msg.type });
+    case 'set_sector_config':  return game.patchSectorConfig(msg.sector, msg.patch || {}) ? ok() : reply({ type: 'error', reason: 'invalid_value', got: msg.type });
 
     // -- city
     case 'set_core_integrity':
-    case 'set_core_output':    game.setCoreOutput(msg.value); return ok();
+    case 'set_core_output':    return game.setCoreOutput(msg.value) === false ? reply({ type: 'error', reason: 'invalid_value', got: msg.type }) : ok();
     case 'adjust_core':        game.setCoreOutput(game.state.core_integrity + Number(msg.delta || 0)); return ok();
     case 'set_stability':      game.setStability({ mode: msg.mode, value: msg.value }); return ok();
     case 'set_telemetry':      game.setTelemetry(msg.telemetry || {}); return ok();
@@ -1225,11 +1293,27 @@ function handleControl(client, entry, msg) {
       reply({ type: 'round_activated', ...res });
       return ok();
     }
-    case 'set_phase':   game.setPhase(msg.phase); return ok();
-    case 'next_phase':  game.nextPhase(); return ok();
-    case 'set_round':   game.setRound(msg.round); return ok();
-    case 'set_mode':    game.setMode(msg.mode); return ok();
-    case 'clock':       game.clock(msg.action, msg.seconds, msg.which); return ok();
+    // The older tempo intents go through the same door as NEXT ROUND, so a
+    // round reached by set_phase / next_phase / set_round is billed, stamped
+    // and refreshed exactly like one reached by the round buttons, and an
+    // unknown id is an error, not silence (audit 2026-10-13, RND-11).
+    case 'set_phase':
+    case 'next_phase':
+    case 'set_round': {
+      const res = game.goToPhase(msg.type === 'next_phase' ? { next: true } : msg.type === 'set_round' ? { round: msg.round } : { phase: msg.phase });
+      if (!res.ok) return reply({ type: 'error', reason: res.reason, phase: res.phase || null, round: res.round || null });
+      return ok();
+    }
+    case 'set_mode': {
+      // ENDED is reached by end_simulation, and left only by resuming its round.
+      if (game.ended || msg.mode === 'ENDED') return reply({ type: 'error', reason: game.ended ? 'run_ended' : 'use_end_simulation' });
+      game.setMode(msg.mode); return ok();
+    }
+    case 'clock': {
+      const res = game.clock(msg.action, msg.seconds, msg.which);
+      if (res && res.ok === false) return reply({ type: 'error', reason: res.reason });
+      return ok();
+    }
     case 'cycle': {
       const summary = game.cycleControl(msg.action);
       if (summary) reply({ type: 'cycle_summary', summary });
@@ -1245,7 +1329,11 @@ function handleControl(client, entry, msg) {
     }
 
     // -- the room
-    case 'announce':    game.announce(msg.text, { sector: msg.sector || null }); return ok();
+    case 'announce': {
+      const text = String(msg.text ?? '').trim();
+      if (!text) return reply({ type: 'error', reason: 'empty_announcement' });
+      game.announce(text.slice(0, 280), { sector: msg.sector || null }); return ok();
+    }
     case 'alert':       game.setAlert({ title: msg.title, subtitle: msg.subtitle, big: msg.big }); return ok();
     case 'dismiss_alert': game.dismissAlert(); return ok();
     case 'sting': {
@@ -1331,7 +1419,7 @@ function handleControl(client, entry, msg) {
       reply({ type: 'stamps_reset', ...game.resetStamps(msg.which || 'all', { by: 'facilitator' }) });
       return ok();
     case 'expire_transfers':
-      reply({ type: 'transfers_expired', count: game.expirePendingTransfers({ reason: 'facilitator' }) });
+      reply({ type: 'transfers_expired', count: game.expirePendingTransfers({ reason: 'facilitator', force: true }) });
       return ok();
 
     // -- healing
@@ -1436,7 +1524,24 @@ function handleControl(client, entry, msg) {
         reply({ type: 'override_result', ok: true, action: check.action, target: rec.target, before, after, reason: rec.reason });
         return ok();
       }
-      handleControl(client, entry, inner);
+      // The inner intent's own answer decides the override's: a refusal (an
+      // error frame, or a result with ok:false) reaches the console as a
+      // refusal and is not recorded as a change that happened (audit
+      // 2026-10-13, SEC-09 / UI-01). Its replies still reach the console.
+      const answers = [];
+      const listening = {
+        ...client,
+        ws: {
+          get readyState() { return client.ws.readyState; },
+          OPEN: client.ws.OPEN,
+          send: (text) => { try { answers.push(JSON.parse(text)); } catch { /* not ours to read */ } client.ws.send(text); },
+        },
+      };
+      handleControl(listening, entry, inner);
+      const refusal = answers.find((a) => a && (a.type === 'error' || a.ok === false));
+      if (refusal) {
+        return reply({ type: 'override_result', ok: false, reason: refusal.reason || 'refused', action: check.action });
+      }
       const after = override.snapshot(game, check.action, inner);
       const rec = override.record(entry.log, game, { action: check.action, payload: inner, reason: check.reason, before, after });
       reply({ type: 'override_result', ok: true, action: check.action, target: rec.target, before, after, reason: rec.reason });

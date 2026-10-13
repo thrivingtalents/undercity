@@ -2853,7 +2853,13 @@ test('use Stabiliser: the next minute of one unresolved fault\'s decay is blocke
   game.tick(30000);
   assert.equal(game.state.sectors.COM.integrity, 80, 'decay was not blocked');
   assert.equal(f.resolved, false, 'the stabiliser resolved the fault');
-  game.tick(31000);
+  // The block lasts its full minute of game time — it used to count down at double speed (audit ECO-01).
+  for (let i = 0; i < 29; i += 1) game.tick(1000);
+  assert.equal(game.state.sectors.COM.integrity, 80, 'the block ended before its minute');
+  assert.ok(game.state.effects.some((e) => e.kind === 'fault_stabilised'), 'the stabiliser effect ended early');
+  game.tick(1000);
+  assert.ok(!game.state.effects.some((e) => e.kind === 'fault_stabilised'), 'the stabiliser outlived its minute');
+  game.tick(5000);
   assert.ok(game.state.sectors.COM.integrity < 80, 'decay did not resume after the minute');
   assert.equal(forSector(game, 'COM').sectors.COM.faults.find((x) => x.code === 'F-211').stabilised, false);
   assert.equal(game.useOpportunity('COM', 'STABILISER', { fault: 'F-211' }).reason, 'no_token');

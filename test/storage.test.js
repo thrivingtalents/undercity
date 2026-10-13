@@ -16,14 +16,22 @@ const { inspectStorage, mountFor, LEDGER } = require('../lib/storage');
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'undercity-storage-'));
 
+// On Linux the mount table says a temp directory is on the container's own
+// filesystem: ephemeral. On Windows and macOS there is no mount table to read,
+// and the honest verdict before any restart is 'unverified' — which is what the
+// code says by design (audit 2026-10-13, TST-01). The ledger proof is the same
+// on every platform.
+const unproven = () => (mountFor(os.tmpdir()).known ? 'ephemeral' : 'unverified');
+
 test('a fresh directory on the container filesystem reads as ephemeral', () => {
   const dir = tmp();
   const info = inspectStorage(dir);
 
-  assert.equal(info.verdict, 'ephemeral');
+  assert.equal(info.verdict, unproven());
   assert.equal(info.boots, 1);
   assert.equal(info.fresh, true);
-  assert.match(info.detail, /will be lost when the instance restarts/);
+  if (info.verdict === 'ephemeral') assert.match(info.detail, /will be lost when the instance restarts/);
+  else assert.match(info.detail, /Could not determine/);
 
   fs.rmSync(dir, { recursive: true, force: true });
 });
@@ -32,7 +40,7 @@ test('surviving a restart is treated as proof, outranking the heuristic', () => 
   const dir = tmp();
 
   const first = inspectStorage(dir);
-  assert.equal(first.verdict, 'ephemeral', 'nothing is proven on a first boot');
+  assert.equal(first.verdict, unproven(), 'nothing is proven on a first boot');
 
   // Same directory, second process: the ledger came back, so it demonstrably
   // persisted — regardless of what the mount table says.
@@ -58,7 +66,7 @@ test('a wiped directory falls back to ephemeral — the loss is detected', () =>
   fs.rmSync(path.join(dir, LEDGER));
 
   const afterWipe = inspectStorage(dir);
-  assert.equal(afterWipe.verdict, 'ephemeral',
+  assert.equal(afterWipe.verdict, unproven(),
     'a restart that lost the ledger must not still claim to be persistent');
   assert.equal(afterWipe.boots, 1);
 
@@ -89,9 +97,9 @@ test('a corrupt ledger is treated as absent rather than crashing the boot', () =
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-test('mount detection resolves a directory to the filesystem it sits on', () => {
+test('mount detection resolves a directory to the filesystem it sits on', (t) => {
   const mount = mountFor('/');
-  if (!mount.known) return;   // non-Linux: the ledger still covers us
+  if (!mount.known) return t.skip('no mount table on this platform; the ledger still covers us');
 
   assert.equal(mount.point, '/');
   // A deep path with no mount of its own belongs to whatever is above it.

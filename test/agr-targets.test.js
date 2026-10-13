@@ -209,7 +209,11 @@ test('a CITY DECISION is said once (2026-10-06): the notice lives for its round,
   const due = economy.upkeepFor(g, g.state.sectors.WTR).water;
   g.activateRound('R3');
   for (const s of SECTORS) assert.ok(!forSector(g, s).announcements.some((a) => /CITY DECISION/.test(a.text)), `${s} saw last round's decision again`);
-  assert.deepEqual(notices(g, 'WTR'), ['Keep the pumps on'], 'the facilitator\'s own notice went with it');
+  // The facilitator's older notice had already been replaced on WTR's banner by the decision; it is
+  // not brought back as if it were new (audit 2026-10-13, AGR-13).
+  assert.deepEqual(notices(g, 'WTR'), [], 'an older notice came back when the decision expired');
+  g.announce('Fresh word for WTR', { sector: 'WTR' });
+  assert.deepEqual(notices(g, 'WTR'), ['Fresh word for WTR'], 'a new facilitator notice did not reach WTR');
   assert.equal(g.state.sectors.WTR.inventory.water, water - due, 'the trade-off was not charged');
   assert.equal(logEvents(g, 'agr_card_activated').length, 1);
   assert.equal(logEvents(g, 'agr_decision_notice').length, 5);
