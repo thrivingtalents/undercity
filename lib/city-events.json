@@ -1,7 +1,7 @@
 {
   "version": "CITY_EVENTS_V1",
   "source": "ADMIN CITY EVENTS specification (2026-10-06)",
-  "note": "THE ONE SOURCE for the facilitator's City Events: ten city-wide events, five GOOD and five BAD, fired by one press of ACTIVATE on the Admin Control Panel. They are not faults: no procedure, no code, no card on ACTIVE FAULTS. Edit here and nowhere else — the control panel reads these through the control frame and prints the effect line that lib/city-events.js derives from `effects`, so no number is typed twice. Effect kinds are the specification's words; the engine maps each onto something it already has: health → setIntegrity (a gain never revives a DARK sector), injure_workers → injure(), extra_workers → the extra_workers effect availableWorkers reads, trn_capacity → the trn_capacity effect trnCapacity reads, med_healing_capacity → the med_capacity effect medCapacity reads, upkeep_modifier → the upkeep_extra obligation upkeepFor adds and the economy pass retires. Targets: ALL_SECTORS, ALL_NON_DARK_SECTORS, or a sector code. `expires: round` ends with the round; `cycles_remaining: 1` is consumed by the next upkeep actually processed.",
+  "note": "THE ONE SOURCE for the facilitator's City Events: nine city-wide events, five GOOD and four BAD, fired by one press of ACTIVATE on the Admin Control Panel. They are not faults: no procedure, no code, no card on ACTIVE FAULTS. Edit here and nowhere else — the control panel reads these through the control frame and prints the effect line that lib/city-events.js derives from `effects`, so no number is typed twice. Effect kinds are the specification's words; the engine maps each onto something it already has: health → setIntegrity (a gain never revives a DARK sector), injure_workers → injure(), extra_workers → the extra_workers effect availableWorkers reads, trn_capacity → the trn_capacity effect trnCapacity reads, med_healing_capacity → the med_capacity effect medCapacity reads, upkeep_modifier → the upkeep_extra obligation upkeepFor adds and the economy pass retires. Targets: ALL_SECTORS, ALL_NON_DARK_SECTORS, or a sector code. `expires: round` ends with the round; `cycles_remaining: 1` is consumed by the next upkeep actually processed.",
   "health": { "min": 0, "max": 100 },
   "repeat_policies": {
     "ONCE_PER_ROUND": "the same event cannot be activated again in the same round",
@@ -92,24 +92,6 @@
         "Do not revive DARK sectors.",
         "Do not automatically heal Workers: MED still chooses who to heal.",
         "Only MED receives the increased healing allowance, and it expires at round change."
-      ],
-      "repeat_policy": "ONCE_PER_ROUND"
-    },
-    {
-      "id": "MONSTER_ATTACK",
-      "name": "MONSTER ATTACK",
-      "type": "BAD",
-      "description": "Hostile creatures have breached HAVEN-9's outer tunnel network. Casualties and structural damage are reported across the city.",
-      "player_message": "MONSTER ATTACK — All sectors lose 10 Health. 1 Worker is injured in every sector.",
-      "duration": "IMMEDIATE",
-      "effects": [
-        { "kind": "health", "target": "ALL_SECTORS", "delta": -10, "floor": 0 },
-        { "kind": "injure_workers", "target": "ALL_SECTORS", "quantity": 1 }
-      ],
-      "rules": [
-        "Use the existing Worker injury pipeline: the injured Worker appears in the existing injured-worker system and MED's healing rules apply.",
-        "A sector with no Worker to injure injures none; counts never go negative.",
-        "Health may fall to 0 and trigger the normal DARK behaviour."
       ],
       "repeat_policy": "ONCE_PER_ROUND"
     },

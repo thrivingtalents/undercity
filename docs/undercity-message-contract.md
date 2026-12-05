@@ -421,7 +421,7 @@ status:PENDING|READY|FIRED|SKIPPED}`), `round_elapsed_s`, `scheduled[]`,
 `continuity_order_detail`, `blackout_detail`, `phases[]`, `config` (the live
 scenario defaults) and `scenario { id name sectors events fault_presets }`.
 Since 2026-10-06 also `city_events { version events[] active_effects[] history[] }`:
-the ten City Events with each card's `status` (available | used | pending) and
+the nine City Events with each card's `status` (available | used | pending) and
 `button` word, the live round and upkeep effects they created (grouped, with the
 ACTIVE CITY EFFECTS line), and the run's activations (§8.12).
 
@@ -498,8 +498,8 @@ requires stock.
 { "type": "set_sound", "on": false }
 { "type": "alert", "title": "COUNCIL SUMMONED", "subtitle": "CHIEFS + LIAISONS REPORT IMMEDIATELY" }
 { "type": "dismiss_alert" }
-{ "type": "activate_city_event", "event_id": "MONSTER_ATTACK" }   // CITY EVENTS (2026-10-06): one press, no confirmation → city_event_result { action: "activate" } (§8.12)
-{ "type": "deactivate_city_event", "event_id": "MONSTER_ATTACK" }   // ends what still runs, never what already happened → city_event_result { action: "deactivate" } (§8.12)
+{ "type": "activate_city_event", "event_id": "TUNNEL_NETWORK_DAMAGE" }   // CITY EVENTS (2026-10-06): one press, no confirmation → city_event_result { action: "activate" } (§8.12)
+{ "type": "deactivate_city_event", "event_id": "TUNNEL_NETWORK_DAMAGE" }   // ends what still runs, never what already happened → city_event_result { action: "deactivate" } (§8.12)
 { "type": "false_alert_fire", "sector": "AGR", "template": "F-705", "severity": 2, "decay": 2.0, "override": false }   // FALSE TELEMETRY (2026-10-06) → false_alert_result (§8.13)
 { "type": "false_alert_cancel", "id": "F-0042" }   { "type": "false_alert_force_clear", "id": "F-0042" }
 { "type": "call_council" }   { "type": "end_council" }   // the discussion timer: one minute, then CLOSE
@@ -878,7 +878,7 @@ table to request it.
 
 ### 8.12 City Events (CITY_EVENTS_V1, 2026-10-06)
 
-Ten facilitator-triggered, city-wide events — five GOOD, five BAD — defined once
+Nine facilitator-triggered, city-wide events — five GOOD, four BAD — defined once
 in `lib/city-events.json` and applied by `lib/city-events.js`. They are not
 faults: no procedure, no code, nothing on ACTIVE FAULTS, nothing for a table to
 acknowledge. The control panel's EVENTS › CITY EVENTS tab shows each card

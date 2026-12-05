@@ -324,7 +324,7 @@ test('ANA-01 / ANA-02 the debrief counts transfers, and the run totals carry eve
   const text = [
     at2('run_reset', { run_id: 'x' }),
     at2('transfer_created', { id: 'T-1', from: 'WTR', to: 'POW', resource: 'water', amount: 1 }),
-    at2('city_event_activated', { event_id: 'MONSTER_ATTACK' }),
+    at2('city_event_activated', { event_id: 'TUNNEL_NETWORK_DAMAGE' }),
   ].join('\n');
   const d = analyse(text);
   assert.equal(d.comparison.R3.transfers, 1, 'a delivered transfer counted as 0');

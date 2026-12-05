@@ -2,12 +2,14 @@
 /**
  * CITY EVENTS (CITY_EVENTS_V1, 2026-10-06).
  *
- * Ten facilitator-triggered, city-wide events — five GOOD, five BAD — applied
+ * Nine facilitator-triggered, city-wide events — five GOOD, four BAD — applied
  * by one press of ACTIVATE through the engine's existing helpers: Health
  * through setIntegrity, injuries through injure(), temporary Workers through
  * the extra_workers effect, capacities through trn_capacity / med_capacity,
  * upkeep modifiers through the upkeep_extra obligation. EVT-001 … EVT-025 are
  * the specification's acceptance tests; the four interaction scenarios follow.
+ * EVT-009 / EVT-010 went with MONSTER ATTACK (removed 2026-12-06): no event in
+ * the deck injures Workers now, though the engine still accepts injure_workers.
  */
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -31,7 +33,7 @@ const SERVER_JS = read('server.js');
 const SECTORS = ['POW', 'WTR', 'MED', 'TRN', 'AGR', 'COM'];
 const ALL = ['R0', 'R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7'];
 const GOOD = ['CITY_SYSTEMS_STABILISED', 'TRANSPORT_CORRIDOR_CLEARED', 'EMERGENCY_MAINTENANCE_CREW', 'UTILITY_RESERVE_RELEASED', 'CITY_RECOVERY_PROTOCOL'];
-const BAD = ['MONSTER_ATTACK', 'TUNNEL_NETWORK_DAMAGE', 'CORE_ENERGY_INSTABILITY', 'CITYWIDE_STRUCTURAL_DAMAGE', 'EMERGENCY_LOCKDOWN'];
+const BAD = ['TUNNEL_NETWORK_DAMAGE', 'CORE_ENERGY_INSTABILITY', 'CITYWIDE_STRUCTURAL_DAMAGE', 'EMERGENCY_LOCKDOWN'];
 
 /** A run played to `round` with every table stocked, its clock running, so the next activation charges upkeep. */
 function at(round) {
@@ -55,22 +57,23 @@ const dark = (g, s) => { g.setIntegrity(s, 0); assert.equal(g.state.sectors[s].s
 
 // -- EVT-001 / EVT-002: the panel ----------------------------------------------------------------------
 
-test('EVT-001: the Admin Control Panel holds exactly ten City Events — five GOOD, five BAD — from one authoritative file', () => {
+test('EVT-001: the Admin Control Panel holds exactly nine City Events — five GOOD, four BAD — from one authoritative file', () => {
   assert.equal(DEFS.version, 'CITY_EVENTS_V1');
-  assert.equal(DEFS.events.length, 10);
+  assert.equal(DEFS.events.length, 9);
   assert.deepEqual(DEFS.events.filter((e) => e.type === 'GOOD').map((e) => e.id), GOOD);
   assert.deepEqual(DEFS.events.filter((e) => e.type === 'BAD').map((e) => e.id), BAD);
   const v = view(newGame());
-  assert.equal(v.events.length, 10);
+  assert.equal(v.events.length, 9);
   assert.equal(v.events.filter((e) => e.type === 'GOOD').length, 5);
-  assert.equal(v.events.filter((e) => e.type === 'BAD').length, 5);
+  assert.equal(v.events.filter((e) => e.type === 'BAD').length, 4);
+  assert.ok(!DEFS.events.some((e) => /MONSTER/.test(e.id + e.name)), 'MONSTER ATTACK is back in the deck');
   for (const e of v.events) {
     for (const k of ['name', 'description', 'player_message', 'effect_summary', 'duration']) assert.ok(e[k], `${e.id}: ${k}`);
     assert.equal(e.status, 'available');
     assert.equal(e.button, 'ACTIVATE');
   }
-  // the specification's example card
-  assert.equal(card(newGame(), 'MONSTER_ATTACK').effect_summary, 'ALL SECTORS -10 HEALTH · 1 WORKER INJURED IN EVERY SECTOR');
+  // an example card: the effect line is derived from the effects
+  assert.equal(card(newGame(), 'CITYWIDE_STRUCTURAL_DAMAGE').effect_summary, 'ALL SECTORS -5 HEALTH · OPERATING SECTORS -1 WORKER · THIS ROUND');
   // the panel: a CITY EVENTS tab, GOOD and BAD groups, ACTIVE CITY EFFECTS and a history — rendered from the frame
   assert.ok(/data-sub="city">CITY EVENTS</.test(CONTROL_HTML));
   for (const id of ['ce-good', 'ce-bad', 'ce-active', 'ce-history']) assert.ok(CONTROL_HTML.includes(`id="${id}"`), id);
@@ -95,7 +98,7 @@ test('EVT-002: ACTIVATE is one press — no confirmation modal, no second step �
   assert.equal(health(g, 'POW'), 90, 'the effect did not apply in the same call');
 });
 
-// -- EVT-003 … EVT-014: the ten events ---------------------------------------------------------------
+// -- EVT-003 … EVT-014: the nine events ---------------------------------------------------------------
 
 test('EVT-003 / EVT-004: CITY SYSTEMS STABILISED gives +10 Health to every non-DARK sector, capped at 100, and revives nobody', () => {
   const g = at('R3');
@@ -192,32 +195,6 @@ test('EVT-008: CITY RECOVERY PROTOCOL gives +5 Health to non-DARK sectors and li
   assert.deepEqual(view(g).active_effects.map((a) => a.text), ['MED +2 HEALS · UNTIL ROUND END']);
   g.activateRound('R4');
   assert.equal(g.medCapacity(), 3);
-});
-
-test('EVT-009 / EVT-010: MONSTER ATTACK takes 10 Health and injures one Worker everywhere through the injury pipeline, which MED then heals', () => {
-  const g = at('R3');
-  g.adjustWorkforce('AGR', -5, 0);   // nobody left to injure
-  assert.equal(g.state.sectors.AGR.workforce.active, 0);
-  const injuriesBefore = logEvents(g, 'injury').length;
-  const res = fire(g, 'MONSTER_ATTACK');
-  assert.equal(res.ok, true);
-  for (const s of SECTORS) assert.equal(health(g, s), 90, s);
-  for (const s of SECTORS.filter((x) => x !== 'AGR')) {
-    assert.equal(g.state.sectors[s].workforce.active, 4, s);
-    assert.equal(g.state.sectors[s].workforce.injured, 1, s);
-  }
-  assert.deepEqual(g.state.sectors.AGR.workforce, { ...g.state.sectors.AGR.workforce, active: 0, injured: 0 }, 'a sector with no Worker went negative');
-  assert.equal(logEvents(g, 'injury').length - injuriesBefore, 6, 'the existing injury pipeline was not used');
-  assert.equal(res.applied[1].sectors.AGR, 0);
-  assert.equal(res.applied[1].sectors.POW, 1);
-  // EVT-010: the normal MED healing system processes the injury
-  const h = g.requestHealing('POW', { by: 'POW' });
-  assert.equal(h.ok, true, JSON.stringify(h));
-  const healed = g.healWorker(h.healing.id, { by: 'MED' });
-  assert.equal(healed.ok, true, JSON.stringify(healed));
-  assert.equal(g.state.sectors.POW.workforce.injured, 0);
-  assert.equal(g.state.sectors.POW.workforce.active, 5);
-  assert.equal(g.medHealsUsed(), 1);
 });
 
 test('EVT-011: TUNNEL NETWORK DAMAGE drops TRN capacity from 3 to 2 without undoing approvals, and never below zero', () => {
@@ -326,7 +303,7 @@ test('EVT-016: a NEXT_UPKEEP effect stays pending until an upkeep is actually pr
 test('EVT-017: every activation paints its own overlay on all six consoles — the colour, the words beside it, the name, the effect, nothing internal', () => {
   const g = at('R3');
   g.drainStings();
-  assert.equal(fire(g, 'MONSTER_ATTACK').ok, true);
+  assert.equal(fire(g, 'CITYWIDE_STRUCTURAL_DAMAGE').ok, true);
   for (const s of SECTORS) {
     const frame = forSector(g, s);
     const cur = frame.city_event && frame.city_event.current;
@@ -334,16 +311,16 @@ test('EVT-017: every activation paints its own overlay on all six consoles — t
     assert.equal(cur.type, 'BAD');
     assert.equal(cur.colour, 'red');
     assert.equal(cur.label, 'CITY EMERGENCY');
-    assert.equal(cur.name, 'MONSTER ATTACK');
-    assert.equal(cur.line, 'All sectors lose 10 Health. 1 Worker is injured in every sector.');
-    assert.equal(cur.effect_summary, 'ALL SECTORS -10 HEALTH · 1 WORKER INJURED IN EVERY SECTOR');
+    assert.equal(cur.name, 'CITYWIDE STRUCTURAL DAMAGE');
+    assert.equal(cur.line, 'All sectors lose 5 Health and operate with 1 fewer Worker this round.');
+    assert.equal(cur.effect_summary, 'ALL SECTORS -5 HEALTH · OPERATING SECTORS -1 WORKER · THIS ROUND');
     assert.equal(cur.full_screen, true);
     assert.equal(cur.full_s, 4);
     assert.equal(frame.city_event.active.length, 1);
     assert.equal(frame.alert, null, `${s}: the facilitator's red City Alert was raised for a city event`);
-    assert.ok(frame.ticker.some((e) => e.kind === 'event' && e.text === 'MONSTER ATTACK'), `${s}: the feed has no entry`);
+    assert.ok(frame.ticker.some((e) => e.kind === 'event' && e.text === 'CITYWIDE STRUCTURAL DAMAGE'), `${s}: the feed has no entry`);
     assert.equal(frame.city_events, undefined, `${s} was sent the admin catalogue`);
-    assert.ok(!JSON.stringify(frame).includes('MONSTER_ATTACK'), `${s} was sent the internal id`);
+    assert.ok(!JSON.stringify(frame).includes('CITYWIDE_STRUCTURAL_DAMAGE'), `${s} was sent the internal id`);
   }
   assert.equal(logEvents(g, 'alert').length, 0, 'a city event was logged as a facilitator alert');
   assert.ok(g.drainStings().includes('alert'), 'a BAD event made no sound in the room');
@@ -405,19 +382,19 @@ test('EVT-020: City Events never appear as ACTIVE FAULTS, on any screen', () => 
     assert.equal(forControl(g).sectors[s].faults.length, 0);
   }
   assert.equal(logEvents(g, 'fault_fired').length, 0);
-  assert.equal(logEvents(g, 'city_event_activated').length, 10);
+  assert.equal(logEvents(g, 'city_event_activated').length, 9);
 });
 
 // -- EVT-021 / EVT-022: repeats and combinations ------------------------------------------------------
 
 test('EVT-021: the same event cannot apply twice from a rapid double-click, and a bad request applies nothing', () => {
   const g = at('R3');
-  const first = fire(g, 'MONSTER_ATTACK');
-  const second = fire(g, 'MONSTER_ATTACK');
+  const first = fire(g, 'CITYWIDE_STRUCTURAL_DAMAGE');
+  const second = fire(g, 'CITYWIDE_STRUCTURAL_DAMAGE');
   assert.equal(first.ok, true);
   assert.deepEqual([second.ok, second.reason], [false, 'event_already_active']);
-  for (const s of SECTORS) assert.equal(health(g, s), 90, `${s} was hit twice`);
-  for (const s of SECTORS) assert.equal(g.state.sectors[s].workforce.injured, 1, `${s} was injured twice`);
+  for (const s of SECTORS) assert.equal(health(g, s), 95, `${s} was hit twice`);
+  for (const s of SECTORS) assert.equal(avail(g, s), 4, `${s} lost two Workers`);
   assert.equal(logEvents(g, 'city_event_activated').length, 1);
   // a NEXT_UPKEEP event: PENDING until its upkeep, then available again
   assert.equal(fire(g, 'UTILITY_RESERVE_RELEASED').ok, true);
@@ -432,8 +409,8 @@ test('EVT-021: the same event cannot apply twice from a rapid double-click, and 
   // a new round frees a ONCE_PER_ROUND card
   g.state.mode = 'PLAY';
   g.activateRound('R4');
-  assert.equal(card(g, 'MONSTER_ATTACK').button, 'ACTIVATE');
-  assert.equal(fire(g, 'MONSTER_ATTACK').ok, true);
+  assert.equal(card(g, 'CITYWIDE_STRUCTURAL_DAMAGE').button, 'ACTIVATE');
+  assert.equal(fire(g, 'CITYWIDE_STRUCTURAL_DAMAGE').ok, true);
 });
 
 test('EVT-022: different events coexist and their modifiers combine — TRN 5 then 4, MED 5 then 4, upkeep -1 then back to 2', () => {
@@ -467,8 +444,8 @@ test('EVT-022: different events coexist and their modifiers combine — TRN 5 th
 
 test('a BAD event can take a sector to 0 and DARK; a GOOD one leaves it DARK until Emergency Restart', () => {
   const g = at('R3');
-  g.setIntegrity('POW', 8);
-  assert.equal(fire(g, 'MONSTER_ATTACK').ok, true);
+  g.setIntegrity('POW', 4);
+  assert.equal(fire(g, 'CITYWIDE_STRUCTURAL_DAMAGE').ok, true);
   assert.equal(health(g, 'POW'), 0);
   assert.equal(g.state.sectors.POW.status, 'DARK');
   assert.ok(logEvents(g, 'status').some((e) => e.sector === 'POW' && e.status === 'DARK'), 'the existing DARK pathway did not fire');
@@ -485,17 +462,17 @@ test('EVT-023: save/restore keeps active effects, pending modifiers, used-this-r
   const g = at('R3');
   assert.equal(fire(g, 'TRANSPORT_CORRIDOR_CLEARED').ok, true);
   assert.equal(fire(g, 'UTILITY_RESERVE_RELEASED').ok, true);
-  assert.equal(fire(g, 'MONSTER_ATTACK').ok, true);
+  assert.equal(fire(g, 'CITYWIDE_STRUCTURAL_DAMAGE').ok, true);
   const snap = JSON.parse(JSON.stringify(g.serialise()));
   const back = newGame({ runId: 'city-events-restore' });
   back.restore(snap);
   assert.equal(back.trnCapacity(), 5);
   assert.deepEqual(economy.upkeepFor(back, back.state.sectors.POW), { power: 1, water: 1 });
-  assert.equal(card(back, 'MONSTER_ATTACK').button, 'DEACTIVATE');
+  assert.equal(card(back, 'CITYWIDE_STRUCTURAL_DAMAGE').button, 'DEACTIVATE');
   assert.equal(card(back, 'UTILITY_RESERVE_RELEASED').button, 'DEACTIVATE');
   assert.equal(card(back, 'TRANSPORT_CORRIDOR_CLEARED').button, 'DEACTIVATE');
   assert.equal(view(back).history.length, 3);
-  assert.equal(fire(back, 'MONSTER_ATTACK').reason, 'event_already_active');
+  assert.equal(fire(back, 'CITYWIDE_STRUCTURAL_DAMAGE').reason, 'event_already_active');
   // expired effects do not reactivate after a restore
   g.activateRound('R4');
   assert.equal(liveEffects(g).filter((e) => e.expires === 'round').length, 0);
@@ -510,13 +487,13 @@ test('EVT-023: save/restore keeps active effects, pending modifiers, used-this-r
   delete old.state.city_events;
   const legacy = newGame({ runId: 'city-events-legacy' });
   legacy.restore(old);
-  assert.equal(view(legacy).events.length, 10);
+  assert.equal(view(legacy).events.length, 9);
   assert.equal(fire(legacy, 'CITY_SYSTEMS_STABILISED').ok, true);
 });
 
 test('EVT-024: RESET RUN removes every City Event effect, pending modifier, mark and history, and restores normal capacities', () => {
   const g = at('R3');
-  for (const id of ['TRANSPORT_CORRIDOR_CLEARED', 'UTILITY_RESERVE_RELEASED', 'MONSTER_ATTACK', 'EMERGENCY_MAINTENANCE_CREW']) assert.equal(fire(g, id).ok, true, id);
+  for (const id of ['TRANSPORT_CORRIDOR_CLEARED', 'UTILITY_RESERVE_RELEASED', 'CITYWIDE_STRUCTURAL_DAMAGE', 'EMERGENCY_MAINTENANCE_CREW']) assert.equal(fire(g, id).ok, true, id);
   assert.ok(liveEffects(g).length > 0);
   g.reset('city-events-fresh');
   assert.deepEqual(g.state.effects, []);

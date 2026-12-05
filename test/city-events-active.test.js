@@ -18,7 +18,8 @@
  *   EVT-UI-005  the overlay never hides DARK or CRITICAL
  *   EVT-UI-006  deactivation removes the overlay and the banner at once
  *   EVT-UI-007  deactivating CITY SYSTEMS STABILISED does not subtract the Health it restored
- *   EVT-UI-008  deactivating MONSTER ATTACK restores no Health and heals nobody
+ *   EVT-UI-008  deactivating CITYWIDE STRUCTURAL DAMAGE keeps the Health loss, returns only the Worker capacity
+ *               (it replaced MONSTER ATTACK, removed from the deck on 2026-12-06)
  *   EVT-UI-009  deactivating TRANSPORT CORRIDOR CLEARED removes only its +2 TRN capacity
  *   EVT-UI-010  deactivating TUNNEL NETWORK DAMAGE removes only its -1 TRN capacity
  *   EVT-UI-011  deactivating CITY RECOVERY PROTOCOL keeps the +5 Health and the heals done, removes the +2 healing capacity
@@ -48,7 +49,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const SECTORS = ['POW', 'WTR', 'MED', 'TRN', 'AGR', 'COM'];
 const ALL = ['R0', 'R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7'];
 const GOOD = ['CITY_SYSTEMS_STABILISED', 'TRANSPORT_CORRIDOR_CLEARED', 'EMERGENCY_MAINTENANCE_CREW', 'UTILITY_RESERVE_RELEASED', 'CITY_RECOVERY_PROTOCOL'];
-const BAD = ['MONSTER_ATTACK', 'TUNNEL_NETWORK_DAMAGE', 'CORE_ENERGY_INSTABILITY', 'CITYWIDE_STRUCTURAL_DAMAGE', 'EMERGENCY_LOCKDOWN'];
+const BAD = ['TUNNEL_NETWORK_DAMAGE', 'CORE_ENERGY_INSTABILITY', 'CITYWIDE_STRUCTURAL_DAMAGE', 'EMERGENCY_LOCKDOWN'];
 
 /** A run played to `round` with every table stocked and its clock running. */
 function at(round) {
@@ -75,7 +76,7 @@ const everyScreen = (g) => [...SECTORS.map((s) => forSector(g, s)), forBigscreen
 
 test('EVT-UI-001: every inactive event shows ACTIVATE, and the panel says INACTIVE beside it', () => {
   const v = view(newGame());
-  assert.equal(v.events.length, 10);
+  assert.equal(v.events.length, 9);
   for (const e of v.events) {
     assert.equal(e.active, false, e.id);
     assert.equal(e.button, 'ACTIVATE', e.id);
@@ -253,22 +254,22 @@ test('EVT-UI-007: deactivating CITY SYSTEMS STABILISED does not subtract the Hea
   assert.equal(current(forBigscreen(g)), null);
 });
 
-test('EVT-UI-008: deactivating MONSTER ATTACK restores no Health and heals nobody', () => {
+test('EVT-UI-008: deactivating CITYWIDE STRUCTURAL DAMAGE keeps the Health it took and hands back only the Worker capacity', () => {
   const g = at('R3');
-  assert.equal(fire(g, 'MONSTER_ATTACK').ok, true);
+  assert.equal(fire(g, 'CITYWIDE_STRUCTURAL_DAMAGE').ok, true);
   for (const s of SECTORS) {
-    assert.equal(health(g, s), 90, s);
-    assert.deepEqual([g.state.sectors[s].workforce.active, g.state.sectors[s].workforce.injured], [4, 1], s);
+    assert.equal(health(g, s), 95, s);
+    assert.equal(g.availableWorkers(g.state.sectors[s]), 4, s);
   }
-  const off = stop(g, 'MONSTER_ATTACK');
+  const off = stop(g, 'CITYWIDE_STRUCTURAL_DAMAGE');
   assert.equal(off.ok, true);
   for (const s of SECTORS) {
-    assert.equal(health(g, s), 90, `${s} got its Health back`);
-    assert.deepEqual([g.state.sectors[s].workforce.active, g.state.sectors[s].workforce.injured], [4, 1], `${s} was healed by the deactivation`);
+    assert.equal(health(g, s), 95, `${s} got its Health back`);
+    assert.equal(g.availableWorkers(g.state.sectors[s]), 5, `${s} did not get its Worker back`);
   }
-  assert.deepEqual(off.effects_not_reversed.map((i) => i.kind), ['health', 'injure_workers']);
+  assert.deepEqual(off.effects_not_reversed.map((i) => i.kind), ['health']);
+  assert.deepEqual([...new Set(off.effects_removed.map((i) => i.kind))], ['extra_workers']);
   assert.equal(logEvents(g, 'worker_healed').length, 0);
-  // MED still heals the injured through its own queue, as before
   assert.equal(current(forSector(g, 'MED')), null);
 });
 
@@ -441,24 +442,27 @@ test('EVT-UI-017: when the latest event is deactivated the colour falls back to 
 test('EVT-UI-018: save/restore preserves the active events and the colour without replaying their consequences; an older snapshot rebuilds its active list from the live effects', () => {
   const g = at('R3');
   assert.equal(fire(g, 'TRANSPORT_CORRIDOR_CLEARED').ok, true);
-  assert.equal(fire(g, 'MONSTER_ATTACK').ok, true);
-  for (const s of SECTORS) assert.equal(health(g, s), 90, s);
+  assert.equal(fire(g, 'CITYWIDE_STRUCTURAL_DAMAGE').ok, true);
+  for (const s of SECTORS) assert.equal(health(g, s), 95, s);
   const snap = JSON.parse(JSON.stringify(g.serialise()));
   const back = newGame({ runId: 'city-events-active-restore' });
   back.restore(snap);
   for (const s of SECTORS) {
-    assert.equal(health(back, s), 90, `${s}: the Health hit was replayed`);
-    assert.equal(back.state.sectors[s].workforce.injured, 1, `${s}: the injury was replayed`);
+    assert.equal(health(back, s), 95, `${s}: the Health hit was replayed`);
+    assert.equal(back.availableWorkers(back.state.sectors[s]), 4, `${s}: the Worker loss was replayed`);
   }
-  assert.deepEqual(view(back).active_events.map((a) => a.event_id), ['TRANSPORT_CORRIDOR_CLEARED', 'MONSTER_ATTACK']);
-  assert.deepEqual([current(forBigscreen(back)).colour, current(forBigscreen(back)).name], ['red', 'MONSTER ATTACK']);
-  assert.equal(card(back, 'MONSTER_ATTACK').button, 'DEACTIVATE');
+  assert.deepEqual(view(back).active_events.map((a) => a.event_id), ['TRANSPORT_CORRIDOR_CLEARED', 'CITYWIDE_STRUCTURAL_DAMAGE']);
+  assert.deepEqual([current(forBigscreen(back)).colour, current(forBigscreen(back)).name], ['red', 'CITYWIDE STRUCTURAL DAMAGE']);
+  assert.equal(card(back, 'CITYWIDE_STRUCTURAL_DAMAGE').button, 'DEACTIVATE');
   assert.equal(back.trnCapacity(), 5);
   assert.equal(logEvents(back, 'city_event_activated').length, 0, 'the restore logged an activation');
-  assert.equal(stop(back, 'MONSTER_ATTACK').ok, true);
+  assert.equal(stop(back, 'CITYWIDE_STRUCTURAL_DAMAGE').ok, true);
   assert.equal(current(forBigscreen(back)).colour, 'green');
-  for (const s of SECTORS) assert.equal(health(back, s), 90, s);
-  // a snapshot from before the active list: the event whose modifier is still live is still active
+  for (const s of SECTORS) assert.equal(health(back, s), 95, s);
+  // a snapshot from before the active list: an event whose modifier is still live is still active,
+  // an IMMEDIATE one with nothing left running is not
+  assert.equal(stop(g, 'CITYWIDE_STRUCTURAL_DAMAGE').ok, true);
+  assert.equal(fire(g, 'CITY_SYSTEMS_STABILISED').ok, true);
   const old = JSON.parse(JSON.stringify(g.serialise()));
   delete old.state.city_events.active;
   const legacy = newGame({ runId: 'city-events-active-legacy' });
@@ -466,13 +470,13 @@ test('EVT-UI-018: save/restore preserves the active events and the colour withou
   assert.deepEqual(view(legacy).active_events.map((a) => a.event_id), ['TRANSPORT_CORRIDOR_CLEARED']);
   assert.equal(current(forBigscreen(legacy)).colour, 'green');
   assert.equal(card(legacy, 'TRANSPORT_CORRIDOR_CLEARED').button, 'DEACTIVATE');
-  assert.equal(card(legacy, 'MONSTER_ATTACK').button, 'USED THIS ROUND');
-  for (const s of SECTORS) assert.equal(health(legacy, s), 90, s);
+  assert.equal(card(legacy, 'CITY_SYSTEMS_STABILISED').button, 'USED THIS ROUND');
+  for (const s of SECTORS) assert.equal(health(legacy, s), 100, s);
 });
 
 test('EVT-UI-019: RESET RUN clears every activation, the active list, the pending modifiers and the overlay', () => {
   const g = at('R3');
-  for (const id of ['TRANSPORT_CORRIDOR_CLEARED', 'UTILITY_RESERVE_RELEASED', 'MONSTER_ATTACK']) assert.equal(fire(g, id).ok, true, id);
+  for (const id of ['TRANSPORT_CORRIDOR_CLEARED', 'UTILITY_RESERVE_RELEASED', 'CITYWIDE_STRUCTURAL_DAMAGE']) assert.equal(fire(g, id).ok, true, id);
   assert.equal(overlay(forBigscreen(g)).count, 3);
   g.reset('city-events-active-fresh');
   assert.deepEqual(g.state.city_events, { used: {}, history: [], active: [] });
@@ -490,22 +494,22 @@ test('EVT-UI-019: RESET RUN clears every activation, the active list, the pendin
 
 test('auto-expiry: THIS_ROUND and MIXED end with the round, IMMEDIATE with the round too, NEXT_UPKEEP with its upkeep — each logged as city_event_expired', () => {
   const g = at('R3');
-  for (const id of ['TRANSPORT_CORRIDOR_CLEARED', 'CITY_RECOVERY_PROTOCOL', 'MONSTER_ATTACK', 'CORE_ENERGY_INSTABILITY']) assert.equal(fire(g, id).ok, true, id);
+  for (const id of ['TRANSPORT_CORRIDOR_CLEARED', 'CITY_RECOVERY_PROTOCOL', 'CITY_SYSTEMS_STABILISED', 'CORE_ENERGY_INSTABILITY']) assert.equal(fire(g, id).ok, true, id);
   assert.equal(view(g).active_events.length, 4);
   // a round change that charges nothing (the clock never ran) keeps the upkeep one alive
   const h = at('R3');
   assert.equal(fire(h, 'CORE_ENERGY_INSTABILITY').ok, true);
-  assert.equal(fire(h, 'MONSTER_ATTACK').ok, true);
+  assert.equal(fire(h, 'CITY_SYSTEMS_STABILISED').ok, true);
   h.setRound('R4');                                                 // the period turns, nothing is charged
   assert.deepEqual(view(h).active_events.map((a) => a.event_id), ['CORE_ENERGY_INSTABILITY']);
-  assert.deepEqual(logEvents(h, 'city_event_expired').map((e) => [e.event_id, e.reason]), [['MONSTER_ATTACK', 'round_change']]);
+  assert.deepEqual(logEvents(h, 'city_event_expired').map((e) => [e.event_id, e.reason]), [['CITY_SYSTEMS_STABILISED', 'round_change']]);
   // a round change that charges upkeep ends them all
   g.activateRound('R4');
   assert.deepEqual(view(g).active_events, []);
   const reasons = Object.fromEntries(logEvents(g, 'city_event_expired').map((e) => [e.event_id, e.reason]));
   assert.deepEqual(reasons, {
     TRANSPORT_CORRIDOR_CLEARED: 'effects_expired', CITY_RECOVERY_PROTOCOL: 'effects_expired',
-    MONSTER_ATTACK: 'round_change', CORE_ENERGY_INSTABILITY: 'upkeep_consumed',
+    CITY_SYSTEMS_STABILISED: 'round_change', CORE_ENERGY_INSTABILITY: 'upkeep_consumed',
   });
   for (const frame of everyScreen(g)) assert.equal(current(frame), null);
   for (const h2 of view(g).history) assert.ok(h2.ended_at && h2.ended_by === 'expiry', h2.name);
