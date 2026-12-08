@@ -111,6 +111,7 @@
       if (msg.type === 'false_alert_prepare_result') handlePrepareResult(msg);
       if (msg.type === 'opportunity_result') handleOpportunityResult(msg);
       if (['transfer_result', 'heal_result', 'broadcast_result', 'agr_result', 'output_result'].includes(msg.type)) handleTransferResult(msg);
+      if (msg.type === 'ai_result') handleAiResult(msg);
       if (msg.type === 'sting') U.playSting(msg.sound);
     },
   });
@@ -464,6 +465,7 @@
       case 'unknown_healing':  return 'UNKNOWN HEALING REQUEST';
       case 'not_stamped':      return 'NOT APPROVED YET';
       case 'sector_dark':      return 'SECTOR IS DARK';
+      case 'sector_hidden':    return 'YOUR SECTOR IS HIDING FROM THE AI — UNHIDE FIRST';
       case 'bad_request':      return 'INVALID REQUEST';
       case 'same_sector':      return 'SUPPLIER AND RECEIVER CANNOT BE THE SAME SECTOR';
       case 'invalid_amount':   return 'AMOUNT MUST BE GREATER THAN ZERO';
@@ -610,6 +612,7 @@
     document.documentElement.style.setProperty('--sector', mine.colour || 'var(--accent)');
     renderHeader();
     renderModes();
+    renderAi();
     renderResources();
     renderUpkeep();
     renderOutput();
@@ -759,6 +762,162 @@
     }
     show($('city-takeover'), !!cityTakeover && performance.now() < cityTakeover.until && !suppressed);
   }
+
+  /**
+   * AI ATTACKS (2026-12-08). The server owns the warning, the HIDE window and
+   * the damage; this console draws the frame. The targeted table gets the
+   * count and HIDE; every other table gets the warning card (no clicks). A
+   * table that is hiding gets the locked curtain with UNHIDE and its price —
+   * or, when it cannot pay, the words that send it to ask another table. The
+   * other tables see a banner of who is hiding with RELEASE, which they pay.
+   */
+  let aiActing = null;          // 'hide' | 'unhide' | 'release:CODE' while an AI intent is on its way
+  let aiResultSeen = null;      // the attack id whose result card this screen has shown
+  let aiResultUntil = 0;        // performance.now() at which that card retires
+  const AI_REASON = {
+    ai_not_targeted: 'THE AI IS NOT COMING FOR YOU', ai_already_hidden: 'ALREADY HIDDEN',
+    ai_not_hidden: 'NOT HIDING', ai_still_coming: 'WAIT — THE AI IS STILL COMING',
+    cannot_afford_unhide: 'YOU CANNOT PAY — ASK ANOTHER SECTOR TO RELEASE YOU',
+    cannot_afford_release: 'NOT ENOUGH STOCK TO PAY FOR THE RELEASE',
+    sector_hidden: 'YOU ARE HIDING — UNHIDE FIRST', sector_dark: 'SECTOR IS DARK',
+    ai_release_self: 'USE UNHIDE FOR YOUR OWN SECTOR', ai_disabled: 'AI ATTACKS ARE OFF', run_ended: 'THE SIMULATION HAS ENDED',
+  };
+  const aiReason = (r) => AI_REASON[r] || String(r || 'REFUSED').toUpperCase().replace(/_/g, ' ');
+
+  function renderAi() {
+    const ai = state.ai || {};
+    if (!ai.enabled) {
+      for (const id of ['ai-warn', 'ai-target', 'ai-hidden', 'ai-result', 'banner-ai-hidden']) show($(id), false);
+      document.body.classList.remove('is-ai-hidden');
+      return;
+    }
+    const me = ai.mine || {};
+    const p = ai.pending;
+    const dark = statusWord(mine) === 'DARK';
+    const targeted = !!(p && p.target === SECTOR) && !dark;
+
+    // The table the AI is coming for: the count and HIDE.
+    show($('ai-target'), targeted);
+    if (targeted) {
+      $('ai-target').classList.toggle('hid', !!p.hidden);
+      setText($('ai-target-sub'), p.hidden ? 'THE AI WILL FIND NOTHING — WAIT FOR IT TO PASS' : `PRESS HIDE NOW OR LOSE ${p.damage} HEALTH`);
+      show($('ai-hide-btn'), !p.hidden);
+      $('ai-hide-btn').disabled = !me.can_hide || aiActing === 'hide';
+      show($('ai-target-hid'), !!p.hidden);
+    } else if (aiActing === 'hide') aiActing = null;
+
+    // Every other table: who, and how long — it takes no clicks.
+    const warn = !!p && !targeted;
+    show($('ai-warn'), warn);
+    if (warn) {
+      setText($('ai-warn-name'), `${p.target} · ${String(p.target_name || '').toUpperCase()}`);
+      setText($('ai-warn-sub'), p.hidden ? `${p.target} HAS GONE INTO HIDING` : `${p.target} MUST HIDE OR LOSE ${p.damage} HEALTH`);
+    }
+
+    // This table is hiding: locked, with its way out.
+    const hidden = !!me.hidden && !dark;
+    document.body.classList.toggle('is-ai-hidden', hidden);
+    show($('ai-hidden'), hidden && !targeted);
+    if (hidden) {
+      closeRequestForm();
+      const btn = $('ai-unhide-btn');
+      setText(btn, me.unhide_text ? `UNHIDE — PAY ${me.unhide_text}` : 'UNHIDE');
+      btn.disabled = !me.can_unhide || aiActing === 'unhide';
+      setText($('ai-unhide-note'), me.can_unhide
+        ? `PRICE TO COME OUT, IN THIS ORDER: ${(me.ladder || []).join(' · ELSE ')}`
+        : me.unhide_blocked === 'ai_still_coming' ? 'WAIT — THE AI IS STILL COMING'
+          : `YOU CANNOT PAY TO COME OUT. ANOTHER SECTOR CAN RELEASE YOU FOR ${ai.release_text || '—'} — SEND SOMEONE TO ASK. THE NEXT ROUND RELEASES YOU FREE.`);
+    } else if (aiActing === 'unhide') aiActing = null;
+
+    // Who else is hiding, each with RELEASE — this table pays.
+    const others = (ai.hidden || []).filter((c) => c !== SECTOR);
+    show($('banner-ai-hidden'), others.length > 0);
+    const chips = others.map((code) => {
+      const coming = !!(p && p.target === code);
+      const can = !!me.can_release && !coming && !hidden && !dark;
+      const busy = aiActing === `release:${code}`;
+      return `<span class="ai-chip"><b>${esc(code)}</b><button type="button" data-ai-release="${esc(code)}"${can && !busy ? '' : ' disabled'}>RELEASE — PAY ${esc(ai.release_text || '')}</button></span>`;
+    }).join('');
+    const host = $('ai-hidden-chips');
+    if (host.dataset.sig !== chips) { host.dataset.sig = chips; host.innerHTML = chips; }
+
+    // How the last attack ended, for a few seconds, on every table.
+    const last = ai.last;
+    if (last && last.id !== aiResultSeen) {
+      aiResultSeen = last.id;
+      aiResultUntil = performance.now() + Math.max(0, (Number(last.show_s) || 6) - (Number(last.age_s) || 0)) * 1000;
+      const hid = last.outcome === 'HID';
+      $('ai-result').classList.toggle('hid', hid);
+      setText($('ai-result-kicker'), last.outcome === 'HIT' ? 'THE AI STRUCK' : hid ? 'THE AI FOUND NOTHING' : 'THE AI PASSED');
+      setText($('ai-result-name'), last.target === SECTOR ? `${last.target} · YOUR SECTOR` : last.target);
+      setText($('ai-result-sub'), last.outcome === 'HIT' ? `−${last.damage} HEALTH` : hid ? `${last.target} HID IN TIME — NO DAMAGE` : `${last.target} WAS ALREADY DARK`);
+    }
+    if (!last) aiResultUntil = 0;
+    show($('ai-result'), !p && aiResultUntil > performance.now());
+  }
+
+  function tickAi(frozen) {
+    const ai = state.ai || {};
+    const p = ai.pending;
+    if (p) {
+      const secs = String(Math.ceil(U.countdown(p, frozen)));
+      setText($('ai-target-count'), secs);
+      setText($('ai-warn-count'), secs);
+    }
+    if (aiResultUntil && performance.now() >= aiResultUntil) { aiResultUntil = 0; show($('ai-result'), false); }
+    const me = ai.mine || {};
+    if (me.hidden && me.hidden_since) {
+      const s = Math.max(0, (Date.now() - Date.parse(me.hidden_since)) / 1000);
+      setText($('ai-hidden-time'), `HIDDEN FOR ${U.mmss(s)}`);
+    }
+  }
+
+  function handleAiResult(msg) {
+    if (msg.action === 'hide') {
+      aiActing = null;
+      setText($('ai-target-msg'), msg.ok ? '' : aiReason(msg.reason));
+    } else if (msg.action === 'unhide') {
+      aiActing = null;
+      if (msg.ok) {
+        const banner = $('banner-result');
+        banner.textContent = `OUT OF HIDING — PAID ${msg.paid_text}`;
+        banner.hidden = false;
+        resultBanner = { until: performance.now() + RESULT_BANNER_MS };
+      } else setText($('ai-hidden-msg'), aiReason(msg.reason));
+    } else if (msg.action === 'release') {
+      aiActing = null;
+      const banner = $('banner-result');
+      banner.textContent = msg.ok ? `${msg.sector} RELEASED FROM HIDING — WE PAID ${msg.paid_text}` : `RELEASE REFUSED — ${aiReason(msg.reason)}`;
+      banner.hidden = false;
+      resultBanner = { until: performance.now() + RESULT_BANNER_MS };
+    }
+    if (state) renderAi();
+  }
+
+  $('ai-hide-btn').addEventListener('click', () => {
+    if ($('ai-hide-btn').disabled) return;
+    aiActing = 'hide';
+    $('ai-hide-btn').disabled = true;
+    if (!socket.send({ type: 'ai_hide' })) { aiActing = null; $('ai-hide-btn').disabled = false; setText($('ai-target-msg'), 'NOT SENT — RECONNECTING'); }
+  });
+  $('ai-unhide-btn').addEventListener('click', () => {
+    if ($('ai-unhide-btn').disabled) return;
+    aiActing = 'unhide';
+    $('ai-unhide-btn').disabled = true;
+    setText($('ai-hidden-msg'), '');
+    if (!socket.send({ type: 'ai_unhide' })) { aiActing = null; $('ai-unhide-btn').disabled = false; setText($('ai-hidden-msg'), 'NOT SENT — RECONNECTING'); }
+  });
+  $('ai-hidden-chips').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ai-release]');
+    if (!b || b.disabled) return;
+    const code = b.dataset.aiRelease;
+    const price = (state && state.ai && state.ai.release_text) || '';
+    if (!confirm(`Release ${code} from hiding?\n\nYour sector pays ${price}. ${code}'s console unlocks at once.`)) return;
+    aiActing = `release:${code}`;
+    b.disabled = true;
+    // 'target', not 'sector': a message naming another table is refused upstream.
+    if (!socket.send({ type: 'ai_release', target: code })) { aiActing = null; b.disabled = false; }
+  });
 
   function renderResources() {
     const host = $('resources');
@@ -2390,6 +2549,9 @@
       show($('alert-full'), full);
       show($('banner-alert'), !full);
     }
+
+    // AI ATTACKS (2026-12-08): the warning counts from the server's end time; the result card retires by itself.
+    tickAi(frozen);
 
     // CITY EVENTS (2026-10-06): the wash collapses by itself; the glow and banner stay with the frame.
     if (cityTakeover && performance.now() >= cityTakeover.until) { cityTakeover = null; show($('city-takeover'), false); }

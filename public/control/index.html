@@ -131,6 +131,12 @@
           <button data-quick="injure">INJURE WORKER</button>
           <button data-quick="brownout">BROWNOUT</button>
         </div>
+        <!-- AI ATTACKS (2026-12-08): opens EVENTS › AI ATTACKS, where the target is picked. -->
+        <div class="qg ai-qg">
+          <span class="qg-title">THE AI</span>
+          <button id="btn-ai-quick" class="q-ai">AI ATTACK</button>
+          <span class="ai-quick-left" id="ai-quick-left"></span>
+        </div>
         <div class="qg">
           <span class="qg-title">COMMUNICATION</span>
           <button data-quick="announce">ANNOUNCEMENT</button>
@@ -172,6 +178,7 @@
         <button data-sub="timeline">TIMELINE</button>
         <button data-sub="pressure">PRESSURE</button>
         <button data-sub="city">CITY EVENTS</button>
+        <button data-sub="ai">AI ATTACKS</button>
       </nav>
 
       <div class="sub on panel" id="sub-faults">
@@ -311,6 +318,35 @@
         <div class="block">
           <span class="label">Event history</span>
           <div class="ce-history" id="ce-history"><div class="hint">None this run.</div></div>
+        </div>
+      </div>
+
+      <!-- AI ATTACKS (2026-12-08): the AI hunts one sector at a time. AI ATTACK warns every screen and
+           counts down; only the named sector may HIDE. Not hidden at zero = Health lost. Hidden sectors
+           are locked until they UNHIDE (they pay), another sector RELEASEs them (it pays), the next round
+           starts, or RELEASE FREE here. lib/ai-attacks.js; numbers in the scenario's ai_attacks. -->
+      <div class="sub panel" id="sub-ai">
+        <h2 class="col-title">AI ATTACKS <span class="hint" id="ai-rule">—</span></h2>
+        <div class="block">
+          <span class="label">Send the AI <em>— the named sector sees HIDE; every other screen sees the warning</em></span>
+          <div class="row ai-launch">
+            <span class="ai-left" id="ai-left">—</span>
+            <select id="ai-target" title="target sector"></select>
+            <button id="ai-fire" class="primary danger-ish">AI ATTACK</button>
+          </div>
+          <div class="hint" id="ai-why"></div>
+        </div>
+        <div class="block">
+          <span class="label">Incoming</span>
+          <div class="ai-live" id="ai-live"><div class="hint">No attack running.</div></div>
+        </div>
+        <div class="block">
+          <span class="label">Hiding from the AI <em>— locked until they pay to UNHIDE, another sector RELEASEs them, or the next round starts</em></span>
+          <div class="ai-hidden" id="ai-hidden"><div class="hint">Nobody is hiding.</div></div>
+        </div>
+        <div class="block">
+          <span class="label">AI history <em>— attacks, hides, hits, unhides and rescues</em></span>
+          <div class="ce-history" id="ai-history"><div class="hint">None this run.</div></div>
         </div>
       </div>
 

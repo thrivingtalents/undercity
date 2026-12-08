@@ -294,7 +294,7 @@
           '<span class="shc-num"><b class="shc-pct">—</b><small>%</small></span>' +
           '<div class="shc-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i class="shc-bar-fill"></i></div>' +
         '</div>' +
-        '<div class="shc-status"><i class="shc-dot"></i><span class="shc-word">—</span></div>' +
+        '<div class="shc-status"><i class="shc-dot"></i><span class="shc-word">—</span><b class="shc-ai">HIDING</b></div>' +
         '<div class="shc-rep"><span class="rep-fresh" data-fresh="CURRENT"></span></div>' +
         '<div class="shc-res"><b class="res-tag"></b><span class="res-vals"></span><b class="rep-none">AWAITING REPORT</b></div>';
       host.appendChild(card);
@@ -319,6 +319,7 @@
     renderAlertTakeover();
     renderPaused();
     renderCityEvent();
+    renderAi();
     renderRoundFlash();
     renderCycle();
     tick();
@@ -804,6 +805,49 @@
   }
 
   /**
+   * AI ATTACKS (2026-12-08). While the AI is coming the map names the sector
+   * and counts down from the server's end time; when it arrives the wall says
+   * how it ended — HIT and the Health lost, or HID — for a few seconds. A
+   * sector hiding wears HIDING on its card until it comes out. Nothing here
+   * takes a click.
+   */
+  let aiResultSeen = null;
+  let aiResultUntil = 0;
+  function renderAi() {
+    const ai = frame.ai || {};
+    const p = ai.enabled ? ai.pending : null;
+    const hidden = new Set(ai.enabled ? (ai.hidden || []) : []);
+    for (const code of PANEL_ORDER) {
+      const card = cardEls[code];
+      if (!card) continue;
+      const v = hidden.has(code) ? 'on' : 'off';
+      if (card.dataset.aiHidden !== v) card.dataset.aiHidden = v;
+    }
+    const box = $('ai-takeover');
+    const last = ai.enabled ? ai.last : null;
+    if (last && last.id !== aiResultSeen) {
+      aiResultSeen = last.id;
+      aiResultUntil = performance.now() + Math.max(0, (Number(last.show_s) || 6) - (Number(last.age_s) || 0)) * 1000;
+    }
+    if (!last) aiResultUntil = 0;
+    if (p) {
+      box.dataset.ai = p.hidden ? 'hid' : 'incoming';
+      setText($('ai-tag'), 'AI ATTACK INCOMING');
+      setText($('ai-title'), `${p.target} · ${String(p.target_name || '').toUpperCase()}`);
+      setText($('ai-sub'), p.hidden ? `${p.target} HAS GONE INTO HIDING` : `${p.target} — HIDE OR LOSE ${p.damage} HEALTH`);
+      show($('ai-count'), true);
+    } else if (last && aiResultUntil > performance.now()) {
+      const hid = last.outcome === 'HID';
+      box.dataset.ai = hid ? 'hid' : 'hit';
+      setText($('ai-tag'), last.outcome === 'HIT' ? 'THE AI STRUCK' : hid ? 'THE AI FOUND NOTHING' : 'THE AI PASSED');
+      setText($('ai-title'), `${last.target} · ${sectorName(last.target)}`);
+      setText($('ai-sub'), last.outcome === 'HIT' ? `−${last.damage} HEALTH · ${last.health_before}% → ${last.health_after}%` : hid ? 'HID IN TIME — NO DAMAGE' : 'ALREADY DARK');
+      show($('ai-count'), false);
+    }
+    show(box, !!p || aiResultUntil > performance.now());
+  }
+
+  /**
    * THE ROUND MARKER (2026-09-21). When the round number changes the wall says
    * so for three seconds and then stops saying it. No title, no objective, no
    * hint of what is coming: the number is the whole message. It pauses
@@ -872,6 +916,10 @@
     if (!$('cycle-flash').hidden && now >= cycleFlashUntil) show($('cycle-flash'), false);
     if (!$('round-flash').hidden && now >= roundFlashUntil) show($('round-flash'), false);
     if (cityTakeover && now >= cityTakeover.until) { cityTakeover = null; show($('city-takeover'), false); }
+    // AI ATTACKS: the count, from the server's end time; the result card retires by itself.
+    const aiP = frame.ai && frame.ai.enabled ? frame.ai.pending : null;
+    if (aiP) setText($('ai-count'), String(Math.ceil(U.countdown(aiP, frozen))));
+    else if (aiResultUntil && now >= aiResultUntil) { aiResultUntil = 0; show($('ai-takeover'), false); }
     if (routeEls.size || (frame.transfers || []).length) renderMovement();
     show($('alert-full'), !!frame.alert && alertIsFull());
     $('wall').classList.toggle('dimmed', !$('core-shock').hidden || !!frame.paused || alertIsFull());

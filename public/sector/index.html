@@ -80,6 +80,10 @@
     <div class="banner banner-city-event" id="banner-city-event" hidden>
       <span class="ce-label" id="banner-city-event-label"></span><b id="banner-city-event-text"></b>
     </div>
+    <!-- AI ATTACKS (2026-12-08): sectors hiding from the AI, each with RELEASE (this table pays to bring it back) -->
+    <div class="banner banner-ai-hidden" id="banner-ai-hidden" hidden>
+      <span class="ai-label">HIDING FROM THE AI</span><span class="ai-chips" id="ai-hidden-chips"></span>
+    </div>
     <div class="banner banner-request" id="banner-request" hidden></div>
     <div class="banner banner-city" id="banner-city" hidden>CITY ANNOUNCEMENT UPDATED — READ IT ON THE BIG SCREEN</div>
     <div class="banner banner-notice" id="banner-notice" hidden></div>
@@ -516,6 +520,46 @@
       <div class="city-takeover-label" id="city-takeover-label"></div>
       <div class="city-takeover-name" id="city-takeover-name"></div>
       <div class="city-takeover-fx" id="city-takeover-fx"></div>
+    </div>
+  </div>
+
+  <!--
+    AI ATTACKS (2026-12-08). Three pieces:
+      · ai-warn     every OTHER table: who the AI is coming for and the count. Takes no clicks.
+      · ai-target   the targeted table: the count and one big HIDE button.
+      · ai-hidden   this table is hiding: the console is locked (the server refuses everything
+                    but UNHIDE) until it pays its way out or another table releases it.
+    ai-result says how the last attack ended, for a few seconds, on every table.
+  -->
+  <div class="overlay ai-warn" id="ai-warn" aria-live="assertive" hidden>
+    <div class="ai-card">
+      <div class="ai-kicker">⚠ AI ATTACK INCOMING</div>
+      <div class="ai-name" id="ai-warn-name"></div>
+      <div class="ai-count" id="ai-warn-count">10</div>
+      <div class="ai-sub" id="ai-warn-sub"></div>
+    </div>
+  </div>
+  <div class="overlay ai-target" id="ai-target" aria-live="assertive" hidden>
+    <div class="ai-kicker">⚠ THE AI IS COMING FOR YOU</div>
+    <div class="ai-count big" id="ai-target-count">10</div>
+    <div class="ai-sub" id="ai-target-sub"></div>
+    <button type="button" class="ai-hide-btn" id="ai-hide-btn">HIDE</button>
+    <div class="ai-hid-word" id="ai-target-hid" hidden>HIDDEN — STAY STILL</div>
+    <div class="ai-sub small" id="ai-target-msg"></div>
+  </div>
+  <div class="overlay ai-hidden" id="ai-hidden" hidden>
+    <div class="stencil ai-stencil">HIDING FROM THE AI</div>
+    <div class="overlay-sub" id="ai-hidden-sub">Your console is locked: no repairs, trades, requests or broadcasts while you hide.</div>
+    <div class="ai-hidden-time" id="ai-hidden-time"></div>
+    <button type="button" class="ai-unhide-btn" id="ai-unhide-btn">UNHIDE</button>
+    <div class="ai-sub" id="ai-unhide-note"></div>
+    <div class="ai-sub small" id="ai-hidden-msg"></div>
+  </div>
+  <div class="overlay ai-result" id="ai-result" aria-live="polite" hidden>
+    <div class="ai-card">
+      <div class="ai-kicker" id="ai-result-kicker"></div>
+      <div class="ai-name" id="ai-result-name"></div>
+      <div class="ai-sub" id="ai-result-sub"></div>
     </div>
   </div>
 

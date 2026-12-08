@@ -99,6 +99,19 @@
       "worker_hold": "round"
     },
 
+    "ai_attacks": {
+      "enabled": true,
+      "note": "AI ATTACKS (2026-12-08): the facilitator presses AI ATTACK; the named sector has warning_s seconds to HIDE or loses health_damage Health. Hiding locks its console until it UNHIDEs (first affordable price on unhide_costs; Health only if it stays above the DARK floor) or another sector RELEASEs it for release_cost. Every hidden sector comes out free when a new round starts.",
+      "from_round": "R2",
+      "attacks_per_round": 3,
+      "warning_s": 10,
+      "health_damage": 10,
+      "unhide_costs": [ { "power": 1 }, { "water": 2 }, { "parts": 3 }, { "health": 5 } ],
+      "release_cost": { "power": 1 },
+      "release_all_on_round_start": true,
+      "result_show_s": 6
+    },
+
     "generator_upgrades": {
       "enabled": true,
       "sectors": ["POW", "WTR"],

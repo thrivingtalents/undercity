@@ -739,3 +739,25 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* AI ATTACKS (2026-12-08): the warning and the result cover the map only (like the city-event
+   wash), under the facilitator's alert (8) and SIMULATION PAUSED (9). A hiding sector's card
+   says HIDING and dims; its HEALTH figure stays readable. */
+.takeover.ai { z-index: 7; right: 26%; background: rgba(120, 8, 14, 0.30); }
+.takeover.ai .t-inner { border-color: #FF4148; border-width: 2px; }
+.takeover.ai .t-tag, .takeover.ai .t-title, .takeover.ai .t-big { color: #FF4148; }
+.takeover.ai .t-big { font-size: clamp(90px, 16vh, 180px); font-variant-numeric: tabular-nums; }
+/* finite on purpose: the wall never moves forever without a state (the warning lasts 10 s) */
+.takeover.ai[data-ai="incoming"] { animation: aiWallPulse 1s ease-in-out 10; }
+.takeover.ai[data-ai="hid"] { background: rgba(10, 40, 24, 0.30); }
+.takeover.ai[data-ai="hid"] .t-inner { border-color: #2EAD63; }
+.takeover.ai[data-ai="hid"] .t-tag, .takeover.ai[data-ai="hid"] .t-title, .takeover.ai[data-ai="hid"] .t-big { color: #2EAD63; }
+@keyframes aiWallPulse { 0%, 100% { background: rgba(120, 8, 14, 0.22); } 50% { background: rgba(170, 12, 20, 0.38); } }
+@media (prefers-reduced-motion: reduce) { .takeover.ai[data-ai="incoming"] { animation: none; } }
+.shc[data-ai-hidden="on"] { opacity: 0.62; border-style: dashed; }
+.shc-ai { display: none; }
+.shc[data-ai-hidden="on"] .shc-ai {
+  display: inline-block; margin-left: 0.5vw;
+  font-size: clamp(9px, 1.1vh, 13px); letter-spacing: 0.24em; font-weight: 700;
+  color: #cfd9e6; background: rgba(22, 28, 38, 0.92); border: 1px solid #8FA3B8; padding: 0.1vh 0.4vw;
+}

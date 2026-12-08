@@ -16,7 +16,18 @@
     "expire_pending_transfers_on_round_change": false,
     "expire_pending_healing_on_round_change": false,
     "request_timeout_s": 0,
-    "transfer_timeout_s": 0
+    "transfer_timeout_s": 0,
+    "ai_attacks": {
+      "enabled": true,
+      "from_round": "R2",
+      "attacks_per_round": 3,
+      "warning_s": 10,
+      "health_damage": 10,
+      "unhide_costs": [ { "power": 1 }, { "water": 2 }, { "parts": 3 }, { "health": 5 } ],
+      "release_cost": { "power": 1 },
+      "release_all_on_round_start": true,
+      "result_show_s": 6
+    }
   },
   "rounds": [
     {

@@ -916,6 +916,13 @@ function handleSector(client, entry, msg) {
   if (game.ended && !['fault_open', 'agr_acknowledge_notice'].includes(msg.type)) {
     return send(client.ws, { type: 'error', reason: 'run_ended', got: msg.type });
   }
+  // AI ATTACKS (2026-12-08): a sector hiding from the AI is cut off. Its
+  // console is locked — no repair, trade, request, broadcast or role action —
+  // until it pays its way out (UNHIDE) or another sector releases it. It can
+  // still open a card to read it and dismiss a notice.
+  if (game.aiHidden(mine) && !['ai_unhide', 'fault_open', 'agr_acknowledge_notice'].includes(msg.type)) {
+    return send(client.ws, { type: 'error', reason: 'sector_hidden', got: msg.type });
+  }
 
   switch (msg.type) {
     case 'submit_code':
@@ -1207,6 +1214,25 @@ function handleSector(client, entry, msg) {
       return broadcast(entry);
     }
 
+    /**
+     * AI ATTACKS (2026-12-08). HIDE is the targeted sector's alone, inside its
+     * warning; UNHIDE is the hidden sector paying its own way out; RELEASE is
+     * another sector paying for it — the hidden one is named in `target`, not
+     * `sector`, because a message naming another table is refused upstream.
+     */
+    case 'ai_hide': {
+      send(client.ws, { type: 'ai_result', action: 'hide', ...game.aiHide(mine, { by: mine }) });
+      return broadcast(entry);
+    }
+    case 'ai_unhide': {
+      send(client.ws, { type: 'ai_result', action: 'unhide', ...game.aiUnhide(mine, { by: mine }) });
+      return broadcast(entry);
+    }
+    case 'ai_release': {
+      send(client.ws, { type: 'ai_result', action: 'release', ...game.aiRelease(msg.target, { by: mine, rescuer: mine }) });
+      return broadcast(entry);
+    }
+
     default:
       return send(client.ws, { type: 'error', reason: 'forbidden' });
   }
@@ -1370,6 +1396,16 @@ function handleControl(client, entry, msg) {
       reply({ type: 'city_event_result', ...game.deactivateCityEvent(msg.event_id, { by: 'facilitator' }) });
       return ok();
     // FALSE TELEMETRY (2026-10-06): a phantom alert fired at a sector; only COM is told it is false.
+    // AI ATTACKS (2026-12-08): the facilitator sends the AI (a sector, or RANDOM), calls a warning off, or frees a hidden sector.
+    case 'ai_attack':
+      reply({ type: 'ai_result', action: 'attack', ...game.aiLaunch(msg.target || null, { by: 'facilitator' }) });
+      return ok();
+    case 'ai_attack_cancel':
+      reply({ type: 'ai_result', action: 'cancel', ...game.aiCancel({ by: 'facilitator' }) });
+      return ok();
+    case 'ai_release_sector':
+      reply({ type: 'ai_result', action: 'release', ...game.aiFacilitatorRelease(msg.sector, { by: 'facilitator' }) });
+      return ok();
     case 'false_alert_fire':
       reply({ type: 'false_alert_result', action: 'fire', ...game.fireFalseAlert({ sector: msg.sector, template: msg.template, severity: msg.severity, decay: msg.decay, notes: msg.notes }, { by: 'facilitator', override: !!msg.override }) });
       return ok();

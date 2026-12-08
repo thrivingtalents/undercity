@@ -142,6 +142,18 @@
         else if (msg.ok) toast(`CITY EVENT ACTIVATED — ${msg.name}${Array.isArray(msg.affected) && msg.affected.length ? ' · ' + msg.affected.join(' ') : ''}`, 'ok');
         else { toast(`City event refused: ${String(msg.reason || '').toUpperCase().replace(/_/g, ' ')}`); for (const h of ['ce-good', 'ce-bad', 'ce-active']) $(h).dataset.sig = ''; if (state) renderCityEvents(); }
       }
+      // AI ATTACKS (2026-12-08): the server's answer to AI ATTACK / CALL OFF / RELEASE FREE.
+      if (msg.type === 'ai_result') {
+        if (msg.ok) {
+          toast(msg.action === 'attack' ? `AI ATTACK — COMING FOR ${msg.target}${msg.picked === 'random' ? ' (RANDOM)' : ''} · ${msg.warning_s} s TO HIDE`
+            : msg.action === 'cancel' ? `AI ATTACK ON ${msg.target} CALLED OFF — the attack is given back to the round`
+              : `${msg.sector} RELEASED FROM HIDING — free`, 'ok');
+        } else {
+          toast(`AI: ${aiReason(msg.reason)}`);
+        }
+        const fire = $('ai-fire'); if (fire) { fire.textContent = 'AI ATTACK'; }
+        if (state) renderAi();
+      }
       if (msg.type === 'output_result' && msg.ok === false) toast(`Output: ${msg.reason}`);
       if (msg.type === 'override_result') {
         if (msg.ok) toast(`OVERRIDE LOGGED — ${String(msg.action || '').toUpperCase().replace(/_/g, ' ')}${msg.target ? ' · ' + msg.target : ''}`, 'ok');
@@ -1335,6 +1347,115 @@
   $('announce-text').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('btn-announce').click(); });
   for (const btn of document.querySelectorAll('[data-sting]')) btn.addEventListener('click', () => send({ type: 'sting', sound: btn.dataset.sting }));
 
+  // -- EVENTS: AI ATTACKS (2026-12-08) ---------------------------------------------------
+  /*
+    The facilitator sends the AI at one sector (or RANDOM). The server owns the
+    countdown, the HIDE window and the damage; this panel only shows the frame:
+    attacks left this round, the warning running now (with CALL OFF), who is
+    hiding and what it would cost them to come out (with RELEASE FREE), and the
+    run's history. Nothing here fires by itself.
+  */
+  const AI_REASON = {
+    ai_disabled: 'AI ATTACKS ARE SWITCHED OFF IN THIS SCENARIO',
+    run_ended: 'THE SIMULATION HAS ENDED',
+    ai_not_this_round: 'NOT IN THIS ROUND',
+    ai_attack_running: 'AN ATTACK IS ALREADY COUNTING DOWN',
+    ai_no_attacks_left: 'NO ATTACKS LEFT THIS ROUND',
+    ai_target_hidden: 'THAT SECTOR IS ALREADY HIDING',
+    ai_target_unavailable: 'THAT SECTOR CANNOT BE TARGETED (DARK OR OUT OF PLAY)',
+    ai_no_target: 'NO SECTOR CAN BE TARGETED',
+    ai_no_attack_running: 'NO ATTACK IS RUNNING',
+    ai_not_hidden: 'THAT SECTOR IS NOT HIDING',
+    ai_still_coming: 'THE AI IS STILL COMING FOR THAT SECTOR',
+    unknown_sector: 'UNKNOWN SECTOR',
+  };
+  const aiReason = (r) => AI_REASON[r] || String(r || 'refused').toUpperCase().replace(/_/g, ' ');
+  const AI_HIST = {
+    attack: (h) => (h.outcome === 'HIT' ? `<span class="tag injury">HIT</span><b>${esc(h.target)}</b><span class="hint">−${esc(h.damage)} HEALTH · ${esc(h.health_before)}% → ${esc(h.health_after)}%</span>`
+      : h.outcome === 'HID' ? `<span class="tag ok-tag">HID</span><b>${esc(h.target)}</b><span class="hint">hid with ${esc(h.hid_with_s)} s to spare · no damage</span>`
+        : `<span class="tag">MISSED</span><b>${esc(h.target)}</b><span class="hint">already DARK</span>`),
+    cancelled: (h) => `<span class="tag">CALLED OFF</span><b>${esc(h.target)}</b><span class="hint">${h.reason === 'round_change' ? 'the round changed' : 'by the facilitator'}</span>`,
+    unhide: (h) => `<span class="tag">UNHIDE</span><b>${esc(h.sector)}</b><span class="hint">paid ${esc(aiPrice(h.paid))} · hidden ${esc(U.mmss(h.hidden_s))}</span>`,
+    release: (h) => `<span class="tag cross">RESCUE</span><b>${esc(h.sector)}</b><span class="hint">released by ${esc(h.payer)} for ${esc(aiPrice(h.paid))} · hidden ${esc(U.mmss(h.hidden_s))}</span>`,
+    facilitator_release: (h) => `<span class="tag">FREED</span><b>${esc(h.sector)}</b><span class="hint">released by the facilitator · hidden ${esc(U.mmss(h.hidden_s))}</span>`,
+    round_release: (h) => `<span class="tag">NEW ROUND</span><b>${esc(h.sector)}</b><span class="hint">came out free · hidden ${esc(U.mmss(h.hidden_s))}</span>`,
+    dark: (h) => `<span class="tag injury">DARK</span><b>${esc(h.sector)}</b><span class="hint">went DARK while hiding</span>`,
+  };
+  const aiPrice = (p) => Object.entries(p || {}).map(([k, v]) => `${v} ${k.toUpperCase()}`).join(' + ') || '—';
+
+  function renderAi() {
+    const ai = state.ai_attacks;
+    if (!ai) return;
+    const left = $('ai-quick-left');
+    if (!ai.enabled) {
+      $('ai-rule').textContent = 'switched off in this scenario (ai_attacks.enabled)';
+      $('ai-left').textContent = 'OFF';
+      $('ai-fire').disabled = true;
+      $('btn-ai-quick').disabled = true;
+      left.textContent = 'OFF';
+      return;
+    }
+    const c = ai.config;
+    $('ai-rule').textContent = `from Round ${ai.from_round_number} · ${ai.per_round} a round · ${c.warning_s} s to hide · −${c.health_damage} HEALTH if not hidden · UNHIDE ${c.unhide_text.join(', else ')} · RELEASE ${c.release_text}`;
+    const blocked = state.mode === 'ENDED' ? 'run_ended' : !ai.round_allowed ? 'ai_not_this_round' : ai.pending ? 'ai_attack_running' : ai.left <= 0 ? 'ai_no_attacks_left' : !ai.targetable.length ? 'ai_no_target' : null;
+    $('ai-left').textContent = ai.round_allowed ? `${ai.left} OF ${ai.per_round} LEFT THIS ROUND` : `STARTS IN ROUND ${ai.from_round_number}`;
+    left.textContent = ai.round_allowed ? `${ai.left}/${ai.per_round} LEFT` : `FROM ROUND ${ai.from_round_number}`;
+    $('ai-why').textContent = blocked ? aiReason(blocked) : 'RANDOM picks among the sectors that are not hiding and not DARK.';
+    $('ai-fire').disabled = !!blocked;
+    // The target list: RANDOM, then every sector — the ones the AI cannot reach are greyed out.
+    const sel = $('ai-target');
+    const opts = `<option value="">RANDOM</option>` + Object.keys(state.sectors).map((code) => {
+      const ok = ai.targetable.includes(code);
+      const why = ok ? '' : (ai.hidden.some((h) => h.code === code) ? ' — HIDING' : ' — DARK');
+      return `<option value="${esc(code)}"${ok ? '' : ' disabled'}>${esc(code)}${why}</option>`;
+    }).join('');
+    if (sel.dataset.sig !== opts) {
+      const keep = sel.value;
+      sel.dataset.sig = opts;
+      sel.innerHTML = opts;
+      if (keep && ai.targetable.includes(keep)) sel.value = keep;
+    }
+    // INCOMING: the warning running now.
+    const p = ai.pending;
+    const live = p
+      ? `<div class="ai-row incoming${p.hidden ? ' hid' : ''}"><span class="tag injury">INCOMING</span><b>${esc(p.target)}</b><span class="ai-count" data-ai-count>${esc(p.remaining_s)} s</span><span class="hint">${p.hidden ? 'HIDDEN — the AI will find nothing' : `NOT HIDDEN — will lose ${esc(p.damage)} HEALTH`}</span><button id="ai-cancel" class="ghost">CALL OFF</button></div>`
+      : (ai.last && ai.last.outcome ? `<div class="hint">No attack running. Last: ${esc(ai.last.target)} — ${esc(ai.last.outcome === 'HIT' ? `HIT, −${ai.last.damage} HEALTH` : ai.last.outcome === 'HID' ? 'HID IN TIME' : ai.last.outcome)}.</div>` : '<div class="hint">No attack running.</div>');
+    if ($('ai-live').dataset.sig !== live) {
+      $('ai-live').dataset.sig = live;
+      $('ai-live').innerHTML = live;
+      const cancel = $('ai-cancel');
+      if (cancel) cancel.addEventListener('click', () => { cancel.disabled = true; send({ type: 'ai_attack_cancel' }); });
+    }
+    // HIDING: who, for how long, what their way out costs.
+    const hid = ai.hidden.length
+      ? ai.hidden.map((h) => `<div class="ai-row"><span class="tag">HIDING</span><b>${esc(h.code)}</b><span class="hint">since round ${esc(String(h.round || '').replace(/^R/, ''))} · ${esc(U.mmss(h.hidden_s))} hidden · UNHIDE: ${esc(h.unhide)}</span><button data-ai-release="${esc(h.code)}" class="ghost">RELEASE FREE</button></div>`).join('')
+      : '<div class="hint">Nobody is hiding.</div>';
+    if ($('ai-hidden').dataset.sig !== hid) {
+      $('ai-hidden').dataset.sig = hid;
+      $('ai-hidden').innerHTML = hid;
+      for (const b of $('ai-hidden').querySelectorAll('[data-ai-release]')) {
+        b.addEventListener('click', () => {
+          if (!confirm(`Release ${b.dataset.aiRelease} from hiding for free?\n\nNobody pays. The table's console unlocks at once.`)) return;
+          b.disabled = true;
+          send({ type: 'ai_release_sector', sector: b.dataset.aiRelease });
+        });
+      }
+    }
+    const when = (iso) => (iso ? new Date(iso).toLocaleTimeString([], { hour12: false }) : '—');
+    const hh = (ai.history || []).length
+      ? ai.history.map((h) => `<div class="ce-hist"><span class="ft">${when(h.at)}</span>${(AI_HIST[h.kind] || (() => `<b>${esc(h.kind)}</b>`))(h)}<span class="hint">ROUND ${esc(String(h.round || '').replace(/^R/, ''))}</span></div>`).join('')
+      : '<div class="hint">None this run.</div>';
+    if ($('ai-history').dataset.sig !== hh) { $('ai-history').dataset.sig = hh; $('ai-history').innerHTML = hh; }
+  }
+  $('ai-fire').addEventListener('click', () => {
+    const b = $('ai-fire');
+    if (b.disabled) return;
+    b.disabled = true;
+    b.textContent = 'SENDING…';
+    send({ type: 'ai_attack', target: $('ai-target').value || null });
+  });
+  $('btn-ai-quick').addEventListener('click', () => go('events', 'ai'));
+
   // -- EVENTS: rolling blackout status (its dial and END are on the PRESSURE tab) -------
 
   function renderBlackout() {
@@ -1885,6 +2006,7 @@
     renderTimeline();
     renderEvents();
     renderCityEvents();
+    renderAi();
     renderFalseTelemetry();
     renderBlackout();
     renderCouncil();
@@ -1930,6 +2052,9 @@
     $('timer-pause').textContent = state.round_clock.running ? 'PAUSE TIMER' : state.round_clock.status === 'paused' ? 'RESUME TIMER' : 'START TIMER';
     if (state.council && state.council.active) renderCouncilClock();
     $('tl-elapsed').textContent = `${U.mmss(Math.max(0, roundLength() - rc))} into the round`;
+    // AI ATTACKS: the incoming warning counts down from the server's end time.
+    const aiCount = document.querySelector('[data-ai-count]');
+    if (aiCount && state.ai_attacks && state.ai_attacks.pending) aiCount.textContent = `${Math.ceil(U.countdown(state.ai_attacks.pending, state.frozen))} s`;
     for (const el of document.querySelectorAll('[data-cd-effect]')) {
       const e = (state.effects || []).find((x) => x.id === el.dataset.cdEffect);
       if (e && e.remaining_s != null) el.textContent = U.mmss(U.countdown({ running: true, remaining_s: e.remaining_s }, state.frozen));

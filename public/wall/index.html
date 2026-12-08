@@ -150,6 +150,18 @@
     </div>
   </div>
 
+  <!-- AI ATTACKS (2026-12-08): while the AI is coming, the map names the sector and counts down; after
+       it arrives, how it ended (HIT / HID) for a few seconds. Like the city-event wash it covers the map
+       only, never the sector cards. Under the facilitator's alert and SIMULATION PAUSED. -->
+  <div class="takeover ai" id="ai-takeover" aria-live="assertive" hidden>
+    <div class="t-inner">
+      <div class="t-tag" id="ai-tag">AI ATTACK INCOMING</div>
+      <div class="t-title" id="ai-title"></div>
+      <div class="t-big" id="ai-count"></div>
+      <div class="t-sub" id="ai-sub"></div>
+    </div>
+  </div>
+
   <div class="takeover paused" id="paused" hidden>
     <div class="t-inner">
       <div class="t-title">SIMULATION PAUSED</div>
