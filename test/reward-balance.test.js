@@ -44,7 +44,10 @@ const category = (r) => (r.type === 'RESOURCE' ? r.resource : r.type === 'INTEGR
 const cat = (f) => category(TABLE.rewards[f.code]);
 const isToken = (c) => TOKENS.includes(c);
 /** A fault with a round is on the runbook's script; a reference chain or a late-shift fault is the library's. */
-const scripted = (f) => f.round != null;
+// The scripted run is the workbook's own Rounds 0-4. The library decks (reference
+// chains, late shift) are grouped in Rounds 5-7 since 2026-12-09, but they are
+// still the library for the reward balance.
+const scripted = (f) => ['R0', 'R1', 'R2', 'R3', 'R4'].includes(f.round);
 /** early: Rounds 0-1. mid: Rounds 2-3, and the reference chains the runbook brings in from Round 3. late: Round 4 and the late shift. */
 const band = (f) => (['R0', 'R1'].includes(f.round) ? 'early' : (['R2', 'R3'].includes(f.round) || f.reference_chain) ? 'mid' : 'late');
 

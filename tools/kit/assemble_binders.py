@@ -93,6 +93,11 @@ faults = []
 for row in wb["Faults"].iter_rows(min_row=2, values_only=True):
     if not row[0]:
         continue
+    # Rounds 5-7 rows (2026-12-09) name their generator in column T: they
+    # mirror the reference-chain and late-shift decks read below, which carry
+    # those faults in full. Reading them here too would print them twice.
+    if len(row) > 19 and row[19] not in (None, "—", ""):
+        continue
     faults.append({
         "code": row[0], "round": row[1], "sector": row[2], "name": row[3],
         "flavour": row[4], "severity": row[5], "crew": row[7],

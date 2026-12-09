@@ -222,7 +222,7 @@
   "faults": [
     {
       "code": "F-501",
-      "round": null,
+      "round": "R5",
       "sector": "POW",
       "name": "Turbine coolant interlock mismatch",
       "flavour": "The coolant interlock will not arm: the route class it expects is held outside this sector.",
@@ -268,7 +268,7 @@
     },
     {
       "code": "F-502",
-      "round": null,
+      "round": "R7",
       "sector": "POW",
       "name": "Core auxiliary feed mismatch",
       "flavour": "Two interlocks, two authorities, and a bus rating of your own. Only the last figure is written in this binder.",
@@ -349,7 +349,7 @@
     },
     {
       "code": "F-503",
-      "round": null,
+      "round": "R5",
       "sector": "WTR",
       "name": "Intake pump control desync",
       "flavour": "The intake controller wants the environmental circuit rating. Agriculture logs which circuit that is.",
@@ -395,7 +395,7 @@
     },
     {
       "code": "F-504",
-      "round": null,
+      "round": "R7",
       "sector": "WTR",
       "name": "Reclaim sterilisation lock",
       "flavour": "Sterilisation will not release without a biological clearance, a bypass rating and an override authorisation.",
@@ -477,7 +477,7 @@
     },
     {
       "code": "F-505",
-      "round": null,
+      "round": "R5",
       "sector": "MED",
       "name": "Ward pressure isolation mismatch",
       "flavour": "Ward isolation is reading a supply pressure the ward does not own.",
@@ -523,7 +523,7 @@
     },
     {
       "code": "F-506",
-      "round": null,
+      "round": "R7",
       "sector": "MED",
       "name": "ICU failover routing conflict",
       "flavour": "Failover needs a route rating, a telemetry rating and a reservoir pressure figure before it will hand over.",
@@ -604,7 +604,7 @@
     },
     {
       "code": "F-507",
-      "round": null,
+      "round": "R5",
       "sector": "TRN",
       "name": "Freight spur cooling signal mismatch",
       "flavour": "The freight spur's cooling signal is calibrated to a turbine this sector cannot see.",
@@ -650,7 +650,7 @@
     },
     {
       "code": "F-508",
-      "round": null,
+      "round": "R7",
       "sector": "TRN",
       "name": "Emergency tunnel routing blackout",
       "flavour": "The beacons, the diversion and the emergency bus each want a figure, and none of them is where you would look first.",
@@ -731,7 +731,7 @@
     },
     {
       "code": "F-509",
-      "round": null,
+      "round": "R5",
       "sector": "AGR",
       "name": "Nutrient loop sensor mismatch",
       "flavour": "The nutrient loop is reading a flow rate nobody in this bay can confirm.",
@@ -777,7 +777,7 @@
     },
     {
       "code": "F-510",
-      "round": null,
+      "round": "R7",
       "sector": "AGR",
       "name": "Seed vault climate interlock",
       "flavour": "The vault will not seal until its broadcast clearance, its chiller feed and its own humidity setpoint are confirmed.",
@@ -859,7 +859,7 @@
     },
     {
       "code": "F-511",
-      "round": null,
+      "round": "R5",
       "sector": "COM",
       "name": "Relay cooling telemetry mismatch",
       "flavour": "The relay mast is cooled off somebody else's loop, and it wants that loop's rating.",
@@ -905,7 +905,7 @@
     },
     {
       "code": "F-512",
-      "round": null,
+      "round": "R7",
       "sector": "COM",
       "name": "Uplink emergency power-route conflict",
       "flavour": "The uplink wants its feed rating, its cabinet filtration rating and its reset key. It holds only the last.",

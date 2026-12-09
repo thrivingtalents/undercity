@@ -245,8 +245,14 @@ test('R7-012: late-shift, chain and workbook faults are all fired by hand in Rou
 });
 
 test('R7-013: no fault scheduler — a round change deals nothing, and the round broadcast waits for the facilitator instead of playing on START', () => {
+  // Since 2026-12-09 Rounds 5-7 GROUP the generated decks (P-07 + P-09 in R5,
+  // P-10 in R6, P-08 in R7) — a library grouping, never a deal: the loop below
+  // still proves activating each round puts nothing on a table.
+  const GROUPED = { R5: ['P-07', 'P-09'], R6: ['P-10'], R7: ['P-08'] };
   for (const r of ['R5', 'R6', 'R7']) {
-    assert.deepEqual(newGame().faultsForRound(r), [], `${r} groups faults`);
+    const grouped = newGame().faultsForRound(r);
+    assert.equal(grouped.length, GROUPED[r].length * 6, `${r} groups ${grouped.length} faults`);
+    assert.ok(grouped.every((f) => GROUPED[r].includes(f.procedure)), `${r} groups ${grouped.map((f) => f.procedure).join(', ')}`);
     const beats = STANDARD.timelines[r];
     assert.ok(Array.isArray(beats) && beats.length === 1 && beats[0].kind === 'alert' && beats[0].offset_s === 0 && beats[0].mode === 'MANUAL', `${r}: ${JSON.stringify(beats)}`);
   }

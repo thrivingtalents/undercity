@@ -7,12 +7,11 @@
     "collision_rule": "A chain must not end on a spec row the REQUESTING sector has already been sent to by one of its own existing faults, or the team can answer from its notes instead of asking. Checked by tools/build_reference_chain_faults.js.",
     "note": "THE SOURCE OF TRUTH for the twelve reference-chain faults. Hand-edited; the generator reads it. It holds NO resolution codes and NO three-digit values: every number is resolved from content/specs.json at build time by (binder, table, item). Change a spec value in the workbook, re-run the generator, and every code here follows it. If you find a number in this file that is not a crew count or a material count, it does not belong.",
     "procedures": {
-      "P-07": { "chains": 1, "direct_values": 0, "severity": 2, "label": "SINGLE REFERENCE CHAIN" },
-      "P-08": { "chains": 2, "direct_values": 1, "severity": 3, "label": "DUAL REFERENCE CHAIN · THIRD VALUE" }
+      "P-07": { "chains": 1, "direct_values": 0, "severity": 2, "label": "SINGLE REFERENCE CHAIN", "round": "R5" },
+      "P-08": { "chains": 2, "direct_values": 1, "severity": 3, "label": "DUAL REFERENCE CHAIN · THIRD VALUE", "round": "R7" }
     },
     "third_value_rule": "THREE VALUES (2026-10-06). A P-08 fault resolves on three values: its two chains give VALUE 1 and VALUE 2 in order, and `direct_values` gives VALUE 3 — a row named outright, not a chain: the requesting sector's own indexed table (OWN_TABLE), its own Appendix C (OWN_APPENDIX) or another sector's indexed table (EXTERNAL). Never another sector's Appendix C. The generator resolves the row from content/specs.json, checks the declared source_type against the row it finds, and refuses an undeclared `overlap`: where the requesting sector is already sent to that row by one of its own faults, the source must name that fault, so the repeat is a decision on record rather than an accident. P-07 is unchanged: one chain, one value.",
-    "round": null,
-    "round_note": "Deliberately unscheduled (2026-10-04). A fault with round:null is never dealt by activateRound, so these are facilitator-issue only until the mechanic has been playtested and each one is given a round."
+    "round_note": "Scheduled 2026-12-09 (the crossref workbook runs to Round 7): procedures.<id>.round gives every fault of that procedure its round — P-07 in Round 5, P-08 in Round 7. A round is the library's grouping and the card's tab, never a trigger: every fault is still fired by the facilitator's hand (2026-10-04). Unscheduled until then."
   },
 
   "reference_directory": {

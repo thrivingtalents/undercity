@@ -178,7 +178,7 @@
   function buildStatics() {
     const codes = sectorCodes();
     for (const r of content.faults.meta.rounds) $('f-round').insertAdjacentHTML('beforeend', `<option value="${r}">${r}</option>`);
-    // The two generated decks are their own groups: unscheduled, the facilitator's to fire.
+    // The two generated decks are also their own groups (they are dealt in Rounds 5-7 since 2026-12-09).
     if (content.faults.faults.some((f) => f.reference_chain)) $('f-round').insertAdjacentHTML('beforeend', '<option value="chain">REFERENCE CHAIN</option>');
     if (content.faults.faults.some((f) => f.late_shift)) $('f-round').insertAdjacentHTML('beforeend', '<option value="late">LATE SHIFT</option>');
     for (const p of [...new Set(content.faults.faults.map((f) => f.procedure).filter(Boolean))].sort()) $('f-proc').insertAdjacentHTML('beforeend', `<option value="${p}">${p}</option>`);
@@ -545,7 +545,7 @@
   /** Triggering a fault is routine, but never a slip: one preview, one press. */
   function confirmTrigger(code, sector) {
     const f = content && content.faults.faults.find((x) => x.code === code);
-    const group = f ? (f.reference_chain ? 'REFERENCE CHAIN' : f.late_shift ? `LATE SHIFT · from ${f.recommended_from}` : String(f.round)) : '';
+    const group = f ? `${f.round ? `ROUND ${String(f.round).replace(/^R/, '')}` : 'NO ROUND'}${f.reference_chain ? ' · REFERENCE CHAIN' : f.late_shift ? ' · LATE SHIFT' : ''}` : '';
     const body = openPicker(`TRIGGER FAULT — ${code}`, `
       <div class="confirm-card">
         <div class="cc-title">${esc(code)} · ${esc(f ? f.name : '')}</div>
@@ -587,7 +587,7 @@
         <div class="pick-sector"><h3 style="color:${state.sectors[s].colour}">${U.SECTOR_GLYPH[s] || ''} ${s}</h3>
           ${content.faults.faults.filter((f) => f.sector === s).map((f) => `
             <button class="pf${active.has(f.code) ? ' live' : ''}${f.reference_chain ? ' chain' : ''}" data-fire="${f.code}" data-sector="${s}" title="${esc(f.name)}${f.reference_chain ? `\n${chainText(f).join('\n')}` : ''}">
-              <b>${f.code}</b><span class="nm">${esc(f.name)}</span><span class="rd">${f.reference_chain ? 'CHAIN' : f.late_shift ? 'LATE' : esc(String(f.round))}</span><span class="sv">${U.severityPips(f.severity)}</span>
+              <b>${f.code}</b><span class="nm">${esc(f.name)}</span><span class="rd">${esc(String(f.round || ''))}${f.reference_chain ? ' CHAIN' : f.late_shift ? ' LATE' : ''}</span><span class="sv">${U.severityPips(f.severity)}</span>
             </button>`).join('')}
         </div>`).join('')}
       </div>`);
@@ -1217,7 +1217,7 @@
       if (f.late_shift) tags.push(`<span class="tag late">${esc(f.procedure)}</span>`);
       if (f.time_critical) tags.push('<span class="tag timed">TIME-CRITICAL</span>');
       return `<div class="inject${active.has(f.code) ? ' active' : ''}">
-          <span class="code">${f.code}</span><span class="sec">${f.sector} ${f.reference_chain ? 'CHAIN' : f.late_shift ? 'LATE' : f.round}</span>
+          <span class="code">${f.code}</span><span class="sec">${f.sector} ${esc(String(f.round || ''))}${f.reference_chain ? ' CHAIN' : f.late_shift ? ' LATE' : ''}</span>
           <span class="nm" title="${esc(f.name)}">${U.severityPips(f.severity)} ${esc(f.name)}</span>
           <span class="tags">${tags.join('')}<button data-fire="${f.code}" data-sector="${f.sector}"${active.has(f.code) ? ' disabled' : ''}>${active.has(f.code) ? 'LIVE' : 'TRIGGER'}</button></span>
         </div>`;

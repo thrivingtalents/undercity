@@ -7,19 +7,19 @@
     "generated_into": "content/faults.late-shift.json",
     "generator": "tools/build_late_shift_faults.js",
     "section": "LATE SHIFT",
-    "recommended_from": "R4",
+    "recommended_from": "R5",
     "purpose": "Two more faults per sector — P-09 and P-10 — so the mixed-operations phase (Round 4 today; whatever follows it when the round table grows) can mix every kind of fault the room has learned without repeating one. No new mechanic: a P-09 needs three values (2026-10-06) — two from indexed tables exactly as P-05's two were, and a third from its own table, its own Appendix C or a third sector's table; a P-10 needs two and is the same under time pressure expressed by Integrity decay.",
     "rules": [
       "This file holds STRUCTURE only: which sector, which table, which row. It never holds a three-digit value. The generator resolves every value from content/specs.json, so a changed specification changes the answer by itself.",
       "A source must be an indexed table row — except a P-09's third value, which may be the requesting sector's OWN Appendix C (2026-10-06); another sector's Appendix C is never a late-shift source. A source must not be where the requesting sector's own reference chain ends (the chain would collapse into the team's notes), and must not be a row the requesting sector is already sent to by one of its own faults unless the source declares that `overlap` by fault code: a repeat on record is a decision, an undeclared one is a build error.",
       "procedures.<id>.values is how many values a procedure's code carries (P-09: 3, P-10: 2). A source may declare source_type (OWN_TABLE, OWN_APPENDIX, EXTERNAL) and the generator checks it against the row it resolves.",
-      "round is null and section is LATE SHIFT: these are the facilitator's to fire from the library, like every fault since 2026-10-04. recommended_from names the round from which they are appropriate — from that round ONWARD, never that round only.",
+      "procedures.<id>.round schedules every fault of that procedure (2026-12-09, when the crossref workbook was taken to Round 7): P-09 in Round 5, P-10 in Round 6. The section stays LATE SHIFT and they are still the facilitator's to fire from the library, like every fault since 2026-10-04 — a round is a grouping, not a trigger. A fault's recommended_from is its round, and meta.recommended_from the earliest of them: appropriate from that round ONWARD, never that round only. (Before 2026-12-09: round null, recommended from Round 4.)",
       "time_critical / facilitator_target_s are guidance for the facilitator and the TIME-CRITICAL word on the card. Nothing counts down, expires or resolves on them; the pressure a P-10 carries is its decay_per_min."
     ]
   },
   "procedures": {
-    "P-09": { "severity": 2, "decay_per_min": 2.0, "time_critical": false, "values": 3, "label": "Direct cross-sector technical dependency, three values" },
-    "P-10": { "severity": 3, "decay_per_min": 3.0, "time_critical": true, "values": 2, "label": "Higher-pressure direct cross-sector dependency, two values, TIME-CRITICAL" }
+    "P-09": { "severity": 2, "decay_per_min": 2.0, "time_critical": false, "values": 3, "label": "Direct cross-sector technical dependency, three values", "round": "R5" },
+    "P-10": { "severity": 3, "decay_per_min": 3.0, "time_critical": true, "values": 2, "label": "Higher-pressure direct cross-sector dependency, two values, TIME-CRITICAL", "round": "R6" }
   },
   "faults": [
     {

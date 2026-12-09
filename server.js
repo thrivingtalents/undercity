@@ -153,8 +153,15 @@ if (MODE === 'hosted') seedAdmin();
  */
 let lanEntry = null;
 if (MODE === 'lan') {
-  // local@undercity is the same account from before the rename to HAVEN-9.
-  let sys = store.facilitatorByEmail('local@haven-9') || store.facilitatorByEmail('local@undercity');
+  let sys = store.facilitatorByEmail('local@haven-9');
+  // Before the rename to HAVEN-9 (2026-12-09) this account was local@undercity,
+  // and the sessions dashboard showed that address. Rename it in place: the
+  // same account, so every session it owns stays its own.
+  const legacy = sys ? null : store.facilitatorByEmail('local@undercity');
+  if (legacy) {
+    store.db.prepare('UPDATE facilitators SET email = ? WHERE id = ?').run('local@haven-9', legacy.id);
+    sys = store.facilitatorById(legacy.id);
+  }
   if (!sys) {
     sys = store.createFacilitator({
       email: 'local@haven-9', name: 'Local facilitator',

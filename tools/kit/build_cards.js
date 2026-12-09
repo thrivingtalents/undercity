@@ -30,16 +30,16 @@ const {
 
 const P = require("./palette").from(process.argv);   // colour, or --mono for the B&W Kit
 const SRC = process.argv[2] || "content/faults.json";
-// F-501..F-512 are generated separately (see lib/content.js) and carry round:
-// null on purpose. They print, they just print in their own section.
+// F-501..F-512 are generated separately (see lib/content.js). Since 2026-12-09
+// they carry a round (P-07 R5, P-08 R7); the card prints no round either way.
 const CHAIN_SRC = process.argv[4] || "content/faults.reference-chain.json";
 const OUTDIR = process.argv[3] || "cards";
 const faults = JSON.parse(fs.readFileSync(SRC, "utf8")).faults;
 const chainFaults = fs.existsSync(CHAIN_SRC)
   ? JSON.parse(fs.readFileSync(CHAIN_SRC, "utf8")).faults
   : [];
-// F-601..F-612 (LATE SHIFT, 2026-10-05): generated too, round: null, their own
-// section after REFERENCE CHAIN. A P-10 card says TIME-CRITICAL and nothing
+// F-601..F-612 (LATE SHIFT, 2026-10-05): generated too (P-09 R5, P-10 R6 since
+// 2026-12-09), printed after REFERENCE CHAIN. A P-10 card says TIME-CRITICAL and nothing
 // more — no countdown is printed because none runs.
 const LATE_SRC = process.argv[5] || "content/faults.late-shift.json";
 const lateFaults = fs.existsSync(LATE_SRC)
@@ -177,10 +177,10 @@ const blankCell = (width) => new TableCell({
 
 // ---------------------------------------------------------------- deck
 
-// Print order: numerical, which is also by round, so the deck can be tabbed and
-// reset fast. REFERENCE CHAIN and LATE SHIFT follow the rounds — the same
-// card, the same tab line, no round number, because these are not dealt by a
-// round.
+// Print order: numerical. Rounds 0-4 are numerical by round; REFERENCE CHAIN
+// (F-501..F-512) and LATE SHIFT (F-601..F-612) follow them, in code order,
+// although they are dealt across Rounds 5-7 (2026-12-09) — the card carries no
+// round, so the deck is sorted by code there.
 const ORDER = ["R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7"];
 const deck = [];
 for (const r of ORDER) {
@@ -336,7 +336,7 @@ Packer.toBuffer(keyDoc).then((b) => {
 const byRound = {};
 deck.forEach((f) => { byRound[f.round] = (byRound[f.round] || 0) + 1; });
 console.log("  deck order:", ORDER.map((r) => `${r} ${byRound[r] || 0}`).join(" · ")
-  + (chainFaults.length ? ` · REFERENCE CHAIN ${chainFaults.length} (unscheduled)` : "")
-  + (lateFaults.length ? ` · LATE SHIFT ${lateFaults.length} (unscheduled)` : ""));
+  + (chainFaults.length ? ` · REFERENCE CHAIN ${chainFaults.length}` : "")
+  + (lateFaults.length ? ` · LATE SHIFT ${lateFaults.length}` : ""));
 console.log("  no-code cards:", deck.filter((f) => f.false_alarm).map((f) => f.code).join(", ") || "none");
 console.log("  multi-code cards:", deck.filter((f) => f.valid_codes.length > 1).map((f) => f.code).join(", ") || "none");

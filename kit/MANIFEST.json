@@ -1,16 +1,16 @@
 {
-  "generated_at": "2026-12-09T01:37:07.465Z",
+  "generated_at": "2026-12-09T04:11:06.352Z",
   "sources": {
     "matrix": {
       "file": "haven-9-crossref-matrix.xlsx",
-      "sha256": "b0860833177c64143fee1ba81c954b5399b2372255789fea30fb66d555ecbb7d"
+      "sha256": "4df6ec91dfdf08c8f1239d2434c52b1990f6c2b25c01c0dec8869c2527a6f948"
     },
     "content": {
-      "faults.json": "c77a49f030cbac7b1958b1a595edfe342ad473802e87f419db462524f831692a",
-      "specs.json": "cfb5b44201c262fc10180963b378084e59f2828fec4af5264b0280670b7b06f3",
-      "sectors.json": "aea244af478e5a77c8704ad914ec76378df9bc38f2df9cb172ab5866e30cd8aa",
-      "faults.reference-chain.json": "3faae5a15d46a08bf9aafd915d8b28e3eac12b822f95bfb9c700005c7712586c",
-      "faults.late-shift.json": "9c24cfbb7cf78636513760686d7c798867fcc5f6904d9d2922118e3ba7dea292"
+      "faults.json": "c48a9ed6ae7ce0b05611273cbb404c7fb52c95f01434235dedfef706da1b0f7c",
+      "specs.json": "e4697b485934d45c18bd2d6d39ac50a5ac3b56494ef6b3fc2daad199e26ac034",
+      "sectors.json": "67d5d26af31c4264b08c9eede6a5c5c6791a4b5603efb45f6234ef8a2d1fce97",
+      "faults.reference-chain.json": "82311fad85c3afcedac467175830407309027ab6bd9afe129b311efc1c6e9f08",
+      "faults.late-shift.json": "e98db5b491104ff92c4746b52accb4b970e88eabb0dc43742e3a985b52cab2c0"
     }
   },
   "counts": {
@@ -31,8 +31,8 @@
       "file": "HAVEN-9_AnswerKey.docx",
       "title": "Answer key — every resolution code",
       "audience": "facilitator",
-      "bytes": 15573,
-      "sha256": "26b356e20a615a8026f7e0799b7e167edcaaf999a3051f4ed1789b07857d7bc8"
+      "bytes": 15578,
+      "sha256": "f7212f3f27cbf6c97181fe91f0d7f49f8c5bfd83bec99702969318e7cf7ebb49"
     },
     {
       "file": "HAVEN-9_Binder_AGR.docx",
@@ -94,8 +94,8 @@
       "file": "HAVEN-9_Facilitator_Guidebook.docx",
       "title": "Facilitator & Administrator Guidebook",
       "audience": "facilitator",
-      "bytes": 38946,
-      "sha256": "d6d2b2c82ed2ffb996b5c8fb5fb4536b61ee3cd74bb6f78023a662515cf92a4b"
+      "bytes": 39026,
+      "sha256": "c997e35a1770f76c1f96dff952910e4ca696c79710b1ca9a0a3502d225cb2f63"
     },
     {
       "file": "HAVEN-9_FaultCards.docx",

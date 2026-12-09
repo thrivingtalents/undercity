@@ -96,9 +96,11 @@ test('FX10-007 / N: all 12 can be issued by the facilitator, and only by the fac
     const game = newGame();
     game.setPhase('ROUND_4');
     const d = def(code);
-    assert.equal(d.round, null, `${code} was given a round`);
+    // Grouped since 2026-12-09 (the crossref workbook runs to Round 7): P-09 in
+    // Round 5, P-10 in Round 6 — still fired only by hand, and from Round 4 here.
+    assert.equal(d.round, d.procedure === 'P-09' ? 'R5' : 'R6', `${code} is in ${d.round}`);
     assert.equal(d.section, 'LATE SHIFT');
-    assert.equal(d.recommended_from, 'R4');
+    assert.equal(d.recommended_from, d.round);
     const res = game.fireFault(code, d.sector);
     assert.equal(res.ok, true, `${code}: ${res.reason}`);
     assert.ok(game.findFault(d.sector, code), `${code} is not on ${d.sector}'s table`);
@@ -113,7 +115,7 @@ test('FX10-007 / N: all 12 can be issued by the facilitator, and only by the fac
   game.clock('start'); game.tick(60000);
   assert.equal(Object.values(game.state.sectors).flatMap((s) => s.faults).length, 0, 'something dealt a fault');
   // The library carries them, with their group, their procedure and the word.
-  assert.ok(/value="late">LATE SHIFT</.test(CONTROL_SRC) && /f\.late_shift \? 'LATE'/.test(CONTROL_SRC));
+  assert.ok(/value="late">LATE SHIFT</.test(CONTROL_SRC) && /f\.late_shift \? ' LATE'/.test(CONTROL_SRC));
   assert.ok(/f-proc/.test(CONTROL_SRC) && /tag timed">TIME-CRITICAL/.test(CONTROL_SRC) && /tag late/.test(CONTROL_SRC));
 });
 
@@ -297,8 +299,8 @@ test('FX10-014 / FX10-015: Rounds 0–3 never issue P-09/P-10 on their own; from
   game.activateRound('R4'); game.clock('start');
   for (const code of ['F-401', 'F-501', 'F-601', 'F-602']) assert.equal(game.fireFault(code, 'POW').ok, true, code);
   assert.deepEqual(game.state.sectors.POW.faults.map((f) => f.procedure).sort(), ['P-06', 'P-07', 'P-09', 'P-10']);
-  // Appropriate from Round 4 ONWARD, never Round 4 only: nothing in the data or the engine ties them to one round.
-  assert.equal(LATE.meta.recommended_from, 'R4');
+  // Appropriate from Round 5 ONWARD (their grouping since 2026-12-09), never one round only: nothing in the engine ties them to a round.
+  assert.equal(LATE.meta.recommended_from, 'R5');
   assert.ok(!/R4/.test(fs.readFileSync(path.join(ROOT, 'lib', 'state.js'), 'utf8').split('late_shift').slice(1).join('')), 'the engine hardcodes a round for the late shift');
   const g3 = newGame(); g3.setPhase('ROUND_3'); g3.clock('start');
   assert.equal(g3.fireFault('F-601', 'POW').ok, true, 'the facilitator could not override the recommendation');

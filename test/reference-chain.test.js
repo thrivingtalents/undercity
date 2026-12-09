@@ -264,15 +264,17 @@ test('the source file holds no answers, and the generated file is current', () =
 
 // -- the deck and the facilitator's hand -------------------------------------------------------
 
-test('the twelve are unscheduled, printed in their own section, and facilitator-issued', () => {
+test('the twelve are grouped in Rounds 5 and 7, printed in their own section, and facilitator-issued', () => {
   const game = newGame();
-  // round:null keeps them out of every round's library group — and since
-  // 2026-10-04 no activation deals anything anyway, so the facilitator's
-  // hand is the only way any fault, these included, reaches a table.
-  for (const f of chain.faults) assert.equal(f.round, null, `${f.code} was given a round`);
-  for (const r of ['R0', 'R1', 'R2', 'R3', 'R4']) {
+  // Since 2026-12-09 the crossref workbook runs to Round 7: P-07 belongs to
+  // Round 5 and P-08 to Round 7. A round is the library's grouping — since
+  // 2026-10-04 no activation deals anything, so the facilitator's hand is
+  // still the only way any fault, these included, reaches a table.
+  for (const f of chain.faults) assert.equal(f.round, f.procedure === 'P-07' ? 'R5' : 'R7', `${f.code} is in ${f.round}`);
+  for (const r of ['R0', 'R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7']) {
     const grouped = game.faultsForRound(r).map((f) => f.code);
-    for (const c of CODES) assert.ok(!grouped.includes(c), `${c} is grouped under ${r}`);
+    const want = chain.faults.filter((f) => f.round === r).map((f) => f.code);
+    for (const c of CODES) assert.equal(grouped.includes(c), want.includes(c), `${c} grouping under ${r}`);
     game.activateRound(r);
     assert.equal(Object.values(game.state.sectors).flatMap((s) => s.faults).length, 0, `${r} dealt a fault`);
   }

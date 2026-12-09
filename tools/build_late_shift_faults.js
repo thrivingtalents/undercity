@@ -97,6 +97,7 @@ if (!src.meta || !src.meta.section) fail('meta.section is missing');
 if (!ROUNDS.includes(src.meta.recommended_from)) fail(`meta.recommended_from ${src.meta.recommended_from} is not a round in lib/rounds.json (${ROUNDS.join(', ')})`);
 for (const [id, p] of Object.entries(PROC)) {
   if (!/^P-\d\d$/.test(id)) fail(`procedure id ${id} is malformed`);
+  if (!ROUNDS.includes(p.round)) fail(`procedure ${id}: round ${p.round} is not a round in lib/rounds.json (${ROUNDS.join(', ')})`);
   if (existing.some((e) => e.procedure === id)) fail(`procedure ${id} is already used by ${existing.find((e) => e.procedure === id).code}`);
   if (![1, 2, 3].includes(p.severity)) fail(`${id}: severity must be 1, 2 or 3`);
   if (!(Number(p.decay_per_min) >= 0)) fail(`${id}: decay_per_min must be a number`);
@@ -172,9 +173,10 @@ for (const f of src.faults || []) {
 
   faults.push({
     code: f.code,
-    // Unscheduled by design: the facilitator fires these from the library's
-    // LATE SHIFT section, appropriate from `recommended_from` onward.
-    round: null,
+    // The procedure's round (P-09 Round 5, P-10 Round 6, since 2026-12-09). The
+    // facilitator still fires these by hand from the library's LATE SHIFT
+    // section; each is appropriate from its round onward.
+    round: proc.round,
     sector: f.sector,
     name: f.name,
     flavour: f.flavour,
@@ -194,7 +196,7 @@ for (const f of src.faults || []) {
     facilitator_notes: `${src.meta.section} · ${f.procedure}${proc.time_critical ? ' · TIME-CRITICAL' : ''}`
       + (f.facilitator_notes ? ` · ${f.facilitator_notes}` : '') + overlaps.map((o) => ` · ${o}`).join(''),
     section: src.meta.section,
-    recommended_from: src.meta.recommended_from,
+    recommended_from: proc.round,
     late_shift: true,
     // Guidance, never a clock: nothing counts down, expires or resolves on these.
     time_critical: !!proc.time_critical,
@@ -228,7 +230,7 @@ const payload = {
     section: src.meta.section,
     recommended_from: src.meta.recommended_from,
     fault_count: faults.length,
-    procedures: Object.fromEntries(Object.entries(PROC).map(([id, p]) => [id, { severity: p.severity, decay_per_min: Number(p.decay_per_min), time_critical: !!p.time_critical, values: Number(p.values), label: p.label || null }])),
+    procedures: Object.fromEntries(Object.entries(PROC).map(([id, p]) => [id, { severity: p.severity, decay_per_min: Number(p.decay_per_min), time_critical: !!p.time_critical, values: Number(p.values), label: p.label || null, round: p.round }])),
     note: 'Generated. Do not hand-edit — edit spec/late_shift_faults.json and re-run the generator. Every three-digit value here was resolved from content/specs.json.',
   },
   faults,

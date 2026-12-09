@@ -91,6 +91,12 @@ for (const [owner, entries] of Object.entries(src.reference_directory)) {
 
 // -- 2. the faults -------------------------------------------------------------
 const PROC = src.meta.procedures;
+// Every procedure names the round its faults belong to (2026-12-09: the crossref
+// workbook runs to Round 7). A grouping and the card's tab, never a trigger.
+const ROUNDS = read(path.join(ROOT, 'lib', 'rounds.json')).rounds.map((r) => r.id);
+for (const [id, p] of Object.entries(PROC)) {
+  if (!ROUNDS.includes(p.round)) fail(`procedure ${id}: round ${p.round} is not a round in lib/rounds.json (${ROUNDS.join(', ')})`);
+}
 const faults = [];
 const usedRefs = new Set();
 const existing = read(path.join(ROOT, 'content', 'faults.json')).faults;
@@ -189,10 +195,9 @@ for (const f of src.faults) {
 
   faults.push({
     code: f.code,
-    // Deliberately unscheduled: the library groups by round, and null keeps
-    // these out of every round's group. (Every fault is the facilitator's hand
-    // since 2026-10-04; a round is a grouping, not a trigger.)
-    round: src.meta.round,
+    // The procedure's round (P-07 Round 5, P-08 Round 7). The library groups by
+    // it; every fault is still the facilitator's hand since 2026-10-04.
+    round: proc.round,
     sector: f.sector,
     name: f.name,
     flavour: f.flavour,

@@ -11,10 +11,16 @@ Deck revision 2026-09-27: six faults per sector (R0 1 · R1 1 · R2 2 · R3 1 ·
 R4 1), no false alarm, procedures P-01..P-06 in every binder, escalate lists
 held as data. The checks below the FAULTS table refuse an uneven deck.
 
+Rounds 5-7 (2026-12-09): the workbook also lists the 24 generated faults —
+reference chains and late shift — as Rounds 5-7, read from content/faults.
+reference-chain.json and content/faults.late-shift.json. Run both generators
+first; this script refuses a deck that is missing or unscheduled.
+
 NOTE: openpyxl writes formulas without cached values. The workbook this emits
 must be opened and recalculated (Excel/LibreOffice) before export_faults.py can
 read it — the exporter aborts on a missing cache rather than emitting ghosts.
 """
+import json
 import random
 import sys
 from pathlib import Path
@@ -39,8 +45,12 @@ FILL_R1 = PatternFill("solid", fgColor="E2EFDA")
 FILL_R2 = PatternFill("solid", fgColor="FFF2CC")
 FILL_R3 = PatternFill("solid", fgColor="FCE4D6")
 FILL_R4 = PatternFill("solid", fgColor="DDEBF7")
+FILL_R5 = PatternFill("solid", fgColor="E4DFEC")
+FILL_R6 = PatternFill("solid", fgColor="F8CBAD")
+FILL_R7 = PatternFill("solid", fgColor="D9D2E9")
 FILL_FLAG = PatternFill("solid", fgColor="FFFF00")           # key flags
-ROUND_FILL = {"R0": FILL_R0, "R1": FILL_R1, "R2": FILL_R2, "R3": FILL_R3, "R4": FILL_R4}
+ROUND_FILL = {"R0": FILL_R0, "R1": FILL_R1, "R2": FILL_R2, "R3": FILL_R3, "R4": FILL_R4,
+              "R5": FILL_R5, "R6": FILL_R6, "R7": FILL_R7}
 THIN = Side(style="thin", color="BFBFBF")
 BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
 WRAP = Alignment(wrap_text=True, vertical="top")
@@ -140,6 +150,62 @@ FAULTS = [
 
 spec_meta = {s["id"]: s for s in SPEC_ROWS}
 
+# ---------------------------------------------------------------- Rounds 5-7
+# (2026-12-09) The workbook runs to Round 7. Rounds 5-7 are dealt from the 24
+# faults the two JS generators build — the reference chains (P-07 Round 5,
+# P-08 Round 7) and the late shift (P-09 Round 5, P-10 Round 6). Their round,
+# sources and wording are owned by spec/*.json; the rows here MIRROR the
+# generated decks so the answer key, the cross-reference view and the checks
+# cover all sixty faults, with live-formula codes like every other row. The
+# exporter and the binder assembler skip these rows (column T names the
+# generator) and take the faults from the decks — no fault is loaded twice.
+# Re-run the generators before this script when spec/*.json changes.
+ROOT = Path(__file__).resolve().parents[1]
+GENERATED = [
+    ("content/faults.reference-chain.json", "tools/build_reference_chain_faults.js"),
+    ("content/faults.late-shift.json", "tools/build_late_shift_faults.js"),
+]
+RES_ORDER = ["parts", "power", "water", "med"]
+
+def mirror_row(f, built_by):
+    refs = [r["spec_id"] for r in f["spec_refs"]]
+    if not 1 <= len(refs) <= 3:
+        sys.exit(f"{f['code']}: {len(refs)} values — the Faults sheet holds one to three")
+    for sid in refs:
+        if sid not in spec_meta:
+            sys.exit(f"{f['code']}: {sid} is not a SpecTables row")
+    res = ", ".join(f"{f['resources_required'][k]}×{k.title()}" for k in RES_ORDER if f["resources_required"].get(k))
+    notes = [f["facilitator_notes"] or ""]
+    for c in f.get("reference_chain") or []:
+        notes.append(f"chain: ask {c['first_sector']} ({c['first_reference_name']}) → {c['intermediate_result']}")
+    if f.get("facilitator_target_s"):
+        m, s = divmod(int(f["facilitator_target_s"]), 60)
+        notes.append(f"target {m:02d}:{s:02d} (guidance, no timer)")
+    return (f["code"], f["round"], f["sector"], f["name"], f["flavour"], f["severity"],
+            float(f["decay_per_min"]), f["crew_required"], res or "—", f["procedure"],
+            refs[0], refs[1] if len(refs) > 1 else None, None, " · ".join(n for n in notes if n),
+            refs[2] if len(refs) > 2 else None, built_by)
+
+# Workbook rows carry no third value and no generator.
+FAULTS = [f + (None, None) for f in FAULTS]
+SCHEDULED = []
+for rel, built_by in GENERATED:
+    deck = ROOT / rel
+    if not deck.exists():
+        sys.exit(f"{rel} is missing — run node {built_by} first")
+    for f in json.loads(deck.read_text(encoding="utf-8"))["faults"]:
+        if f.get("round") not in ("R5", "R6", "R7"):
+            sys.exit(f"{f['code']}: round {f.get('round')} — the generated decks are dealt in Rounds 5-7 (procedures.<id>.round in spec/*.json)")
+        SCHEDULED.append(mirror_row(f, built_by))
+ORDER = ["R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7"]
+FAULTS = FAULTS + sorted(SCHEDULED, key=lambda f: (ORDER.index(f[1]), f[0]))
+if len({f[0] for f in FAULTS}) != len(FAULTS):
+    sys.exit("a generated fault reuses a workbook fault code")
+
+def specs_of(f):
+    """Spec IDs 1-3 of a row, in code order."""
+    return [s for s in (f[10], f[11], f[14]) if s]
+
 # foreign "escalate to" index entries: 4 per binder, drawn from other sectors'
 # R2/R3 faults. Fixed data since 2026-09-27 — they used to be a seeded shuffle,
 # so adding a fault anywhere reshuffled every binder's decoys. Each entry is
@@ -163,7 +229,7 @@ escalate = ESCALATE
 per_sector = {b: sum(1 for f in FAULTS if f[2] == b) for b in SECTORS}
 if len(set(per_sector.values())) != 1:
     sys.exit(f"uneven deck: {per_sector}")
-for rnd, per in (("R0", 1), ("R1", 1), ("R2", 2), ("R3", 1), ("R4", 1)):
+for rnd, per in (("R0", 1), ("R1", 1), ("R2", 2), ("R3", 1), ("R4", 1), ("R5", 2), ("R6", 1), ("R7", 1)):
     for b in SECTORS:
         n = sum(1 for f in FAULTS if f[1] == rnd and f[2] == b)
         if n != per:
@@ -190,7 +256,9 @@ ws.cell(row=r, column=2, value="HAVEN-9 — Crossref Matrix & Master Answer Key"
 ws.cell(row=r, column=2, value="Companion to haven-9-spec.md §3–4. This spreadsheet IS the game: every binder page, fault card, and the server's faults.json derive from it.").font = F_NOTE; r += 2
 lines = [
  ("HOW THE SHEETS FIT TOGETHER", True),
- ("Faults — the master answer key: all 36 faults (6 tutorial + 30 deck cards, six per sector) with resources, crew, spec sources, and live-formula resolution codes. FACILITATOR ONLY — never enters the room.", False),
+ ("Faults — the master answer key: all 60 faults, Round 0 to Round 7, ten per sector, with resources, crew, spec sources, and live-formula resolution codes. FACILITATOR ONLY — never enters the room.", False),
+ ("Rounds 0–4 are this workbook's own 36 faults (6 tutorial + 30 deck cards, six per sector). Rounds 5–7 are the 24 generated faults: R5 = P-07 single reference chains + P-09 three-value faults (two per sector), R6 = P-10 TIME-CRITICAL faults, R7 = P-08 dual reference chains with a third value (one per sector each).", False),
+ ("Rounds 5–7 rows are MIRRORED from content/faults.reference-chain.json and content/faults.late-shift.json (column T names the generator). Change them in spec/*.json and re-run the generators, then this workbook — never type over them here. The exporter and the binders take these faults from the decks and only check them against this sheet.", False),
  ("SpecTables — every value printed in every binder table, including decoy rows and the six buried Appendix C specs. Edit values here (blue cells) and resolution codes update automatically.", False),
  ("CrossrefMap — 6×6 who-needs-whose-binder view, plus each binder's 'escalate to' foreign index entries (binder pages 3–4).", False),
  ("BinderContent — per-binder print manifest: which procedures, tables, and appendix content go into each of the six binder PDFs.", False),
@@ -198,7 +266,8 @@ lines = [
  ("", False),
  ("DESIGN RULES ENCODED HERE", True),
  ("Ring topology (R2): POW←WTR, WTR←MED, MED←TRN, TRN←AGR, AGR←COM, COM←POW. Diagonal pairs (R3): POW↔MED and TRN↔COM. R4 reverses the ring and raids other binders' buried appendices — testing transfer, not memory.", False),
- ("Resolution code format: [Procedure]-[Spec1] or [Procedure]-[Spec1]-[Spec2], e.g. P-03-340. (The illustrative 'P09-340' in the master spec maps to F-201 = P-03-340 here. Procedures run P-01 to P-06 in every binder: P-01 tutorial, P-02 round 1, P-03 and P-04 round 2, P-05 round 3, P-06 round 4.)", False),
+ ("Resolution code format: [Procedure]-[Spec1], [Procedure]-[Spec1]-[Spec2] or [Procedure]-[Spec1]-[Spec2]-[Spec3], e.g. P-03-340. (The illustrative 'P09-340' in the master spec maps to F-201 = P-03-340 here. Procedures run P-01 to P-10 in every binder: P-01 tutorial, P-02 round 1, P-03 and P-04 round 2, P-05 round 3, P-06 round 4, P-07 and P-09 round 5, P-10 round 6, P-08 round 7. P-08 and P-09 carry three values.)", False),
+ ("Reference chains (P-07, P-08): the sector you are sent to holds a POINTER, not a number. Spec ID 1/2 on those rows is where the chain ENDS; the first hop is in the notes column and in spec/reference_chain_faults.json.", False),
  ("All spec values are unique 3-digit numbers, so an overheard number is useless without knowing its table. 290 is reserved and appears in no table.", False),
  ("", False),
  ("TWO FLAGGED SEEDS (yellow rows in Faults / SpecTables)", True),
@@ -224,8 +293,8 @@ ws.append(hdrs); style_header(ws, 1, len(hdrs))
 set_widths(ws, [10, 8, 8, 26, 20, 12, 12, 26, 44])
 used_by = {}
 for f in FAULTS:
-    for sid in (f[10], f[11]):
-        if sid: used_by.setdefault(sid, []).append(f[0])
+    for sid in specs_of(f):
+        if f[0] not in used_by.get(sid, []): used_by.setdefault(sid, []).append(f[0])
 n_fault_rows = len(FAULTS)
 for i, s in enumerate(SPEC_ROWS, 2):
     ws.cell(row=i, column=1, value=s["id"]).font = F_STD
@@ -235,7 +304,8 @@ for i, s in enumerate(SPEC_ROWS, 2):
     ws.cell(row=i, column=5, value=s["row"]).font = F_STD
     ws.cell(row=i, column=6, value=values[s["id"]]).font = F_BLUE
     ws.cell(row=i, column=7, value=(f'=COUNTIF(Faults!$K$2:$K${n_fault_rows+1},A{i})'
-                                    f'+COUNTIF(Faults!$M$2:$M${n_fault_rows+1},A{i})')).font = F_STD
+                                    f'+COUNTIF(Faults!$M$2:$M${n_fault_rows+1},A{i})'
+                                    f'+COUNTIF(Faults!$R$2:$R${n_fault_rows+1},A{i})')).font = F_STD
     ws.cell(row=i, column=8, value=", ".join(used_by.get(s["id"], [])) or "decoy row").font = F_NOTE
     flag = ""
     if s["id"] == "W4-3":
@@ -252,11 +322,15 @@ ws.freeze_panes = "A2"; ws.auto_filter.ref = f"A1:I{len(SPEC_ROWS)+1}"
 ws = wb.create_sheet("Faults")
 hdrs = ["Fault Code", "Round", "Sector", "Fault Name", "Flavour Line (card front)", "Sev",
         "Decay /min", "Crew", "Resources", "Procedure", "Spec ID 1", "Spec Value 1",
-        "Spec ID 2", "Spec Value 2", "RESOLUTION CODE (server-valid)", "Deadline", "Flags / Facilitator Notes"]
+        "Spec ID 2", "Spec Value 2", "RESOLUTION CODE (server-valid)", "Deadline", "Flags / Facilitator Notes",
+        "Spec ID 3", "Spec Value 3", "Full fault built by (Rounds 5–7: edit spec/*.json, not this row)"]
 ws.append(hdrs); style_header(ws, 1, len(hdrs))
-set_widths(ws, [10, 6, 7, 26, 44, 5, 9, 6, 16, 10, 9, 10, 9, 10, 22, 9, 46])
+set_widths(ws, [10, 6, 7, 26, 44, 5, 9, 6, 16, 10, 9, 10, 9, 10, 26, 9, 46, 9, 10, 30])
+NCOL = len(hdrs)
 for i, f in enumerate(FAULTS, 2):
-    (code, rnd, sec, name, flav, sev, decay, crew, res, proc, s1, s2, dl, flags) = f
+    (code, rnd, sec, name, flav, sev, decay, crew, res, proc, s1, s2, dl, flags, s3, built_by) = f
+    if s3 and not s2:
+        sys.exit(f"{code}: a third value needs a second")
     if not s1 or not proc or proc == "—":
         sys.exit(f"{code}: every fault needs a procedure and a spec — the deck carries no false alarms")
     vals = [code, rnd, sec, name, flav, sev, decay, crew, res, proc, s1]
@@ -272,24 +346,32 @@ for i, f in enumerate(FAULTS, 2):
         v2.font = F_GREEN
     else:
         ws.cell(row=i, column=14, value="—").font = F_STD
-    formula = f'=J{i}&"-"&TEXT(L{i},"000")' + (f'&"-"&TEXT(N{i},"000")' if s2 else "")
+    ws.cell(row=i, column=18, value=s3 or "—").font = F_STD
+    if s3:
+        v3 = ws.cell(row=i, column=19, value=f"=INDEX(SpecTables!$F:$F,MATCH(R{i},SpecTables!$A:$A,0))")
+        v3.font = F_GREEN
+    else:
+        ws.cell(row=i, column=19, value="—").font = F_STD
+    formula = (f'=J{i}&"-"&TEXT(L{i},"000")' + (f'&"-"&TEXT(N{i},"000")' if s2 else "")
+               + (f'&"-"&TEXT(S{i},"000")' if s3 else ""))
     rc = ws.cell(row=i, column=15, value=formula); rc.font = F_BOLD
     ws.cell(row=i, column=16, value=dl or "—").font = F_STD
     fc = ws.cell(row=i, column=17, value=flags); fc.font = F_STD; fc.alignment = WRAP
+    bc = ws.cell(row=i, column=20, value=built_by or "—"); bc.font = F_NOTE if built_by else F_STD
     fill = ROUND_FILL[rnd]
-    for c in range(1, 18):
+    for c in range(1, NCOL + 1):
         cell = ws.cell(row=i, column=c); cell.border = BORDER
         if not cell.fill or cell.fill.fgColor.rgb in (None, "00000000"):
             cell.fill = fill
     if "DISCREPANCY" in flags:
-        for c in range(1, 18): ws.cell(row=i, column=c).fill = FILL_FLAG
-ws.freeze_panes = "D2"; ws.auto_filter.ref = f"A1:Q{len(FAULTS)+1}"
+        for c in range(1, NCOL + 1): ws.cell(row=i, column=c).fill = FILL_FLAG
+ws.freeze_panes = "D2"; ws.auto_filter.ref = f"A1:{get_column_letter(NCOL)}{len(FAULTS)+1}"
 
 # ---------------------------------------------------------------- CrossrefMap
 ws = wb.create_sheet("CrossrefMap")
 set_widths(ws, [26] + [20] * 6 + [4, 34])
 ws.cell(row=1, column=1, value="WHO NEEDS WHOSE BINDER").font = F_TITLE
-ws.cell(row=2, column=1, value="Rows = sector that owns the fault · Columns = binder holding the required spec · Cells list fault codes (spec 1 and spec 2 both counted)").font = F_NOTE
+ws.cell(row=2, column=1, value="Rows = sector that owns the fault · Columns = binder holding the required spec · Cells list fault codes (every value counted, up to three) · Rounds 0–7").font = F_NOTE
 hr = 4
 ws.cell(row=hr, column=1, value="Fault owner ↓ / Spec source →").font = F_HDR
 ws.cell(row=hr, column=1).fill = FILL_HDR
@@ -297,9 +379,10 @@ for j, b in enumerate(SECTORS, 2):
     c = ws.cell(row=hr, column=j, value=f"{b} binder"); c.font = F_HDR; c.fill = FILL_HDR; c.border = BORDER
 matrix = {(a, b): [] for a in SECTORS for b in SECTORS}
 for f in FAULTS:
-    for sid in (f[10], f[11]):
-        if sid:
-            matrix[(f[2], spec_meta[sid]["binder"])].append(f[0])
+    for sid in specs_of(f):
+        cell = matrix[(f[2], spec_meta[sid]["binder"])]
+        if f[0] not in cell:
+            cell.append(f[0])
 for i, a in enumerate(SECTORS):
     row = hr + 1 + i
     hc = ws.cell(row=row, column=1, value=f"{a} — {SECTOR_NAMES[a]}"); hc.font = F_BOLD; hc.border = BORDER
@@ -310,7 +393,7 @@ for i, a in enumerate(SECTORS):
         if a == b and codes: c.fill = PatternFill("solid", fgColor="E2EFDA")   # self-contained
         elif codes: c.fill = PatternFill("solid", fgColor="FFF2CC")
 r = hr + 9
-ws.cell(row=r, column=1, value="Legend: green = own-binder lookups (R0/R1 + own buried appendix) · amber = cross-binder demand · R2 follows the ring, R3 adds diagonals, R4 reverses.").font = F_NOTE
+ws.cell(row=r, column=1, value="Legend: green = own-binder lookups (R0/R1 + own buried appendix) · amber = cross-binder demand · R2 follows the ring, R3 adds diagonals, R4 reverses. R5–R7 (F-501–F-612): a reference chain is counted at the binder where the chain ENDS, not at the sector first asked.").font = F_NOTE
 r += 2
 ws.cell(row=r, column=1, value="'ESCALATE TO' FOREIGN INDEX ENTRIES (print in each binder's fault index, pages 3–4)").font = F_BOLD
 r += 1
@@ -336,16 +419,16 @@ for b in SECTORS:
         ("Fault Code Index (p.3–4)", "Own faults: " + ", ".join(f[0] for f in own_faults) +
          ". PLUS foreign escalate entries: " + "; ".join(f"{c} → 'escalate to {o}'" for c, o in escalate[b])),
         ("Repair Procedures (p.5–8)", "; ".join(
-            f"{f[9]} for {f[0]} '{f[3]}': requires {f[8]}, crew {f[7]}"
-            + (f", spec from {spec_meta[f[10]]['binder']} {spec_meta[f[10]]['tid']} '{spec_meta[f[10]]['row']}'" if f[10] else "")
-            + (f" AND {spec_meta[f[11]]['binder']} {spec_meta[f[11]]['tid']} '{spec_meta[f[11]]['row']}'" if f[11] else "")
-            for f in own_faults if f[9] != "—")),
+            f"{f[9]} for {f[0]} '{f[3]}' ({f[1]}): requires {f[8]}, crew {f[7]}, spec from "
+            + " AND ".join(f"{spec_meta[s]['binder']} {spec_meta[s]['tid']} '{spec_meta[s]['row']}'" for s in specs_of(f))
+            + (" (reference chain — see subsection 5A)" if f[9] in ("P-07", "P-08") else "")
+            for f in sorted(own_faults, key=lambda x: x[9]) if f[9] != "—")),
         ("Spec Tables (p.9)", "; ".join(f"{tid} {tname} — print ALL 5 rows incl. decoys" for tid, tname in tables) +
          (". W-4 row 3 MUST print 340 (discrepancy seed — do not 'fix')." if b == "WTR" else "")),
         ("Appendix C (p.10, buried)", f"Single spec: '{app['row']}' = value from SpecTables {app['id']}. NO index entry. "
          + " ".join(
-             ([f"Needed by own {f[1]} fault {f[0]}." for f in FAULTS if f[2] == b and app["id"] in (f[10], f[11])])
-             + [f"Raided by {f[2]} in {f[1]} ({f[0]})." for f in FAULTS if f[2] != b and app["id"] in (f[10], f[11])])),
+             ([f"Needed by own {f[1]} fault {f[0]}." for f in FAULTS if f[2] == b and app["id"] in specs_of(f)])
+             + [f"Raided by {f[2]} in {f[1]} ({f[0]})." for f in FAULTS if f[2] != b and app["id"] in specs_of(f)])),
         ("Log Sheet (p.11)", "Blank ops log — loose-leaf, the only consumable page."),
     ]
     for comp, instr in rows:
@@ -369,18 +452,23 @@ checks = [
  ("R2 deck cards (ring cross-refs, two per sector)", 12, f'=COUNTIF(Faults!$B$2:$B${nf},"R2")'),
  ("R3 deck cards (critical, two-spec)", 6, f'=COUNTIF(Faults!$B$2:$B${nf},"R3")'),
  ("R4 deck cards (novel combinations, one per sector)", 6, f'=COUNTIF(Faults!$B$2:$B${nf},"R4")'),
+ ("R5 cards (P-07 single chain + P-09 three values, two per sector)", 12, f'=COUNTIF(Faults!$B$2:$B${nf},"R5")'),
+ ("R6 cards (P-10 TIME-CRITICAL, one per sector)", 6, f'=COUNTIF(Faults!$B$2:$B${nf},"R6")'),
+ ("R7 cards (P-08 dual chain + third value, one per sector)", 6, f'=COUNTIF(Faults!$B$2:$B${nf},"R7")'),
+ ("Faults resolving on three values (P-08 and P-09)", 12, f'=COUNTA(Faults!$R$2:$R${nf})-COUNTIF(Faults!$R$2:$R${nf},"—")'),
  ("Faults without a resolution code (the deck carries no false alarm)", 0, f'=COUNTIF(Faults!$O$2:$O${nf},"NO CODE*")'),
  ("Spec values all unique (SUMPRODUCT self-count = row count)", ns - 1,
   f'=SUMPRODUCT(COUNTIF(SpecTables!$F$2:$F${ns},SpecTables!$F$2:$F${ns}))'),
  ("Buried appendix specs referenced by faults (all six)", 6,
   f'=SUMPRODUCT((COUNTIF(Faults!$K$2:$K${nf},{{"PC-1";"WC-1";"MC-1";"TC-1";"AC-1";"CC-1"}})'
-  f'+COUNTIF(Faults!$M$2:$M${nf},{{"PC-1";"WC-1";"MC-1";"TC-1";"AC-1";"CC-1"}})>0)*1)'),
+  f'+COUNTIF(Faults!$M$2:$M${nf},{{"PC-1";"WC-1";"MC-1";"TC-1";"AC-1";"CC-1"}})'
+  f'+COUNTIF(Faults!$R$2:$R${nf},{{"PC-1";"WC-1";"MC-1";"TC-1";"AC-1";"CC-1"}})>0)*1)'),
  ("Discrepancy cell W4-3 prints 340", 340,
   '=INDEX(SpecTables!$F:$F,MATCH("W4-3",SpecTables!$A:$A,0))'),
  ("Reserved value 290 appears in no table", 0, f'=COUNTIF(SpecTables!$F$2:$F${ns},290)'),
 ]
 for b in SECTORS:
-    checks.append((f"{b} owns six faults (one per round, two in R2)", 6, f'=COUNTIF(Faults!$C$2:$C${nf},"{b}")'))
+    checks.append((f"{b} owns ten faults (one a round, two in R2 and R5)", 10, f'=COUNTIF(Faults!$C$2:$C${nf},"{b}")'))
 for b in SECTORS:
     checks.append((f"{b} binder demanded by other sectors' faults ≥ 2 (kit relevance)", "≥2",
                    f'=SUMIFS(SpecTables!$G$2:$G${ns},SpecTables!$B$2:$B${ns},"{b}")'))
@@ -401,5 +489,6 @@ ws.cell(row=r + 1, column=1, value="All rows must read OK before printing binder
 # Defaults to the filename export_faults.py looks for in the working directory.
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "haven-9-crossref-matrix.xlsx")
 wb.save(OUT)
-print("saved", len(FAULTS), "faults,", len(SPEC_ROWS), "spec rows ->", OUT)
+print("saved", len(FAULTS), "faults (" + ", ".join(f"{r} {sum(1 for f in FAULTS if f[1] == r)}" for r in ORDER) + "),",
+      len(SPEC_ROWS), "spec rows ->", OUT)
 print("NEXT: recalculate the workbook, then run export_faults.py")
