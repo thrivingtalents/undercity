@@ -8,11 +8,11 @@
  * projector runs. Nothing in this file stores state, and nothing in it
  * reads real inventory: the resource line is COM's reported row, verbatim.
  *
- * UMD: `window.UndercityBigscreen` in the browser, `module.exports` in node.
+ * UMD: `window.Haven9Bigscreen` in the browser, `module.exports` in node.
  */
 (function attach(root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.UndercityBigscreen = factory();
+  else root.Haven9Bigscreen = factory();
 })(typeof window !== 'undefined' ? window : globalThis, function factory() {
   const RES_ORDER = ['power', 'water', 'med', 'parts'];           // POWER · WATER · MEDICAL · PARTS
   const CARD_RES_ORDER = ['power', 'water', 'parts', 'med'];      // the Big Screen card's order

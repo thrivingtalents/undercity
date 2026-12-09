@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-UNDERCITY — is the B&W Kit really black and white, and really the same kit?
+HAVEN-9 — is the B&W Kit really black and white, and really the same kit?
 
 Exports every document in the B&W Kit and its colour original to PDF with
 Word, then for each pair:
@@ -81,7 +81,7 @@ def text_of(doc):
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
-    bw_files = sorted(BW.glob("UNDERCITY_*_BW.docx"))
+    bw_files = sorted(BW.glob("HAVEN-9_*_BW.docx"))
     if not bw_files:
         sys.exit(f"check_mono: nothing to check in {BW}")
     pairs = []

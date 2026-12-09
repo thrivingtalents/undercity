@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-10-13T02:34:01.455Z",
+  "generated_at": "2026-12-09T01:37:07.465Z",
   "sources": {
     "matrix": {
-      "file": "undercity-crossref-matrix.xlsx",
-      "sha256": "81cb842e4f83ee7520fadd72b5878e32e811dd34ac7ac04a23f21e0edc3bb015"
+      "file": "haven-9-crossref-matrix.xlsx",
+      "sha256": "b0860833177c64143fee1ba81c954b5399b2372255789fea30fb66d555ecbb7d"
     },
     "content": {
-      "faults.json": "db693a1d66183afa209d1f5d5e981b4152be2dd2fac3a59ec0d9f3dd40adf981",
-      "specs.json": "caadae632604890a2f3be4cd62dfaabf5304bd7cd43379e65d99c9ffefb2acb3",
-      "sectors.json": "c10cea985fc20b905236d995d3e0ec4f00128bdbd5b48a9feafc3d120dd2f5da",
+      "faults.json": "c77a49f030cbac7b1958b1a595edfe342ad473802e87f419db462524f831692a",
+      "specs.json": "cfb5b44201c262fc10180963b378084e59f2828fec4af5264b0280670b7b06f3",
+      "sectors.json": "aea244af478e5a77c8704ad914ec76378df9bc38f2df9cb172ab5866e30cd8aa",
       "faults.reference-chain.json": "3faae5a15d46a08bf9aafd915d8b28e3eac12b822f95bfb9c700005c7712586c",
       "faults.late-shift.json": "9c24cfbb7cf78636513760686d7c798867fcc5f6904d9d2922118e3ba7dea292"
     }
@@ -28,102 +28,102 @@
   },
   "files": [
     {
-      "file": "UNDERCITY_AnswerKey.docx",
+      "file": "HAVEN-9_AnswerKey.docx",
       "title": "Answer key — every resolution code",
       "audience": "facilitator",
-      "bytes": 15576,
-      "sha256": "c81e9eb12ee75b4e1c933a681e0d419e1f66c68374ac6e0a589b52425faed4c3"
+      "bytes": 15573,
+      "sha256": "26b356e20a615a8026f7e0799b7e167edcaaf999a3051f4ed1789b07857d7bc8"
     },
     {
-      "file": "UNDERCITY_Binder_AGR.docx",
+      "file": "HAVEN-9_Binder_AGR.docx",
       "title": "Sector binder — AGR (nine pages; the station's quick reference)",
       "audience": "participant",
       "bytes": 27049,
-      "sha256": "9fc7b2f2bbbe7edd0faae92574297e907e426810d1d7cb3f6546ea2dc0212f2d"
+      "sha256": "566128b7809fb4905e6235faab703003c63c16c5d4a4e4d3b33b0a6aae376f65"
     },
     {
-      "file": "UNDERCITY_Binder_COM.docx",
+      "file": "HAVEN-9_Binder_COM.docx",
       "title": "Sector binder — COM (nine pages; the station's quick reference)",
       "audience": "participant",
       "bytes": 25949,
-      "sha256": "ea0497037d7785686710aacbb5f41e4ee6c1d59dfc88db6cb19c834b40692272"
+      "sha256": "e68ccc70172443ffce7e64cb85ab329c0ed4bcb7e4a0c4a8cdd2e00c00cfb883"
     },
     {
-      "file": "UNDERCITY_Binder_MED.docx",
+      "file": "HAVEN-9_Binder_MED.docx",
       "title": "Sector binder — MED (nine pages; the station's quick reference)",
       "audience": "participant",
-      "bytes": 25741,
-      "sha256": "69e09e3552f8d112fbc1f8690acbdf70635e77ec14f957d31cf504a3ae61d779"
+      "bytes": 25742,
+      "sha256": "d823233460de0200358c3a31a701cad5bc32f902239be2c3dd9c5f5b2b2a0686"
     },
     {
-      "file": "UNDERCITY_Binder_POW.docx",
+      "file": "HAVEN-9_Binder_POW.docx",
       "title": "Sector binder — POW (nine pages; the station's quick reference)",
       "audience": "participant",
-      "bytes": 26129,
-      "sha256": "5116a1f010cbd3e0ea91b2e9a6437441177ebc208f3668d2859ac0d0613c10bc"
+      "bytes": 26130,
+      "sha256": "9dae7940e91265e794d09e6ff532ce2da2d059829d24f6398ae5ffd58144f537"
     },
     {
-      "file": "UNDERCITY_Binder_TRN.docx",
+      "file": "HAVEN-9_Binder_TRN.docx",
       "title": "Sector binder — TRN (nine pages; the station's quick reference)",
       "audience": "participant",
-      "bytes": 26027,
-      "sha256": "65b5d161d2835e490a7f7e6e0eb8dc9c67d258513143a3162f15520c81d596e8"
+      "bytes": 26028,
+      "sha256": "b9806620d4fc965c6ad7c6a34b6e7474e06a0709afc11ff8b90ac38f5831b221"
     },
     {
-      "file": "UNDERCITY_Binder_WTR.docx",
+      "file": "HAVEN-9_Binder_WTR.docx",
       "title": "Sector binder — WTR (nine pages; the station's quick reference)",
       "audience": "participant",
-      "bytes": 26093,
-      "sha256": "6755c9c92b935daea97555c6642449fa37b76057aee072f776063eda49af1543"
+      "bytes": 26096,
+      "sha256": "8d5d7d0cb8777953fd64f731d423ed6a00d4aa4e5d7e03f0b81ef8c2096de7f4"
     },
     {
-      "file": "UNDERCITY_CityCharter.docx",
+      "file": "HAVEN-9_CityCharter.docx",
       "title": "City Charter + Continuity Order ballot",
       "audience": "participant",
-      "bytes": 11183,
-      "sha256": "4d42616b198bf10f92a6c61c7e7057f4774c8be7c572daa38a318f90f84fa207"
+      "bytes": 11184,
+      "sha256": "04e25f0308a46022ebe99f0788f970b4de342dee274fc3fbf075b2ccb7554e4c"
     },
     {
-      "file": "UNDERCITY_ConsentPack_TableTents.docx",
+      "file": "HAVEN-9_ConsentPack_TableTents.docx",
       "title": "PDPA consent pack + table tents",
       "audience": "participant",
-      "bytes": 10614,
-      "sha256": "45bd3ddc3cffda82edfe0fd668ccb31281db30bdaee15b2f9e96355bcfe19541"
+      "bytes": 10613,
+      "sha256": "8253b73842f58eeedb9c67f68c0c59c2556b5eda21068c0fb22e26ef72c357eb"
     },
     {
-      "file": "UNDERCITY_Facilitator_Guidebook.docx",
+      "file": "HAVEN-9_Facilitator_Guidebook.docx",
       "title": "Facilitator & Administrator Guidebook",
       "audience": "facilitator",
-      "bytes": 38951,
-      "sha256": "f1552f15c9c72395b4f2d72bc4785fa4dbabb490289c11f6c1e4a011188b9df5"
+      "bytes": 38946,
+      "sha256": "d6d2b2c82ed2ffb996b5c8fb5fb4536b61ee3cd74bb6f78023a662515cf92a4b"
     },
     {
-      "file": "UNDERCITY_FaultCards.docx",
+      "file": "HAVEN-9_FaultCards.docx",
       "title": "Fault card deck — optional props, 60 cards 15-up on four landscape A4 sheets, cut on the grey lines; the console is the alert",
       "audience": "participant",
-      "bytes": 15321,
-      "sha256": "ef331a2a946c3e7690f7de9bfdf56f572078e410aed497eb3b6ab74262f3100b"
+      "bytes": 15322,
+      "sha256": "e40211548ddc38eed41ead78251b451baaeff7a65dd206f3082ce9350c088d56"
     },
     {
-      "file": "UNDERCITY_RoleCards.docx",
+      "file": "HAVEN-9_RoleCards.docx",
       "title": "Role cards — one per participant",
       "audience": "participant",
       "bytes": 12234,
-      "sha256": "401c580be075c5e52fad0722746d4266bc28beb77f6150f734b616ac301dd2b1"
+      "sha256": "50cca20e5f606ccbfc504475c083e8ddad7dd33af0b8ae7e3ac31cf226d02d0d"
     },
     {
-      "file": "UNDERCITY_StationLog.docx",
+      "file": "HAVEN-9_StationLog.docx",
       "title": "Station Operations Log — loose sheets, one per sector",
       "audience": "participant",
-      "bytes": 15196,
-      "sha256": "df7e5d7cff1721b1bbc71e88ff3ac82f8f4e03faab4acd386934dcd0e1a31fbd"
+      "bytes": 15197,
+      "sha256": "dded8616da3dda47f09610f48a1ca1c2e7dfcb3f2e4ba9a217a391fc7136314e"
     },
     {
-      "file": "UNDERCITY_TransferChits.docx",
+      "file": "HAVEN-9_TransferChits.docx",
       "title": "Transfer chits",
       "audience": "participant",
-      "bytes": 13733,
-      "sha256": "cb9180c1aae4afe6a8a17e5e3338686620423e79d058f3fb93a933185b853c4d"
+      "bytes": 13734,
+      "sha256": "1a9598ff64287472bfb36327702900f3108ccfc8bd93e0860826d806d8867513"
     }
   ]
 }

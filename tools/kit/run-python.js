@@ -12,13 +12,13 @@
  *
  *   node tools/kit/run-python.js <script.py> [args...]
  *
- * UNDERCITY_PYTHON overrides the search: UNDERCITY_PYTHON="py -3" npm run kit
+ * HAVEN9_PYTHON overrides the search: HAVEN9_PYTHON="py -3" npm run kit
  */
 
 const { spawnSync } = require('child_process');
 
 const CANDIDATES = [
-  ...(process.env.UNDERCITY_PYTHON ? [process.env.UNDERCITY_PYTHON.split(/\s+/)] : []),
+  ...(process.env.HAVEN9_PYTHON ? [process.env.HAVEN9_PYTHON.split(/\s+/)] : []),
   ['python3'],
   ['python'],
   ['py', '-3'],
@@ -41,7 +41,7 @@ const python = CANDIDATES.find(works);
 if (!python) {
   console.error('ERROR: no working Python found. Tried: ' +
     CANDIDATES.map((c) => c.join(' ')).join(', ') +
-    '\n       Install Python 3, or point UNDERCITY_PYTHON at the interpreter.');
+    '\n       Install Python 3, or point HAVEN9_PYTHON at the interpreter.');
   process.exit(1);
 }
 

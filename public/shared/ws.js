@@ -12,7 +12,7 @@
  * down locally from the last frame with `countdown(clock)` — never past
  * zero, never while the server said the clock is not running.
  */
-(function attachUndercity(global) {
+(function attachHaven9(global) {
   const RECONNECT_MIN_MS = 500;
   const RECONNECT_MAX_MS = 5000;
   // The server heartbeats every 10 s; allow a generous margin before amber.
@@ -246,7 +246,7 @@
     setTimeout(() => ctx.close().catch(() => {}), 3000);
   }
 
-  global.Undercity = {
+  global.Haven9 = {
     connect, context, countdown, mmss, integrityClass, severityPips, severityName,
     escapeHtml, playSting, setMuted, GLYPH, SECTOR_GLYPH,
   };

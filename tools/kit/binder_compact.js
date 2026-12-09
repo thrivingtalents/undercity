@@ -1,6 +1,6 @@
 'use strict';
 /**
- * UNDERCITY — the nine-page sector binder (compact layout, 2026-10-05).
+ * HAVEN-9 — the nine-page sector binder (compact layout, 2026-10-05).
  *
  * The same facts as the long operating manual, as an operational quick
  * reference a table can use under time pressure: nine A4 pages, no cover, no

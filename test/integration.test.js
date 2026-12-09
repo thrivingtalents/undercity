@@ -45,7 +45,7 @@ let server;
 let runDir;
 
 test.before(async () => {
-  runDir = fs.mkdtempSync(path.join(os.tmpdir(), 'undercity-e2e-'));
+  runDir = fs.mkdtempSync(path.join(os.tmpdir(), 'haven-9-e2e-'));
   server = spawn(process.execPath, ['server.js'], {
     cwd: ROOT,
     env: {

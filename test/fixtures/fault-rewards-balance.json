@@ -1,10 +1,10 @@
 {
   "meta": {
-    "project": "UNDERCITY / HAVEN-9",
+    "project": "HAVEN-9",
     "spec_name": "Fault case balance fixture — the records lib/reward-pools.json must carry",
     "version": "17.4",
     "generated_by": "tools/build_reward_pools.js (from content/faults.json + lib/rewards.js difficultyFor)",
-    "derived_from": "UNDERCITY_claude_precise_fault_rewards_v17_3.json (2026-09-18): archetype catalogue and model text copied verbatim; matrix and per-fault balance regenerated for the 2026-09-27 deck — six faults per sector, no false alarm."
+    "derived_from": "HAVEN-9_claude_precise_fault_rewards_v17_3.json (2026-09-18): archetype catalogue and model text copied verbatim; matrix and per-fault balance regenerated for the 2026-09-27 deck — six faults per sector, no false alarm."
   },
   "binder_fault_matrix": {
     "POW": [

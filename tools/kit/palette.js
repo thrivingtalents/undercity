@@ -1,11 +1,11 @@
 'use strict';
 /**
- * UNDERCITY — the print palette, in colour or in black and white.
+ * HAVEN-9 — the print palette, in colour or in black and white.
  *
  * B&W KIT (2026-10-05). Every kit generator asks this module for its colours
  * instead of naming them. In colour mode the answers are the colours the kit
  * has always printed. With `--mono` on the command line (or
- * UNDERCITY_PRINT_MODE=bw) the answers are black, white and neutral greys, the
+ * HAVEN9_PRINT_MODE=bw) the answers are black, white and neutral greys, the
  * resource glyphs are set in Segoe UI Symbol (which Word renders in
  * monochrome; Arial and Segoe UI fall back to the colour emoji font), and
  * output names gain a _BW suffix so the two kits coexist.
@@ -59,9 +59,9 @@ const MONO = {
 function from(argv) {
   const i = argv.indexOf('--mono');
   if (i >= 0) argv.splice(i, 1);
-  const mono = i >= 0 || process.env.UNDERCITY_PRINT_MODE === 'bw';
+  const mono = i >= 0 || process.env.HAVEN9_PRINT_MODE === 'bw';
   const P = { ...(mono ? MONO : COLOUR) };
-  /** The output file name for this mode: UNDERCITY_X.docx → UNDERCITY_X_BW.docx. */
+  /** The output file name for this mode: HAVEN-9_X.docx → HAVEN-9_X_BW.docx. */
   P.out = (name) => (P.suffix ? name.replace(/(\.[a-z]+)$/i, `${P.suffix}$1`) : name);
   /** Text split into runs: the glyphs apart, so a monochrome font can carry them. */
   P.splitGlyphs = (text) => {

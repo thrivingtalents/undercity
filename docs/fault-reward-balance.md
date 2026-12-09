@@ -252,7 +252,7 @@ about a +5 Health reward or less (1.5). Both weightings are shown; the matrix is
 - `test/engine.test.js` — the table totals; the capped-Integrity test moves from F-102 (now Med) to F-203;
   the Emergency Repair Kit test moves from COM/F-106 to AGR/F-510; the Stabiliser test takes COM's token
   from F-512. `test/late-shift.test.js` — the P-09 rule.
-- `README.md`, `docs/undercity-message-contract.md` — the counts and the matrix.
+- `README.md`, `docs/haven-9-message-contract.md` — the counts and the matrix.
 - **Documents are not regenerated.** No kit generator reads the reward table and no binder, fault card,
   answer key or guidebook page names a fault's reward: the console is the only place a reward is shown, and
   the binders print the token definitions straight from `lib/rewards.js`. RB-009 holds that line, so the

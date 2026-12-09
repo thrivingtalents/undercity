@@ -20,7 +20,7 @@ const TOKEN = 'test-token';
 
 // Own scratch files, so a stray server from another suite cannot overwrite
 // the snapshot these tests are about to restore from.
-const runDir = fs.mkdtempSync(path.join(os.tmpdir(), 'undercity-resilience-'));
+const runDir = fs.mkdtempSync(path.join(os.tmpdir(), 'haven-9-resilience-'));
 const RUNLOG_PATH = path.join(runDir, 'runlog.jsonl');
 const SNAPSHOT_PATH = path.join(runDir, 'snapshot.json');
 

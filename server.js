@@ -1,6 +1,6 @@
 'use strict';
 /**
- * UNDERCITY server — HAVEN-9.
+ * HAVEN-9 server.
  *
  * Runs in two modes from one codebase:
  *
@@ -34,7 +34,7 @@ const REWARDS = require('./lib/fault-rewards.json');   // the facilitator's libr
 const { RunLog } = require('./lib/log');
 const { submitCode } = require('./lib/resolve');
 const { filterState } = require('./lib/visibility');
-const { Store } = require('./lib/db');
+const { Store, dbFile } = require('./lib/db');
 const { makeAuth, hashPassword, verifyPassword } = require('./lib/auth');
 const { SessionRegistry } = require('./lib/sessions');
 const { ScenarioLibrary } = require('./lib/config');
@@ -92,7 +92,7 @@ fs.mkdirSync(DATA_DIR, { recursive: true });
 // Before anything is written: will any of it still be here after a restart?
 const storage = inspectStorage(DATA_DIR);
 
-const store = new Store(path.join(DATA_DIR, 'undercity.db'));
+const store = new Store(dbFile(DATA_DIR));
 const auth = makeAuth(store, { secure: SECURE_COOKIES });
 const scenarios = new ScenarioLibrary({ store, rounds, content });
 const registry = new SessionRegistry({ store, content, rounds, dataDir: DATA_DIR, scenarios });
@@ -153,10 +153,11 @@ if (MODE === 'hosted') seedAdmin();
  */
 let lanEntry = null;
 if (MODE === 'lan') {
-  let sys = store.facilitatorByEmail('local@undercity');
+  // local@undercity is the same account from before the rename to HAVEN-9.
+  let sys = store.facilitatorByEmail('local@haven-9') || store.facilitatorByEmail('local@undercity');
   if (!sys) {
     sys = store.createFacilitator({
-      email: 'local@undercity', name: 'Local facilitator',
+      email: 'local@haven-9', name: 'Local facilitator',
       passwordHash: hashPassword(require('crypto').randomBytes(32).toString('hex')),
       isAdmin: true,
     });
@@ -592,7 +593,7 @@ api.get('/kit/download-all', (req, res) => {
 
   const stamp = new Date().toISOString().slice(0, 10);
   const label = audience ? `-${audience}` : '';
-  res.set('Content-Disposition', `attachment; filename="undercity-kit${label}-${stamp}.zip"`);
+  res.set('Content-Disposition', `attachment; filename="haven-9-kit${label}-${stamp}.zip"`);
   res.type('application/zip');
   res.send(zip(entries));
 });
@@ -1660,7 +1661,7 @@ for (const signal of ['SIGTERM', 'SIGINT']) {
 if (require.main === module) {
   server.listen(PORT, () => {
     reportStorage(storage);
-    console.log(`\nUNDERCITY — HAVEN-9  [${MODE} mode]`);
+    console.log(`\nHAVEN-9  [${MODE} mode]`);
     if (MODE === 'lan') {
       const ips = lanAddresses();
       const host = ips[0] ? `http://${ips[0]}:${PORT}` : `http://localhost:${PORT}`;

@@ -7,7 +7,7 @@
  * the server never sends it (see lib/visibility.js).
  */
 (function bigscreen() {
-  const U = window.Undercity;
+  const U = window.Haven9;
   const $ = (id) => document.getElementById(id);
   const DIAL_CIRCUMFERENCE = 2 * Math.PI * 50;
 

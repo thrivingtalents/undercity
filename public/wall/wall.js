@@ -27,8 +27,8 @@
  *   tick()                     every 250 ms — clocks, timed overlays, routes
  */
 (function wall() {
-  const U = window.Undercity;
-  const B = window.UndercityBigscreen;
+  const U = window.Haven9;
+  const B = window.Haven9Bigscreen;
   const $ = (id) => document.getElementById(id);
   const NS = 'http://www.w3.org/2000/svg';
   const XLINK = 'http://www.w3.org/1999/xlink';

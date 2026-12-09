@@ -1,6 +1,6 @@
 {
   "version": "2.1",
-  "source": "undercity_varied_fault_rewards_spec.json (fault_reward_system_v2, 2026-09-29) + fault reward balance audit (2026-10-05, docs/fault-reward-balance.md)",
+  "source": "haven9_varied_fault_rewards_spec.json (fault_reward_system_v2, 2026-09-29) + fault reward balance audit (2026-10-05, docs/fault-reward-balance.md)",
   "note": "One fixed reward per fault. RESOURCE adds stock to the resolving sector's real tray; INTEGRITY restores health capped at the maximum; OPPORTUNITY stores one single-use token. Nothing is rolled and nothing is chosen. A scenario's fault_reward_overrides may replace an entry with the same shape. The F-5xx reference-chain faults (2026-10-04) pay from the same table as every other fault; nothing about a chain changes what finishing one is worth. BALANCE (2026-10-05): every sector's ten faults pay the same matrix on a different journey (see `balance`; docs/fault-reward-balance.md has the audit; test/reward-balance.test.js holds the matrix).",
   "balance": {
     "audit": "docs/fault-reward-balance.md (2026-10-05): the same opportunity in every sector, on a different journey",

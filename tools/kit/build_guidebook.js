@@ -1,4 +1,4 @@
-// UNDERCITY — Facilitator & Administrator Guidebook renderer.
+// HAVEN-9 — Facilitator & Administrator Guidebook renderer.
 // Run: node build_guidebook.js [outdir]
 
 const fs = require("fs");
@@ -96,7 +96,7 @@ const C = [];
 C.push(
   new Paragraph({ spacing: { after: 1600 }, children: [t("")] }),
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 60 },
-    children: [new TextRun({ text: "UNDERCITY", font: "Arial", size: 88, bold: true, color: NAVY })] }),
+    children: [new TextRun({ text: "HAVEN-9", font: "Arial", size: 88, bold: true, color: NAVY })] }),
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 400 },
     children: [new TextRun({ text: "CRISIS LEADERSHIP SIMULATION", font: "Arial", size: 26, color: MUTED, characterSpacing: 120 })] }),
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 120 },
@@ -111,8 +111,8 @@ C.push(
   brk());
 
 // ---------------------------------------------------------------- 1. what this is
-C.push(H1("Part 1 · What UNDERCITY Is"));
-C.push(p(t("UNDERCITY is a hybrid physical and digital simulation for 18 to 36 participants. Six teams run six interdependent sectors of an underground city whose power core is failing. They run it as ONE CONTINUOUS SHIFT: once you start the simulation it does not stop until it ends. The pressure rises in waves, the sectors are forced into each other's problems, and the group has to make a decision nobody wants to make — without ever being handed a pause to compose themselves in.")));
+C.push(H1("Part 1 · What HAVEN-9 Is"));
+C.push(p(t("HAVEN-9 is a hybrid physical and digital simulation for 18 to 36 participants. Six teams run six interdependent sectors of an underground city whose power core is failing. They run it as ONE CONTINUOUS SHIFT: once you start the simulation it does not stop until it ends. The pressure rises in waves, the sectors are forced into each other's problems, and the group has to make a decision nobody wants to make — without ever being handed a pause to compose themselves in.")));
 C.push(p([t("The simulation is not the product. ", { bold: true }), t("What you are selling and what the client is buying is the measurement and the debrief: every table is recorded, and each participant receives a personal report on how they behaved under pressure, followed by a commitment they carry into a named meeting in their own week. The simulation exists to generate that evidence. Facilitate accordingly — a beautifully run shift with a rushed debrief is a failed delivery.")]));
 
 C.push(H2("What it measures"));
@@ -158,7 +158,7 @@ C.push(dash("One central Council table, empty, with chairs for twelve."));
 C.push(dash("A projector or large screen visible from every table."));
 C.push(dash("Power at every table. Six laptops or tablets, one per sector."));
 C.push(dash("Room minimum roughly 12 by 10 metres for 36 people. A cramped room collapses the audio separation and the analytics with it."));
-C.push(callout("Check the room before you quote the room.", "A single long boardroom table cannot run UNDERCITY. If the venue cannot give you six separated tables and a projector, the delivery does not work and the sale should be re-scoped."));
+C.push(callout("Check the room before you quote the room.", "A single long boardroom table cannot run HAVEN-9. If the venue cannot give you six separated tables and a projector, the delivery does not work and the sale should be re-scoped."));
 
 C.push(H2("2.3 Technology setup"));
 C.push(tbl([
@@ -183,7 +183,7 @@ C.push(p(t("All paper is generated from the crossref matrix. Never hand-edit a p
 C.push(tbl([
   headRow(["ARTIFACT", "QUANTITY", "NOTES"], [3000, 1800, W - 4800]),
   row(["Sector binders", "6", "Participant-facing: one per station, that sector's and nobody else's. Nine pages: the operating pages (1–6) replace the briefing; pages 7–9 are its faults as cards and its values. Two-ring binder each, sector-coloured."], [3000, 1800, W - 4800]),
-  row(["Station log sheets", "6+", "Loose, one per sector per shift, from UNDERCITY_StationLog.docx. The only consumable page; print spares."], [3000, 1800, W - 4800]),
+  row(["Station log sheets", "6+", "Loose, one per sector per shift, from HAVEN-9_StationLog.docx. The only consumable page; print spares."], [3000, 1800, W - 4800]),
   row(["Fault cards", "60 (optional)", "The console is the alert: a fault fired from the library appears on the sector's screen with its code, severity, decay and reward, and the binder sends the team from the screen to the index. Print the deck only if you want a prop to hand over; nothing in the binder refers to it."], [3000, 1800, W - 4800]),
   row(["Answer key", "1", "Game Master only. Never leaves the control table."], [3000, 1800, W - 4800]),
   row(["Transfer chits", "~120", "40 sheets, 2-up. Overprint — teams waste them early and hoard them late."], [3000, 1800, W - 4800]),
@@ -515,7 +515,7 @@ const doc = new Document({
     headers: { default: new Header({ children: [new Paragraph({
       alignment: AlignmentType.RIGHT,
       border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: RULE } },
-      children: [t("UNDERCITY · FACILITATOR & ADMINISTRATOR GUIDEBOOK", { size: 14, color: MUTED })] })] }) },
+      children: [t("HAVEN-9 · FACILITATOR & ADMINISTRATOR GUIDEBOOK", { size: 14, color: MUTED })] })] }) },
     footers: { default: new Footer({ children: [new Paragraph({
       alignment: AlignmentType.CENTER,
       children: [new TextRun({ children: ["Page ", PageNumber.CURRENT], font: "Arial", size: 14, color: MUTED })] })] }) },
@@ -524,6 +524,6 @@ const doc = new Document({
 });
 
 Packer.toBuffer(doc).then((b) => {
-  fs.writeFileSync(path.join(OUTDIR, P.out("UNDERCITY_Facilitator_Guidebook.docx")), b);
-  console.log("✓", path.join(OUTDIR, P.out("UNDERCITY_Facilitator_Guidebook.docx")));
+  fs.writeFileSync(path.join(OUTDIR, P.out("HAVEN-9_Facilitator_Guidebook.docx")), b);
+  console.log("✓", path.join(OUTDIR, P.out("HAVEN-9_Facilitator_Guidebook.docx")));
 });

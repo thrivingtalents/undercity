@@ -217,7 +217,7 @@ test('the shipped calibration reaches a hosted box, and a re-calibration survive
 });
 
 test('a save writes the whole document or none of it', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'undercity-map-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'haven-9-map-'));
   const file = path.join(dir, 'regions.json');
   const original = regions.FILE;
   try {
@@ -240,7 +240,7 @@ test('a save writes the whole document or none of it', () => {
 test('the regions are public to read and gated to write', async (t) => {
   const PORT = require('./helpers').testPort(3231);
   const BASE = `http://localhost:${PORT}`;
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'undercity-map-srv-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'haven-9-map-srv-'));
   const server = spawn(process.execPath, ['server.js'], {
     cwd: ROOT,
     env: { ...process.env, PORT: String(PORT), DATA_DIR: dataDir, MODE: 'lan', FACILITATOR_TOKEN: 'test-token' },

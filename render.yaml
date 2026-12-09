@@ -1,6 +1,6 @@
 # Render blueprint — https://render.com/docs/blueprint-spec
 #
-# A single always-on web service with a persistent disk. UNDERCITY holds
+# A single always-on web service with a persistent disk. HAVEN-9 holds
 # authoritative game state in memory and broadcasts it over websockets, so it
 # must NOT be scaled to multiple instances: a second instance would hold its
 # own copy of every game and clients would land on whichever one the load

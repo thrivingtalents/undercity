@@ -64,7 +64,7 @@ async function stop(server) {
 }
 
 test('the master admin is seeded on first boot and survives a redeploy', async (t) => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'undercity-acct-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'haven-9-acct-'));
   const env = {
     ADMIN_EMAIL: 'eugene@thrivingtalents.com',
     ADMIN_NAME: 'Eugene Phuah',
@@ -127,7 +127,7 @@ test('the master admin is seeded on first boot and survives a redeploy', async (
 });
 
 test('facilitator management is admin-only and cannot lock everyone out', async (t) => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'undercity-acct2-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'haven-9-acct2-'));
   const server = boot(dataDir, {
     ADMIN_EMAIL: 'boss@test.local', ADMIN_NAME: 'Boss', ADMIN_PASSWORD: 'boss-password-1',
   });
@@ -235,7 +235,7 @@ test('an unclaimed instance can be claimed with no env var and no shell', async 
   // This is the path that matters when render.yaml env vars never reach the
   // service — e.g. a service created from the dashboard rather than the
   // Blueprint. Nothing but a browser is required.
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'undercity-setup-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'haven-9-setup-'));
   const server = boot(dataDir);              // deliberately NO ADMIN_EMAIL
   let out = '';
   server.stdout.on('data', (d) => { out += d.toString(); });
@@ -320,7 +320,7 @@ test('an unclaimed instance can be claimed with no env var and no shell', async 
 });
 
 test('setup is not offered once an account exists, even a seeded one', async () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'undercity-setup2-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'haven-9-setup2-'));
   const server = boot(dataDir, {
     ADMIN_EMAIL: 'seeded@test.local', ADMIN_NAME: 'Seeded', ADMIN_PASSWORD: 'seeded-pass-1',
   });
@@ -337,7 +337,7 @@ test('setup is not offered once an account exists, even a seeded one', async () 
 });
 
 test('a first boot with no ADMIN_PASSWORD still yields a usable account', async () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'undercity-acct3-'));
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'haven-9-acct3-'));
   const server = boot(dataDir, { ADMIN_EMAIL: 'solo@test.local', ADMIN_NAME: 'Solo' });
   let out = '';
   server.stdout.on('data', (d) => { out += d.toString(); });

@@ -1,6 +1,6 @@
 'use strict';
 /**
- * UNDERCITY — the facts a sector binder prints, read from where the game keeps them.
+ * HAVEN-9 — the facts a sector binder prints, read from where the game keeps them.
  *
  * ZERO-BRIEFING BINDERS (2026-10-05). A binder states rules; it never owns
  * one. Every number here is read from the scenario the kit is built for
@@ -16,7 +16,7 @@ const path = require('path');
 const fs = require('fs');
 
 const ROOT = path.join(__dirname, '..', '..');
-const SCENARIO = process.env.UNDERCITY_KIT_SCENARIO
+const SCENARIO = process.env.HAVEN9_KIT_SCENARIO
   || path.join(ROOT, 'config', 'scenarios', 'haven9-standard.json');
 
 const scenario = JSON.parse(fs.readFileSync(SCENARIO, 'utf8'));

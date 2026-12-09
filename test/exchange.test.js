@@ -1,7 +1,7 @@
 'use strict';
 /**
  * RESOURCE EXCHANGE (2026-09-21) — the acceptance tests RE-001…RE-008 of
- * undercity_resource_exchange_redesign_claude_spec.json.
+ * haven9_resource_exchange_redesign_claude_spec.json.
  *
  * The redesign is a MOVE, not a new mechanism: the dashboard keeps a count,
  * the dedicated page keeps the work, and the request → fulfil → Transport

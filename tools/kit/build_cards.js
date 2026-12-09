@@ -1,7 +1,7 @@
-// UNDERCITY — fault card deck renderer.
+// HAVEN-9 — fault card deck renderer.
 // Reads content/faults.json (from export_faults.py) -> two DOCX files:
-//   UNDERCITY_FaultCards.docx   60 cards, 15-up on four landscape A4 sheets, cut lines
-//   UNDERCITY_AnswerKey.docx    facilitator-only: codes, spec sources, notes
+//   HAVEN-9_FaultCards.docx   60 cards, 15-up on four landscape A4 sheets, cut lines
+//   HAVEN-9_AnswerKey.docx    facilitator-only: codes, spec sources, notes
 //
 // Run: node build_cards.js [content/faults.json] [outdir]
 //
@@ -293,7 +293,7 @@ const keyDoc = new Document({
     children: [
       new Paragraph({
         spacing: { after: 60 },
-        children: [new TextRun({ text: "UNDERCITY — FACILITATOR ANSWER KEY", font: "Arial", size: 32, bold: true, color: P.NAVY })],
+        children: [new TextRun({ text: "HAVEN-9 — FACILITATOR ANSWER KEY", font: "Arial", size: 32, bold: true, color: P.NAVY })],
       }),
       new Paragraph({
         spacing: { after: 200 },
@@ -321,8 +321,8 @@ const keyDoc = new Document({
 // ---------------------------------------------------------------- write
 
 fs.mkdirSync(OUTDIR, { recursive: true });
-const cardPath = path.join(OUTDIR, P.out("UNDERCITY_FaultCards.docx"));
-const keyPath = path.join(OUTDIR, P.out("UNDERCITY_AnswerKey.docx"));
+const cardPath = path.join(OUTDIR, P.out("HAVEN-9_FaultCards.docx"));
+const keyPath = path.join(OUTDIR, P.out("HAVEN-9_AnswerKey.docx"));
 
 Packer.toBuffer(cardsDoc).then((b) => {
   fs.writeFileSync(cardPath, b);

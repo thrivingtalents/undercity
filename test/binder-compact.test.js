@@ -308,12 +308,12 @@ test('ZB-009: the shared pages read identically in all six binders', (t) => {
 // -- ZB-010 ---------------------------------------------------------------------------------------
 
 test('ZB-010: the kit — log sheets are separate, binders go to their stations, the renderer is the nine-page one', () => {
-  assert.ok(/UNDERCITY_StationLog\.docx/.test(RENDERER), 'the renderer no longer writes the loose log sheets');
+  assert.ok(/HAVEN-9_StationLog\.docx/.test(RENDERER), 'the renderer no longer writes the loose log sheets');
   assert.ok(!/coverPage|function indexPages|function procedurePages|Station Operations Log",? /.test(RENDERER.replace(/STATION OPERATIONS LOG/g, '')), 'the long layout survives in the renderer');
   assert.ok(!fs.existsSync(path.join(ROOT, 'tools', 'kit', 'binder_manual.js')), 'binder_manual.js should be gone');
   const only = /const FACILITATOR_ONLY = new Set\(\[([\s\S]*?)\]\);/.exec(MANIFEST_JS)[1];
-  assert.deepEqual([...only.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort(), ['UNDERCITY_AnswerKey.docx', 'UNDERCITY_Facilitator_Guidebook.docx']);
-  assert.ok(/UNDERCITY_StationLog\.docx/.test(MANIFEST_JS), 'the manifest does not know the log sheets');
+  assert.deepEqual([...only.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort(), ['HAVEN-9_AnswerKey.docx', 'HAVEN-9_Facilitator_Guidebook.docx']);
+  assert.ok(/HAVEN-9_StationLog\.docx/.test(MANIFEST_JS), 'the manifest does not know the log sheets');
   assert.ok(fs.existsSync(path.join(ROOT, 'tools', 'kit', 'check_binder_pages.py')));
   assert.ok(/binder_pages\.json/.test(RENDERER));
 });

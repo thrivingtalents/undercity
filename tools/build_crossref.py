@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate UNDERCITY crossref matrix workbook (undercity-crossref-matrix.xlsx).
+"""Generate HAVEN-9 crossref matrix workbook (haven-9-crossref-matrix.xlsx).
 
 Usage:
     python build_crossref.py [outfile.xlsx]
@@ -186,8 +186,8 @@ def set_widths(ws, widths):
 ws = wb.active; ws.title = "README"
 set_widths(ws, [3, 118])
 r = 2
-ws.cell(row=r, column=2, value="UNDERCITY — Crossref Matrix & Master Answer Key").font = F_TITLE; r += 1
-ws.cell(row=r, column=2, value="Companion to undercity-spec.md §3–4. This spreadsheet IS the game: every binder page, fault card, and the server's faults.json derive from it.").font = F_NOTE; r += 2
+ws.cell(row=r, column=2, value="HAVEN-9 — Crossref Matrix & Master Answer Key").font = F_TITLE; r += 1
+ws.cell(row=r, column=2, value="Companion to haven-9-spec.md §3–4. This spreadsheet IS the game: every binder page, fault card, and the server's faults.json derive from it.").font = F_NOTE; r += 2
 lines = [
  ("HOW THE SHEETS FIT TOGETHER", True),
  ("Faults — the master answer key: all 36 faults (6 tutorial + 30 deck cards, six per sector) with resources, crew, spec sources, and live-formula resolution codes. FACILITATOR ONLY — never enters the room.", False),
@@ -399,7 +399,7 @@ for name, exp, formula in checks:
 ws.cell(row=r + 1, column=1, value="All rows must read OK before printing binders or exporting faults.json.").font = F_NOTE
 
 # Defaults to the filename export_faults.py looks for in the working directory.
-OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "undercity-crossref-matrix.xlsx")
+OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "haven-9-crossref-matrix.xlsx")
 wb.save(OUT)
 print("saved", len(FAULTS), "faults,", len(SPEC_ROWS), "spec rows ->", OUT)
 print("NEXT: recalculate the workbook, then run export_faults.py")

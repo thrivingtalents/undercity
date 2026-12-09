@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-UNDERCITY — content exporter.
+HAVEN-9 — content exporter.
 
-Reads undercity-crossref-matrix.xlsx (the single source of truth) and emits the
+Reads haven-9-crossref-matrix.xlsx (the single source of truth) and emits the
 JSON fixtures the game server loads at boot:
 
     content/faults.json    all 36 faults (six per sector) with their valid_codes arrays
@@ -13,7 +13,7 @@ Run after ANY edit to the workbook. Never hand-edit the JSON — it will be
 overwritten, and paper/server will desynchronise.
 
 Usage:
-    python export_faults.py [path/to/undercity-crossref-matrix.xlsx] [outdir]
+    python export_faults.py [path/to/haven-9-crossref-matrix.xlsx] [outdir]
 
 Exit code 1 if validation fails, if any Validation row is unevaluated, or if any
 resolution-code cell is empty (= missing formula cache). Aborts before writing:
@@ -31,7 +31,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 # --- config ------------------------------------------------------------------
 
-XLSX = Path(sys.argv[1] if len(sys.argv) > 1 else "undercity-crossref-matrix.xlsx")
+XLSX = Path(sys.argv[1] if len(sys.argv) > 1 else "haven-9-crossref-matrix.xlsx")
 OUTDIR = Path(sys.argv[2] if len(sys.argv) > 2 else "content")
 
 # Faults that legitimately accept more than one resolution code.

@@ -14,7 +14,7 @@ const path = require('path');
 
 const { inspectStorage, mountFor, LEDGER } = require('../lib/storage');
 
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'undercity-storage-'));
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'haven-9-storage-'));
 
 // On Linux the mount table says a temp directory is on the container's own
 // filesystem: ephemeral. On Windows and macOS there is no mount table to read,
@@ -117,4 +117,31 @@ test('inspectStorage creates the directory rather than failing on a missing one'
   assert.equal(info.boots, 1);
 
   fs.rmSync(parent, { recursive: true, force: true });
+});
+
+// -- the rename to HAVEN-9 (2026-12-09) ---------------------------------------
+
+test('a data directory from before the rename keeps its database', () => {
+  const { Store, dbFile } = require('../lib/db');
+  const dir = tmp();
+  const legacy = new Store(path.join(dir, 'undercity.db'));
+  legacy.createFacilitator({ email: 'kept@example.com', name: 'Kept', passwordHash: 'x' });
+  legacy.close();
+
+  const file = dbFile(dir);
+  assert.equal(path.basename(file), 'haven-9.db');
+  assert.ok(!fs.existsSync(path.join(dir, 'undercity.db')), 'the old file is moved, not copied');
+  const store = new Store(file);
+  assert.equal(store.facilitatorByEmail('kept@example.com').name, 'Kept');
+  store.close();
+});
+
+test('a new data directory starts haven-9.db and an existing one is left alone', () => {
+  const { Store, dbFile } = require('../lib/db');
+  const dir = tmp();
+  assert.equal(dbFile(dir), path.join(dir, 'haven-9.db'));
+  new Store(path.join(dir, 'haven-9.db')).close();
+  fs.writeFileSync(path.join(dir, 'undercity.db'), 'stale');
+  dbFile(dir);
+  assert.equal(fs.readFileSync(path.join(dir, 'undercity.db'), 'utf8'), 'stale', 'never overwrites a live haven-9.db');
 });

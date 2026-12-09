@@ -301,7 +301,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 
 test('CNT-02 a generated fault whose code is taken stops the boot instead of vanishing', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'undercity-collide-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'haven-9-collide-'));
   for (const f of fs.readdirSync(path.join(ROOT, 'content'))) fs.copyFileSync(path.join(ROOT, 'content', f), path.join(dir, f));
   const late = JSON.parse(fs.readFileSync(path.join(dir, 'faults.late-shift.json'), 'utf8'));
   late.faults[0].code = 'F-101';   // a workbook fault's code
@@ -334,7 +334,7 @@ test('ANA-01 / ANA-02 the debrief counts transfers, and the run totals carry eve
 
 test('PER-03 an unreadable snapshot is set aside and the backup copy is read', () => {
   const { RunLog } = require('../lib/log');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'undercity-snap-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'haven-9-snap-'));
   const log = new RunLog(path.join(dir, 'runlog.jsonl'), path.join(dir, 'snapshot.json'));
   log.writeSnapshot({ state: { run_id: 'first' } });
   log.writeSnapshot({ state: { run_id: 'second' } });   // the first becomes the .bak

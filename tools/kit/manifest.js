@@ -18,7 +18,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const KIT = process.argv[2] || 'kit';
-const MATRIX = process.argv[3] || path.join('tools', 'undercity-crossref-matrix.xlsx');
+const MATRIX = process.argv[3] || path.join('tools', 'haven-9-crossref-matrix.xlsx');
 const CONTENT = process.argv[4] || 'content';
 
 const sha = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
@@ -30,25 +30,25 @@ const sha = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest
 // resolution code in the game and the guidebook holds the runbook, the probes
 // and the observation prompts; those two never leave the control desk.
 const FACILITATOR_ONLY = new Set([
-  'UNDERCITY_AnswerKey.docx',
-  'UNDERCITY_Facilitator_Guidebook.docx',
+  'HAVEN-9_AnswerKey.docx',
+  'HAVEN-9_Facilitator_Guidebook.docx',
 ]);
 
 const TITLES = {
-  'UNDERCITY_FaultCards.docx': 'Fault card deck — optional props, 60 cards 15-up on four landscape A4 sheets, cut on the grey lines; the console is the alert',
-  'UNDERCITY_CityCharter.docx': 'City Charter + Continuity Order ballot',
-  'UNDERCITY_RoleCards.docx': 'Role cards — one per participant',
-  'UNDERCITY_TransferChits.docx': 'Transfer chits',
-  'UNDERCITY_StationLog.docx': 'Station Operations Log — loose sheets, one per sector',
-  'UNDERCITY_ConsentPack_TableTents.docx': 'PDPA consent pack + table tents',
-  'UNDERCITY_AnswerKey.docx': 'Answer key — every resolution code',
-  'UNDERCITY_Facilitator_Guidebook.docx': 'Facilitator & Administrator Guidebook',
+  'HAVEN-9_FaultCards.docx': 'Fault card deck — optional props, 60 cards 15-up on four landscape A4 sheets, cut on the grey lines; the console is the alert',
+  'HAVEN-9_CityCharter.docx': 'City Charter + Continuity Order ballot',
+  'HAVEN-9_RoleCards.docx': 'Role cards — one per participant',
+  'HAVEN-9_TransferChits.docx': 'Transfer chits',
+  'HAVEN-9_StationLog.docx': 'Station Operations Log — loose sheets, one per sector',
+  'HAVEN-9_ConsentPack_TableTents.docx': 'PDPA consent pack + table tents',
+  'HAVEN-9_AnswerKey.docx': 'Answer key — every resolution code',
+  'HAVEN-9_Facilitator_Guidebook.docx': 'Facilitator & Administrator Guidebook',
 };
 const binderTitle = (code) => `Sector binder — ${code} (nine pages; the station's quick reference)`;
 
 function describe(file) {
-  const m = /^UNDERCITY_Binder_([A-Z]{3})\.docx$/.exec(file);
-  return TITLES[file] || (m ? binderTitle(m[1]) : file.replace(/^UNDERCITY_|\.docx$/g, ''));
+  const m = /^HAVEN-9_Binder_([A-Z]{3})\.docx$/.exec(file);
+  return TITLES[file] || (m ? binderTitle(m[1]) : file.replace(/^HAVEN-9_|\.docx$/g, ''));
 }
 
 // Word leaves an owner file (~$name.docx) beside any document it has open;

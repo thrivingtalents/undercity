@@ -48,8 +48,8 @@ test('BW-002: --mono is taken off argv, so positional arguments keep their place
 });
 
 test('BW-003: output names gain _BW, in mono only', () => {
-  assert.equal(palette.from(['--mono']).out('UNDERCITY_Binder_POW.docx'), 'UNDERCITY_Binder_POW_BW.docx');
-  assert.equal(palette.from([]).out('UNDERCITY_Binder_POW.docx'), 'UNDERCITY_Binder_POW.docx');
+  assert.equal(palette.from(['--mono']).out('HAVEN-9_Binder_POW.docx'), 'HAVEN-9_Binder_POW_BW.docx');
+  assert.equal(palette.from([]).out('HAVEN-9_Binder_POW.docx'), 'HAVEN-9_Binder_POW.docx');
 });
 
 test('BW-004: a resource glyph becomes its own run in mono, in a monochrome font', () => {

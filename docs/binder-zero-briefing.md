@@ -1,4 +1,4 @@
-# UNDERCITY — Zero-Briefing Binders (2026-10-05)
+# HAVEN-9 — Zero-Briefing Binders (2026-10-05)
 
 The six sector binders are the participant's complete operating manual. A team
 receives its binder, its console, its chits and its role cards, and plays the
@@ -14,7 +14,7 @@ software decisions and the Zero-Briefing Test results still stand.
 
 Every sector binder is exactly nine A4 pages, no cover, no contents page, no
 role-card text, no worked examples, no generic steps repeated per fault. The
-Station Operations Log is a separate loose sheet (`UNDERCITY_StationLog.docx`,
+Station Operations Log is a separate loose sheet (`HAVEN-9_StationLog.docx`,
 one page per sector).
 
 | Page | Title | Scope | What is on it |
@@ -227,7 +227,7 @@ Generators, templates and source data
 - `tools/kit/manifest.js` — only the Answer Key and the Guidebook are facilitator-only; titles updated
 - `tools/kit/check_binder_pages.py` — new: Word export + PyMuPDF page check
 
-Regenerated kit (`npm run kit`): `kit/UNDERCITY_Binder_{POW,WTR,MED,TRN,AGR,COM}.docx`, `UNDERCITY_RoleCards.docx`, `UNDERCITY_Facilitator_Guidebook.docx`, the other documents rebuilt unchanged in content, `kit/MANIFEST.json`. Three stray Word lock files (`kit/~$…docx`) are deleted from the repository.
+Regenerated kit (`npm run kit`): `kit/HAVEN-9_Binder_{POW,WTR,MED,TRN,AGR,COM}.docx`, `HAVEN-9_RoleCards.docx`, `HAVEN-9_Facilitator_Guidebook.docx`, the other documents rebuilt unchanged in content, `kit/MANIFEST.json`. Three stray Word lock files (`kit/~$…docx`) are deleted from the repository.
 
 Participant-facing software
 
@@ -307,7 +307,7 @@ oddly together, or where a design document still describes the old game.
    fault (for example ⚠ F-207 on Transport) for the whole room, so COM's
    information advantage is its live feed and figures, not the code itself. The
    binder describes what the wall shows; no change was made.
-3. **`docs/undercity-spec.md` is the original build specification** and still
+3. **`docs/haven-9-spec.md` is the original build specification** and still
    describes the five-minute Council, physical fault cards and workforce
    refugees at DARK. It is a design-history document, not participant-facing,
    and was left as it is.

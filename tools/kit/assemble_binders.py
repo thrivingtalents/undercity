@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 r"""
-UNDERCITY — binder content assembler.
+HAVEN-9 — binder content assembler.
 
-Reads undercity-crossref-matrix.xlsx (source of truth) and emits
+Reads haven-9-crossref-matrix.xlsx (source of truth) and emits
 binder_content.json, which build_binders.js renders into six DOCX binders.
 
 Pipeline: matrix -> recalc -> export_faults.py (server JSON)
@@ -36,7 +36,7 @@ from openpyxl import load_workbook
 # cannot encode. Say UTF-8 rather than inherit whatever the machine has.
 sys.stdout.reconfigure(encoding="utf-8")
 
-XLSX = Path(sys.argv[1] if len(sys.argv) > 1 else "undercity-crossref-matrix.xlsx")
+XLSX = Path(sys.argv[1] if len(sys.argv) > 1 else "haven-9-crossref-matrix.xlsx")
 OUT = Path(sys.argv[2] if len(sys.argv) > 2 else "binder_content.json")
 
 SECTOR_INFO = {

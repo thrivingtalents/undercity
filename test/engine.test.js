@@ -2627,7 +2627,7 @@ test('the console markup: attention, observational cards, drawer, overrides, fau
   assert.ok(/data-sub="overrides"/.test(html), 'no ADMIN OVERRIDES destination');
 });
 
-// -- FAULT REWARDS v2 (undercity_varied_fault_rewards_spec 2.0, 2026-09-29) ------------------
+// -- FAULT REWARDS v2 (haven9_varied_fault_rewards_spec 2.0, 2026-09-29) ------------------
 //
 // A repair is crew + materials + the code, committed at once; a refusal
 // consumes nothing. Every fault carries ONE fixed reward from
@@ -3285,7 +3285,7 @@ test('v18 timer control: 00:00 stops nothing but the clock; NEXT PHASE still run
 
 // -- council and the Continuity Order ------------------------------------------------
 
-// -- THE COUNCIL: a discussion timer on the Overview (undercity_simple_call_council_timer_spec v1.0, 2026-09-29) --
+// -- THE COUNCIL: a discussion timer on the Overview (haven9_simple_call_council_timer_spec v1.0, 2026-09-29) --
 // CALL COUNCIL starts one minute on every screen; PAUSE / RUN, −0:30, +0:30,
 // RESET 01:00 and CLOSE COUNCIL drive it; 00:00 says COUNCIL TIME EXPIRED and
 // triggers nothing. Brownout stays the facilitator's own control.
@@ -4605,7 +4605,7 @@ test('deepMerge replaces arrays and scalars, merges objects', () => {
 });
 
 test('the scenario library resolves built-ins, saves copies and shadows by id', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'undercity-scn-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'haven-9-scn-'));
   const store = new Store(path.join(dir, 'db.sqlite'));
   const lib = new ScenarioLibrary({ store, rounds, content: loadContent() });
   assert.ok(lib.list().some((s) => s.id === 'haven9-standard' && s.builtin));
@@ -4811,7 +4811,7 @@ test('core output at start and round lengths come from the scenario', () => {
   assert.equal(game.state.round_clock.duration_s, 300, 'the next RESET would use it');
 });
 
-// -- THE ROUND TIMER (undercity_round_timer_spec v1.0, 2026-09-28) ---------------
+// -- THE ROUND TIMER (haven9_round_timer_spec v1.0, 2026-09-28) ---------------
 //
 // One countdown per round, loaded READY at the round's full length by every
 // round change, run by the facilitator, measured from an end timestamp,
@@ -4939,7 +4939,7 @@ test('round timer: RESET goes back to the round\'s full length and waits; a roun
   assert.ok(/RESET TO ROUND LENGTH/.test(html));
 });
 
-// -- ROUND ACTIVATION (undercity_round_fault_auto_trigger_spec v1.1, 2026-09-28) ---
+// -- ROUND ACTIVATION (haven9_round_fault_auto_trigger_spec v1.1, 2026-09-28) ---
 //
 // A round button is one action: the round, its timer READY at full length, and
 // every fault of that round on its sector at once — each exactly once per run.
@@ -5147,7 +5147,7 @@ test('the alert frame carries the full-screen seconds so clients never guess', (
 });
 
 test('the session registry opens a session on its chosen scenario; RESET RUN WITH SCENARIO switches it; a restart fills new settings', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'undercity-reg-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'haven-9-reg-'));
   const store = new Store(path.join(dir, 'db.sqlite'));
   const content = loadContent();
   const scenarios = new ScenarioLibrary({ store, rounds, content });
@@ -5186,7 +5186,7 @@ test('the session registry opens a session on its chosen scenario; RESET RUN WIT
 });
 
 test('the first round is stamped when the run begins, deals nothing, and a restart changes nothing', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'undercity-first-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'haven-9-first-'));
   const store = new Store(path.join(dir, 'db.sqlite'));
   const content = loadContent();
   const scenarios = new ScenarioLibrary({ store, rounds, content });

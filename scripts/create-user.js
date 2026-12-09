@@ -11,7 +11,7 @@
 
 const path = require('path');
 const crypto = require('crypto');
-const { Store } = require('../lib/db');
+const { Store, dbFile } = require('../lib/db');
 const { hashPassword } = require('../lib/auth');
 
 const [email, name, supplied] = process.argv.slice(2);
@@ -26,7 +26,7 @@ if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
 }
 
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
-const store = new Store(path.join(DATA_DIR, 'undercity.db'));
+const store = new Store(dbFile(DATA_DIR));
 
 // Readable but high-entropy: this gets copied out of a terminal by hand.
 const password = supplied || crypto.randomBytes(12).toString('base64url');

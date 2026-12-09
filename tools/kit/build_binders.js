@@ -1,4 +1,4 @@
-// UNDERCITY — binder renderer.
+// HAVEN-9 — binder renderer.
 // Reads binder_content.json (from assemble_binders.py) -> six nine-page A4 DOCX
 // binders, plus the Station Operations Log as loose sheets.
 // Run: node build_binders.js [binder_content.json] [outdir] [--only POW,WTR]
@@ -513,14 +513,14 @@ for (const code of codes) {
   const b = data.binders[code];
   const built = buildBinder(b);
   plans[code] = built.plan;
-  const file = path.join(OUTDIR, P.out(`UNDERCITY_Binder_${b.code}.docx`));
+  const file = path.join(OUTDIR, P.out(`HAVEN-9_Binder_${b.code}.docx`));
   Packer.toBuffer(docOf(built)).then((buf) => {
     fs.writeFileSync(file, buf);
     console.log("✓", file, `(${built.plan.length} pages)`);
   });
 }
 
-const logFile = path.join(OUTDIR, P.out("UNDERCITY_StationLog.docx"));
+const logFile = path.join(OUTDIR, P.out("HAVEN-9_StationLog.docx"));
 Packer.toBuffer(docOf(stationLog(codes.map((c) => data.binders[c])))).then((buf) => {
   fs.writeFileSync(logFile, buf);
   console.log("✓", logFile, `(${codes.length} loose sheets)`);

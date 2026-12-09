@@ -1,6 +1,6 @@
-# UNDERCITY — HAVEN-9
+# HAVEN-9
 
-The game control system for the UNDERCITY crisis-leadership simulation: one
+The game control system for the HAVEN-9 crisis-leadership simulation: one
 server, three synchronised screens, one live game state.
 
 Six sector tables (18–36 participants) keep an underground city alive through
@@ -10,8 +10,8 @@ creates time pressure, scarcity and visible consequences, and records what
 happened. The participants still talk, negotiate, walk, consult binders, sign
 Transfer Chits and sit in Council. `runlog.jsonl` is what feeds the debrief.
 
-Design authority: `docs/undercity-spec.md`.
-Protocol authority: `docs/undercity-message-contract.md` (§8 is the game
+Design authority: `docs/haven-9-spec.md`.
+Protocol authority: `docs/haven-9-message-contract.md` (§8 is the game
 control extension). Where the two differ, **the contract wins**.
 
 ---
@@ -149,7 +149,7 @@ npm start                                            # http://localhost:3000/adm
    codes → console locked 20 s (server-controlled). Right code → the
    procedure's resources leave the digital stock, the wall credits the
    sector, and the fault pays its **REPAIR REWARD** — FAULT REWARDS v2
-   (2026-09-29, `undercity_varied_fault_rewards_spec` 2.0): one fixed reward
+   (2026-09-29, `haven9_varied_fault_rewards_spec` 2.0): one fixed reward
    per fault from `lib/fault-rewards.json`, never rolled, never chosen.
    Of the 60 faults, 30 pay a RESOURCE (one unit into the resolving sector's
    real tray — 18 Spare Parts, 6 Med Supplies, 6 Power Cells; stock like any
@@ -239,7 +239,7 @@ npm start                                            # http://localhost:3000/adm
    Medical still heals. The facilitator can write the board, reroll the hand,
    force a card or bench one, each logged as an override.
 7. **Council.** THE COUNCIL is a discussion timer (2026-09-29,
-   `undercity_simple_call_council_timer_spec` v1.0), nothing more. CALL
+   `haven9_simple_call_council_timer_spec` v1.0), nothing more. CALL
    COUNCIL on the Overview opens one sitting and starts a one-minute clock on
    every screen — COUNCIL IN SESSION on the console, the summons banner on the
    tables, COUNCIL ENDS IN on the wall. The facilitator can PAUSE / RUN it,
@@ -386,7 +386,7 @@ in a scenario document, the engine has no numbers of its own, and the content
 the binders. A cloud deployment is the same process with accounts and many
 sessions in front of it; nothing about the game changes.
 
-### Database schema (SQLite, `DATA_DIR/undercity.db`)
+### Database schema (SQLite, `DATA_DIR/haven-9.db`)
 
 | Table | Holds |
 |---|---|
@@ -404,7 +404,7 @@ Migrations are additive and run at boot (`lib/db.js` → `migrate`).
 
 ## Adding faults, events, presets and timelines
 
-- **A new fault** starts in `tools/undercity-crossref-matrix.xlsx` (see *Content
+- **A new fault** starts in `tools/haven-9-crossref-matrix.xlsx` (see *Content
   pipeline* below), never in `content/faults.json`. Decay and injuries are set
   per fault there. There are no fault deadlines: a `deadline_s` column is
   exported but the engine ignores it — decay is the only clock on a fault.

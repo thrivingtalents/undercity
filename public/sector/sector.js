@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Sector console — UNDERCITY / HAVEN-9 (spec §6.1, contract §3 and §8).
+ * Sector console — HAVEN-9 (spec §6.1, contract §3 and §8).
  *
  * One laptop per sector, read under time pressure. The screen answers, in
  * this order: what is wrong, how long we have, what we hold, what to type.
@@ -13,13 +13,13 @@
  *     touch text nodes and attributes, never rebuild it, so typing is never
  *     interrupted. Fault rows are keyed by code and updated in place.
  *   · Countdowns run locally on a 250 ms tick from the last frame
- *     (Undercity.countdown) and never past zero, never while frozen.
+ *     (Haven9.countdown) and never past zero, never while frozen.
  *   · The fault list keeps server order. Triage is the team's job.
  *   · Status is always printed as a word; colour only reinforces it.
  *   · No chat surface of any kind (contract §0.5).
  */
 (function sectorConsole() {
-  const U = window.Undercity;
+  const U = window.Haven9;
   const CTX = U.context();
   const SECTOR = CTX.sector;
   const $ = (id) => document.getElementById(id);
@@ -185,7 +185,7 @@
   // -- init: persistent controls ----------------------------------------------
 
   function init() {
-    document.title = `UNDERCITY — ${SECTOR || 'SECTOR'}`;
+    document.title = `HAVEN-9 — ${SECTOR || 'SECTOR'}`;
 
     // Resource rows: four persistent rows, values updated in place.
     const host = $('resources');

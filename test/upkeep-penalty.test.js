@@ -1,6 +1,6 @@
 'use strict';
 /**
- * UPKEEP HEALTH PENALTY (undercity_upkeep_health_penalty_spec 1.0, 2026-10-05).
+ * UPKEEP HEALTH PENALTY (haven9_upkeep_health_penalty_spec 1.0, 2026-10-05).
  *
  * Every sector owes 2 Power + 1 Water when the next operational round is
  * entered. The whole bill or none of it: a sector that can pay, pays and is

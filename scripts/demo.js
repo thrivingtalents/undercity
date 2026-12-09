@@ -52,7 +52,7 @@ function connect(hello) {
 }
 
 async function main() {
-  console.log(`UNDERCITY demo → ${URL} (session ${SESSION})`);
+  console.log(`HAVEN-9 demo → ${URL} (session ${SESSION})`);
   const admin = await connect({ type: 'hello', role: 'control', session: SESSION, token: TOKEN });
   const pow = await connect({ type: 'hello', role: 'sector', session: SESSION, sector: 'POW' });
   const trn = await connect({ type: 'hello', role: 'sector', session: SESSION, sector: 'TRN' });

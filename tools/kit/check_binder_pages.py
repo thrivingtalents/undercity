@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-UNDERCITY — does each binder section start on the page its cover promises?
+HAVEN-9 — does each binder section start on the page its cover promises?
 
 build_binders.js lays every section out for a declared number of pages and
 prints the resulting page numbers on the cover (build/binder_pages.json). Only
@@ -12,7 +12,7 @@ page the section starts on. Any drift fails the run.
     python tools/kit/check_binder_pages.py [kit] [build/binder_pages.json]
 
 Build-machine check, not a kit dependency: needs Word and `pip install pymupdf`.
-The PDFs are written beside the binders as build/pdf/UNDERCITY_Binder_<CODE>.pdf
+The PDFs are written beside the binders as build/pdf/HAVEN-9_Binder_<CODE>.pdf
 and are useful in their own right (print-ready, every page as it will print).
 """
 import json
@@ -38,9 +38,9 @@ $word = New-Object -ComObject Word.Application
 $word.Visible = $false
 try {
   foreach ($code in @(%s)) {
-    if (-not (Test-Path "%s\UNDERCITY_Binder_$code.docx")) { continue }
-    $doc = $word.Documents.Open("%s\UNDERCITY_Binder_$code.docx", $false, $true)
-    try { $doc.ExportAsFixedFormat("%s\UNDERCITY_Binder_$code.pdf", 17) } finally { $doc.Close($false) }
+    if (-not (Test-Path "%s\HAVEN-9_Binder_$code.docx")) { continue }
+    $doc = $word.Documents.Open("%s\HAVEN-9_Binder_$code.docx", $false, $true)
+    try { $doc.ExportAsFixedFormat("%s\HAVEN-9_Binder_$code.pdf", 17) } finally { $doc.Close($false) }
   }
 } finally { $word.Quit() }
 """
@@ -50,7 +50,7 @@ def export_pdfs():
     PDF_DIR.mkdir(parents=True, exist_ok=True)
     # a stale PDF would pass a check it should fail: start from nothing
     for code in SECTORS:
-        old = PDF_DIR / f"UNDERCITY_Binder_{code}.pdf"
+        old = PDF_DIR / f"HAVEN-9_Binder_{code}.pdf"
         if old.exists():
             old.unlink()
     script = EXPORT_PS % (", ".join(f'"{c}"' for c in SECTORS), str(KIT), str(KIT), str(PDF_DIR))
@@ -58,7 +58,7 @@ def export_pdfs():
                        capture_output=True, text=True)
     if r.returncode != 0:
         sys.exit(f"check_binder_pages: Word export failed\n{r.stderr}")
-    missing = [c for c in SECTORS if (KIT / f"UNDERCITY_Binder_{c}.docx").exists() and not (PDF_DIR / f"UNDERCITY_Binder_{c}.pdf").exists()]
+    missing = [c for c in SECTORS if (KIT / f"HAVEN-9_Binder_{c}.docx").exists() and not (PDF_DIR / f"HAVEN-9_Binder_{c}.pdf").exists()]
     if missing:
         sys.exit(f"check_binder_pages: Word produced no PDF for {', '.join(missing)}\n{r.stderr}")
 
@@ -81,7 +81,7 @@ def main():
     export_pdfs()
     bad = 0
     for code in SECTORS:
-        pdf = PDF_DIR / f"UNDERCITY_Binder_{code}.pdf"
+        pdf = PDF_DIR / f"HAVEN-9_Binder_{code}.pdf"
         if not pdf.exists():
             continue
         found = title_pages(pdf)

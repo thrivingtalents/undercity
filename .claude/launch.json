@@ -19,6 +19,15 @@
         "Object.assign(process.env,{MODE:'lan',PORT:'3107',RESUME:'0',FACILITATOR_TOKEN:'haven9',DATA_DIR:'C:/Users/faixe/AppData/Local/Temp/claude/s/899158106075/scratchpad/lan-data',RUNLOG_PATH:'C:/Users/faixe/AppData/Local/Temp/claude/s/899158106075/scratchpad/lan-data/runlog.jsonl',SNAPSHOT_PATH:'C:/Users/faixe/AppData/Local/Temp/claude/s/899158106075/scratchpad/lan-data/snapshot.json'});process.argv[1]=require('path').resolve('server.js');require('module').runMain()"
       ],
       "port": 3107
+    },
+    {
+      "name": "haven9-rename-verify",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "-e",
+        "Object.assign(process.env,{MODE:'lan',PORT:'3109',RESUME:'0',FACILITATOR_TOKEN:'haven9',DATA_DIR:'C:/Users/faixe/AppData/Local/Temp/claude/s/932689355019/scratchpad/lan-data',RUNLOG_PATH:'C:/Users/faixe/AppData/Local/Temp/claude/s/932689355019/scratchpad/lan-data/runlog.jsonl',SNAPSHOT_PATH:'C:/Users/faixe/AppData/Local/Temp/claude/s/932689355019/scratchpad/lan-data/snapshot.json'});process.argv[1]=require('path').resolve('server.js');require('module').runMain()"
+      ],
+      "port": 3109
     }
   ]
 }

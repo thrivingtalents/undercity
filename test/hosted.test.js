@@ -66,7 +66,7 @@ function makeAgent() {
 }
 
 test.before(async () => {
-  dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'undercity-hosted-'));
+  dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'haven-9-hosted-'));
 
   const seed = spawn(process.execPath,
     ['scripts/create-user.js', 'facilitator@test.local', 'Test Facilitator', PASSWORD],
@@ -112,8 +112,8 @@ test('the printable kit is closed to anonymous callers', async () => {
   // spec values. None of it may be reachable without signing in.
   for (const url of [
     '/api/admin/kit',
-    '/api/admin/kit/download/UNDERCITY_AnswerKey.docx',
-    '/api/admin/kit/download/UNDERCITY_Binder_WTR.docx',
+    '/api/admin/kit/download/HAVEN-9_AnswerKey.docx',
+    '/api/admin/kit/download/HAVEN-9_Binder_WTR.docx',
     '/api/admin/kit/download-all',
     '/api/admin/kit/download-all?audience=facilitator',
   ]) {
@@ -133,14 +133,14 @@ test('a signed-in facilitator can read and download the kit', async () => {
   assert.equal(summary.json.sync.status, 'ok');
   assert.equal(summary.json.counts.documents, 14);
 
-  const one = await agent('/api/admin/kit/download/UNDERCITY_FaultCards.docx');
+  const one = await agent('/api/admin/kit/download/HAVEN-9_FaultCards.docx');
   assert.equal(one.status, 200);
-  assert.match(one.headers.get('content-disposition'), /UNDERCITY_FaultCards\.docx/);
+  assert.match(one.headers.get('content-disposition'), /HAVEN-9_FaultCards\.docx/);
 
   const all = await agent('/api/admin/kit/download-all');
   assert.equal(all.status, 200);
   assert.equal(all.headers.get('content-type'), 'application/zip');
-  assert.match(all.headers.get('content-disposition'), /undercity-kit-\d{4}-\d{2}-\d{2}\.zip/);
+  assert.match(all.headers.get('content-disposition'), /haven-9-kit-\d{4}-\d{2}-\d{2}\.zip/);
 });
 
 test('kit downloads refuse a path outside the manifest', async () => {

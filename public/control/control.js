@@ -1,4 +1,4 @@
-/* UNDERCITY — the facilitator's command centre (Admin v16).
+/* HAVEN-9 — the facilitator's command centre (Admin v16).
  *
  * UNDERSTAND → DECIDE → INTERVENE. The frame from the server is the whole
  * truth; this file only decides what to show first. OVERVIEW is the default:
@@ -12,7 +12,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const U = window.Undercity;
+  const U = window.Haven9;
   const CTX = U.context();
   const params = new URLSearchParams(location.search);
   const TOKEN = params.get('token') || '';

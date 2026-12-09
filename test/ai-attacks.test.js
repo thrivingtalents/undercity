@@ -403,7 +403,7 @@ function client(hello) {
 const lastOf = (c, type) => [...c.messages].reverse().find((m) => m.type === type);
 
 test('AI-025: over the wire — HIDE from the target only, a hidden console is locked but for UNHIDE, RELEASE names the target', async (t) => {
-  const runDir = fs.mkdtempSync(path.join(os.tmpdir(), 'undercity-ai-'));
+  const runDir = fs.mkdtempSync(path.join(os.tmpdir(), 'haven-9-ai-'));
   const server = spawn(process.execPath, ['server.js'], {
     cwd: ROOT,
     env: {

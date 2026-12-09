@@ -1,10 +1,10 @@
-# Content issues — UNDERCITY
+# Content issues — HAVEN-9
 
 Findings from reconciling `content/faults.json`, `content/specs.json` and
 `content/sectors.json` against each other and against the design documents.
 
 **Pipeline discipline (spec §1):** never hand-edit the generated JSON. Fix the
-issue in `tools/undercity-crossref-matrix.xlsx`, recalculate, then re-run
+issue in `tools/haven-9-crossref-matrix.xlsx`, recalculate, then re-run
 `tools/export_faults.py`. A hand-fix desynchronises paper from server and makes
 a fault unsolvable mid-session — the one failure the facilitator cannot recover
 from live.
@@ -56,7 +56,7 @@ overheard numbers useless.
 
 ### How it was fixed
 
-In `tools/undercity-crossref-matrix.xlsx`, sheet `Faults`, column E of the
+In `tools/haven-9-crossref-matrix.xlsx`, sheet `Faults`, column E of the
 `F-208` row: "AGR West" → "AGR East". The workbook was recalculated and
 `tools/export_faults.py` re-run. `tools/build_crossref.py` (the generator)
 carries the same corrected string, so a regenerated workbook stays fixed.

@@ -45,10 +45,10 @@ test('only the answer key and the guidebook are facilitator-only; every binder g
   const summary = kit().summary();
   const facilitator = summary.files.filter((f) => f.audience === 'facilitator').map((f) => f.file);
 
-  assert.deepEqual(facilitator.sort(), ['UNDERCITY_AnswerKey.docx', 'UNDERCITY_Facilitator_Guidebook.docx']);
+  assert.deepEqual(facilitator.sort(), ['HAVEN-9_AnswerKey.docx', 'HAVEN-9_Facilitator_Guidebook.docx']);
   const participant = summary.files.filter((f) => f.audience === 'participant').map((f) => f.file);
   for (const sector of ['POW', 'WTR', 'MED', 'TRN', 'AGR', 'COM']) {
-    assert.ok(participant.includes(`UNDERCITY_Binder_${sector}.docx`),
+    assert.ok(participant.includes(`HAVEN-9_Binder_${sector}.docx`),
       `${sector} binder is the team's operating manual and must be participant-facing`);
   }
 });
@@ -58,25 +58,25 @@ test('participant-facing set contains nothing carrying an answer', () => {
   const participant = summary.files.filter((f) => f.audience === 'participant').map((f) => f.file);
 
   assert.deepEqual(participant.sort(), [
-    'UNDERCITY_Binder_AGR.docx',
-    'UNDERCITY_Binder_COM.docx',
-    'UNDERCITY_Binder_MED.docx',
-    'UNDERCITY_Binder_POW.docx',
-    'UNDERCITY_Binder_TRN.docx',
-    'UNDERCITY_Binder_WTR.docx',
-    'UNDERCITY_CityCharter.docx',
-    'UNDERCITY_ConsentPack_TableTents.docx',
-    'UNDERCITY_FaultCards.docx',
-    'UNDERCITY_RoleCards.docx',
-    'UNDERCITY_StationLog.docx',
-    'UNDERCITY_TransferChits.docx',
+    'HAVEN-9_Binder_AGR.docx',
+    'HAVEN-9_Binder_COM.docx',
+    'HAVEN-9_Binder_MED.docx',
+    'HAVEN-9_Binder_POW.docx',
+    'HAVEN-9_Binder_TRN.docx',
+    'HAVEN-9_Binder_WTR.docx',
+    'HAVEN-9_CityCharter.docx',
+    'HAVEN-9_ConsentPack_TableTents.docx',
+    'HAVEN-9_FaultCards.docx',
+    'HAVEN-9_RoleCards.docx',
+    'HAVEN-9_StationLog.docx',
+    'HAVEN-9_TransferChits.docx',
   ]);
   assert.ok(!participant.some((f) => /AnswerKey|Guidebook/.test(f)));
 });
 
 test('resolve() refuses anything the manifest does not list', () => {
   const k = kit();
-  assert.ok(k.resolve('UNDERCITY_AnswerKey.docx'), 'a real document resolves');
+  assert.ok(k.resolve('HAVEN-9_AnswerKey.docx'), 'a real document resolves');
 
   for (const attempt of [
     '../content/faults.json',
@@ -84,14 +84,14 @@ test('resolve() refuses anything the manifest does not list', () => {
     'MANIFEST.json',
     'nope.docx',
     '',
-    'UNDERCITY_AnswerKey.docx/../../server.js',
+    'HAVEN-9_AnswerKey.docx/../../server.js',
   ]) {
     assert.equal(k.resolve(attempt), null, `must refuse ${JSON.stringify(attempt)}`);
   }
 });
 
 test('drifted content is reported, not silently accepted', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'undercity-kit-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'haven-9-kit-'));
   const contentDir = path.join(dir, 'content');
   fs.mkdirSync(contentDir);
   for (const f of ['faults.json', 'specs.json', 'sectors.json']) {
@@ -115,7 +115,7 @@ test('drifted content is reported, not silently accepted', () => {
 });
 
 test('a missing kit reports unknown rather than pretending to be fine', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'undercity-nokit-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'haven-9-nokit-'));
   const k = new Kit({ kitDir: dir, contentDir: CONTENT_DIR });
 
   assert.equal(k.available(), false);

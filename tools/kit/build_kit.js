@@ -1,4 +1,4 @@
-// UNDERCITY — remaining paper kit renderer.
+// HAVEN-9 — remaining paper kit renderer.
 // Produces: transfer chits, City Charter + Continuity Order, role cards,
 // consent pack, table tents.
 // Run: node build_kit.js [outdir]
@@ -154,7 +154,7 @@ for (let sheet = 0; sheet < 20; sheet++) {
   chitChildren.push(...chitBlock("______"));
   if (sheet < 19) chitChildren.push(brk());
 }
-save(a4(chitChildren), "UNDERCITY_TransferChits.docx");
+save(a4(chitChildren), "HAVEN-9_TransferChits.docx");
 
 // ============================================================ 2. CITY CHARTER
 const charter = [
@@ -242,7 +242,7 @@ const charter = [
   new Paragraph({ spacing: { before: 200 },
     children: [t("Hand this form to the Continuity Authority before the sitting closes. A form submitted after the close has no effect.", { size: 18, bold: true, color: P.WARN })] }),
 ];
-save(a4(charter), "UNDERCITY_CityCharter.docx");
+save(a4(charter), "HAVEN-9_CityCharter.docx");
 
 // ============================================================ 3. ROLE CARDS
 // One source for the four roles: roles.json, which section 3 of every binder
@@ -288,11 +288,11 @@ SECTORS.forEach(([code, name, colour], si) => {
   });
   if (si < SECTORS.length - 1) roleChildren.push(brk());
 });
-save(a4(roleChildren), "UNDERCITY_RoleCards.docx");
+save(a4(roleChildren), "HAVEN-9_RoleCards.docx");
 
 // ============================================================ 4. CONSENT PACK
 const consent = [
-  h1("UNDERCITY — Recording and Personal Report Consent"),
+  h1("HAVEN-9 — Recording and Personal Report Consent"),
   p(t("Please read this before the session begins. Ask the facilitator anything that is unclear. Signing is voluntary.")),
   h2("What is recorded"),
   p(t("Audio at your table and at the central Council table is recorded for the duration of the simulation. Video is not recorded. The recording captures conversation only.")),
@@ -347,4 +347,4 @@ const consent = [
     ...(i < SECTORS.length - 1 ? [brk()] : []),
   ]),
 ];
-save(a4(consent), "UNDERCITY_ConsentPack_TableTents.docx");
+save(a4(consent), "HAVEN-9_ConsentPack_TableTents.docx");
