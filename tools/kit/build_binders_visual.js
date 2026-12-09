@@ -72,7 +72,15 @@ const wash = (hex, amt = 0.88) => (P.mono ? (amt >= 0.85 ? "F2F2F2" : amt >= 0.7
 const NONE = { style: BorderStyle.NONE, size: 0, color: "auto" };
 const noBorders = { top: NONE, bottom: NONE, left: NONE, right: NONE, insideHorizontal: NONE, insideVertical: NONE };
 const cellNone = { top: NONE, bottom: NONE, left: NONE, right: NONE };
-const hairline = { style: BorderStyle.SINGLE, size: 4, color: RULE };
+/**
+ * Thin rules, table dividers, frames and separators. In colour: 0.5 pt light
+ * grey. In black and white: 0.75 pt solid black, because a monochrome printer
+ * draws grey as a dot pattern and a hairline that thin breaks up or vanishes
+ * on paper (seen on a printout, 2026-12-09).
+ */
+const RULE_COL = P.mono ? "000000" : RULE;
+const RULE_W = P.mono ? 6 : 4;
+const hairline = { style: BorderStyle.SINGLE, size: RULE_W, color: RULE_COL };
 const dividers = { top: NONE, bottom: hairline, left: NONE, right: NONE, insideHorizontal: hairline, insideVertical: NONE };
 const line = (color, size = 6, style = BorderStyle.SINGLE) => ({ style, size, color });
 const frame = (color, size = 6) => ({ top: line(color, size), bottom: line(color, size), left: line(color, size), right: line(color, size) });
@@ -121,7 +129,7 @@ const para = (children, { after = 100, before = 0, line: ln = LINE, keepNext = f
 
 const pageStart = () => new Paragraph({ pageBreakBefore: true, spacing: { before: 0, after: 0, line: 20 }, children: [new TextRun({ text: "", size: 2 })] });
 const gap = (after = 100) => Object.assign(new Paragraph({ children: [new TextRun({ text: "", size: 2 })], spacing: { before: 0, after, line: 20 } }), { __gap: true });
-const rule = (color = RULE, { before = 40, after = 100, size = 4 } = {}) =>
+const rule = (color = RULE_COL, { before = 40, after = 100, size = RULE_W } = {}) =>
   Object.assign(new Paragraph({ spacing: { before, after, line: 20 }, border: { bottom: { style: BorderStyle.SINGLE, size, color } }, children: [new TextRun({ text: "", size: 2 })] }), { __gap: true });
 
 function fit(widths, total = W) {
@@ -321,7 +329,7 @@ function consoleBlock(b) {
   const z = (num, name, what, width, opts = {}) => box([
     para([new TextRun({ text: `${num} `, font: "Segoe UI Symbol", size: 22, bold: true, color: deep(c) }), ...runs(name, { size: 16, bold: true })], { after: 10 }),
     para(runs(what, { size: 15, color: MUTED }), { after: 0 }),
-  ], { width, fill: opts.fill || (P.mono ? "F7F7F7" : "F7F7F7"), borders: frame(RULE, 4), margins: { top: 60, bottom: 60, left: 100, right: 80 }, rowSpan: opts.rowSpan, span: opts.span });
+  ], { width, fill: opts.fill || (P.mono ? "F7F7F7" : "F7F7F7"), borders: frame(RULE_COL, RULE_W), margins: { top: 60, bottom: 60, left: 100, right: 80 }, rowSpan: opts.rowSpan, span: opts.span });
   const w = fit([2900, 3300, 2900]);
   const head = box([para([
     new TextRun({ text: "① ", font: "Segoe UI Symbol", size: 22, bold: true, color: WHITE }),
@@ -514,7 +522,7 @@ function faultCardBlock(c, colour) {
   const CW = W - 40;
   return [grid([row([box([head, facts, para("", { after: 0, line: 60 }), ...values, enter], {
     width: CW, fill: c.time_critical ? (P.mono ? "F2F2F2" : "FDF3F2") : null,
-    borders: { top: line(RULE, 4), bottom: line(RULE, 4), right: line(RULE, 4), left: line(bar, 30) },
+    borders: { top: line(RULE_COL, RULE_W), bottom: line(RULE_COL, RULE_W), right: line(RULE_COL, RULE_W), left: line(bar, 30) },
     margins: { top: 70, bottom: 70, left: 180, right: 120 },
   })])], [CW]), gap(90)];
 }
@@ -695,7 +703,7 @@ const docOf = ({ children, header, footer }) => new Document({
     })] }) },
     footers: { default: new Footer({ children: [new Paragraph({
       alignment: AlignmentType.CENTER,
-      border: { top: { style: BorderStyle.SINGLE, size: 4, color: RULE, space: 4 } },
+      border: { top: { style: BorderStyle.SINGLE, size: RULE_W, color: RULE_COL, space: 4 } },
       children: [new TextRun({ children: footer, font: "Arial", size: 13, color: MUTED })],
     })] }) },
     children,

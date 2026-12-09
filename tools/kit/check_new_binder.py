@@ -38,6 +38,7 @@ EXPORT_PS = r"""
 $ErrorActionPreference = "Stop"
 $word = New-Object -ComObject Word.Application
 $word.Visible = $false
+$word.DisplayAlerts = 0   # a Word alert on a hidden window would hang the export
 try {
   foreach ($code in @(%s)) {
     $src = "%s\HAVEN-9_Binder_$($code)%s.docx"

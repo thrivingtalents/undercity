@@ -1,4 +1,4 @@
-// HAVEN-9 — binder renderer.
+﻿// HAVEN-9 — binder renderer.
 // Reads binder_content.json (from assemble_binders.py) -> six nine-page A4 DOCX
 // binders, plus the Station Operations Log as loose sheets.
 // Run: node build_binders.js [binder_content.json] [outdir] [--only POW,WTR]
@@ -58,7 +58,15 @@ const noBorders = {
   left: { style: BorderStyle.NONE }, right: { style: BorderStyle.NONE },
   insideHorizontal: { style: BorderStyle.NONE }, insideVertical: { style: BorderStyle.NONE },
 };
-const hairline = { style: BorderStyle.SINGLE, size: 4, color: RULE };
+/**
+ * Thin rules, table dividers and separators. In colour: 0.5 pt light grey.
+ * In black and white: 0.75 pt solid black, because a monochrome printer
+ * draws grey as a dot pattern and a hairline that thin breaks up or vanishes
+ * on paper (seen on a printout, 2026-12-09).
+ */
+const RULE_COL = P.mono ? "000000" : RULE;
+const RULE_W = P.mono ? 6 : 4;
+const hairline = { style: BorderStyle.SINGLE, size: RULE_W, color: RULE_COL };
 /** A table drawn with thin horizontal dividers only: no outer frame, no vertical lines. */
 const dividers = {
   top: { style: BorderStyle.NONE }, bottom: hairline, left: { style: BorderStyle.NONE }, right: { style: BorderStyle.NONE },
@@ -115,7 +123,7 @@ const pageStart = () => new Paragraph({ pageBreakBefore: true, spacing: { before
 /** Spacing after a block. It knows it is a gap, so a page never ends on one. */
 const gap = (after = 120) => Object.assign(new Paragraph({ text: "", spacing: { after } }), { __gap: true });
 /** A thin rule across the page, as a paragraph border: it separates, it frames nothing. */
-const rule = (color = RULE, { before = 40, after = 120, size = 4 } = {}) =>
+const rule = (color = RULE_COL, { before = 40, after = 120, size = RULE_W } = {}) =>
   Object.assign(new Paragraph({ spacing: { before, after, line: 20 }, border: { bottom: { style: BorderStyle.SINGLE, size, color } }, children: [new TextRun({ text: "", size: 2 })] }), { __gap: true });
 
 function cell(children, { width, shade, bold, align, mono: isMono, size, color, margins, borders, span } = {}) {
@@ -363,7 +371,7 @@ function faultCardBlock(c, colour) {
     ...(c.v3 ? valueLine("VALUE 3", c.v3) : []),
   ];
   const enter = para([label("ENTER"), new TextRun({ text: "\t", size: SIZE.body }), mono(c.format, { bold: true, size: 21 })], { after: 0, indent: { left: 1000, hanging: 1000 }, tabStops: [{ type: TabStopType.LEFT, position: 1000 }], keepLines: true });
-  return [head, facts, gap(20), ...values, enter, rule(RULE, { before: 70, after: 110 })];
+  return [head, facts, gap(20), ...values, enter, rule(RULE_COL, { before: 70, after: 110 })];
 }
 
 const KIND_STYLE = P.mono ? {
@@ -442,7 +450,7 @@ function renderBlock(blk, b) {
     case "faultcards": return blk.cards.flatMap((c) => faultCardBlock(c, b.colour));
     case "legend": return [...legendBlock(blk.items), gap(80)];
     case "spectable": return specTableBlock(blk, b.colour);
-    case "rule": return [rule(RULE, { before: 60, after: 140 })];
+    case "rule": return [rule(RULE_COL, { before: 60, after: 140 })];
     case "gap": return [gap(blk.n)];
     default: throw new Error(`build_binders: unknown block ${blk.t}`);
   }
@@ -476,7 +484,7 @@ const docOf = ({ children, header, footer }) => new Document({
     properties: { page: { margin: { top: MARGIN.top, bottom: MARGIN.bottom, left: MARGIN.left, right: MARGIN.right, header: 600, footer: 600 } } },
     headers: { default: new Header({ children: [new Paragraph({
       alignment: AlignmentType.RIGHT,
-      border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: RULE } },
+      border: { bottom: { style: BorderStyle.SINGLE, size: RULE_W, color: RULE_COL } },
       children: [new TextRun({ text: header, font: "Arial", size: 13, color: MUTED })],
     })]}) },
     footers: footer ? { default: new Footer({ children: [new Paragraph({
