@@ -1,0 +1,618 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>HAVEN-9 — Level-by-Level Designer Brief</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&display=swap"><style>* { margin: 0 }
+@page { size: 1920px 1080px; margin: 0 }
+html, body { background: #555 }
+body { font: 32px/1.2 sans-serif }
+body > section { width: 1920px; height: 1080px; overflow: hidden; box-sizing: border-box; position: relative; isolation: isolate; break-after: page; margin: 0 auto 24px; }
+@media print { html, body { background: none } body > section { margin: 0 } }
+section[hidden], aside { display: none !important }
+h1 { font-size: 96px; font-weight: 600 } h2 { font-size: 64px; font-weight: 600 } h3 { font-size: 44px; font-weight: 600 }
+table { width: 100%; border-collapse: separate; border-spacing: 0; border: solid #0003; border-width: 2px 0 0 2px }
+th, td { padding: .35em .6em; text-align: left; border: solid #0003; border-width: 0 2px 2px 0 }
+x-icon { display: none }
+.card, .tile, .stat { animation: none !important; }
+:root {
+  --ink: #10161F;
+  --panel: #1C2633;
+  --paper: #F4F2EC;
+  --card: #E8E4D8;
+  --amber: #F2A93B;
+  --amber-deep: #8F5300;
+  --soft-dark: #4A5260;
+  --soft-light: #B9C3CF;
+  --head: 'Space Grotesk', Arial, sans-serif;
+  --body: 'Inter', Arial, sans-serif;
+}
+
+section {
+  padding: 128px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  display: flex;
+  flex-direction: column;
+}
+section.dark { background: var(--ink); color: #F4F2EC; }
+section.accent { background: var(--amber); color: var(--ink); }
+
+h1 { font-family: var(--head); font-size: 120px; font-weight: 700; line-height: 1.0; letter-spacing: -2px; }
+h2 { font-family: var(--head); font-size: 64px; font-weight: 600; line-height: 1.1; margin-top: 12px; }
+h3 { font-family: var(--head); font-size: 36px; font-weight: 600; line-height: 1.2; }
+p { font-size: 28px; line-height: 1.35; }
+
+.eyebrow { font-family: var(--head); font-size: 24px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--amber-deep); }
+.dark .eyebrow { color: var(--amber); }
+.sub { font-size: 28px; color: var(--soft-dark); margin-top: 16px; }
+.dark .sub { color: var(--soft-light); }
+
+/* Cover */
+.cover { justify-content: space-between; }
+.cover .lede { font-size: 36px; line-height: 1.3; color: var(--soft-light); width: 1250px; margin-top: 40px; }
+.cover h1 { margin-top: 24px; }
+.cover .rule { height: 8px; width: 160px; background: var(--amber); }
+.stats { display: flex; gap: 24px; }
+.stat { flex: 1; border-top: 2px solid #3A4656; padding-top: 20px; }
+.stat .num { font-family: var(--head); font-size: 64px; font-weight: 700; color: var(--amber); line-height: 1.0; }
+.stat .lbl { font-size: 24px; color: var(--soft-light); margin-top: 8px; }
+
+/* Card grids */
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-top: 48px; }
+.grid5 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap: 24px; margin-top: 48px; }
+.card { background: var(--card); border-radius: 12px; padding: 28px 32px; }
+.dark .card { background: var(--panel); }
+.card .code { font-family: var(--head); font-size: 64px; font-weight: 700; line-height: 1.0; color: var(--amber-deep); }
+.dark .card .code { color: var(--amber); }
+.card .name { font-family: var(--head); font-size: 28px; font-weight: 600; margin-top: 8px; }
+.card .txt { font-size: 24px; line-height: 1.35; color: var(--soft-dark); margin-top: 12px; }
+.dark .card .txt { color: var(--soft-light); }
+.card .tag { font-family: var(--head); font-size: 24px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--amber-deep); }
+.dark .card .tag { color: var(--amber); }
+
+/* Starting kit */
+.tiles { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr; gap: 20px; margin-top: 56px; }
+.tile { border-top: 6px solid var(--amber); background: var(--panel); border-radius: 0 0 12px 12px; padding: 24px 24px 28px; }
+.tile .big { font-family: var(--head); font-size: 120px; font-weight: 700; line-height: 1.0; color: #F4F2EC; }
+.tile .lbl { font-family: var(--head); font-size: 28px; font-weight: 600; color: var(--amber); margin-top: 8px; }
+.tile .txt { font-size: 24px; line-height: 1.3; color: var(--soft-light); margin-top: 10px; }
+.kitrow { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 28px; }
+.kitrow .card .txt { margin-top: 6px; }
+
+/* Repair loop */
+.step .n { font-family: var(--head); font-size: 64px; font-weight: 700; color: var(--amber-deep); line-height: 1.0; }
+.step h3 { margin-top: 12px; }
+.rulebar { margin-top: 40px; background: var(--ink); color: #F4F2EC; border-radius: 12px; padding: 24px 32px; font-size: 28px; }
+.rulebar .hl { color: var(--amber); }
+
+/* Level slides */
+section.level { padding: 96px 128px; }
+.tbl { width: 100%; margin-top: 32px; font-family: var(--body); font-size: 24px; color: var(--ink); }
+.tbl .hd { background: var(--ink); color: #F4F2EC; }
+.tbl .hd th { color: #F4F2EC; font-weight: 600; }
+.tbl .band { background: var(--card); }
+.dark .tbl { color: #F4F2EC; }
+.bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 28px; }
+.bottom3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-top: 28px; }
+.bottom .card, .bottom3 .card { padding: 22px 28px; }
+.bottom .card .txt, .bottom3 .card .txt { margin-top: 6px; }
+
+/* Statement */
+.statement { justify-content: center; }
+.statement .big { font-family: var(--head); font-size: 120px; font-weight: 700; line-height: 1.05; letter-spacing: -2px; width: 1500px; margin-top: 24px; }
+.statement .eyebrow { color: var(--ink); }
+.statement .after { font-size: 36px; line-height: 1.3; margin-top: 40px; width: 1300px; }
+
+/* Arrival motion */
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+.card, .tile, .stat { animation: rise 500ms ease-out both; animation-delay: calc(var(--i, 0) * 90ms); }
+
+/* ---------- Visual layer ---------- */
+:root {
+  --pow: #8F5300; --wtr: #1F5FA8; --med: #B42318;
+  --trn: #6B3FA0; --agr: #256A29; --com: #0B6163;
+}
+/* sector text colour (tables on light slides) */
+.c-pow { color: var(--pow); } .c-wtr { color: var(--wtr); } .c-med { color: var(--med); }
+.c-trn { color: var(--trn); } .c-agr { color: var(--agr); } .c-com { color: var(--com); }
+/* sector fills */
+.f-pow { background: var(--pow); } .f-wtr { background: var(--wtr); } .f-med { background: var(--med); }
+.f-trn { background: var(--trn); } .f-agr { background: var(--agr); } .f-com { background: var(--com); }
+.b-pow { border-top: 10px solid var(--pow); } .b-wtr { border-top: 10px solid var(--wtr); } .b-med { border-top: 10px solid var(--med); }
+.b-trn { border-top: 10px solid var(--trn); } .b-agr { border-top: 10px solid var(--agr); } .b-com { border-top: 10px solid var(--com); }
+
+/* icons */
+.ic { width: 56px; height: 56px; color: var(--amber-deep); }
+.dark .ic { color: var(--amber); }
+.ic.pow { color: var(--pow); } .ic.wtr { color: var(--wtr); } .ic.med { color: var(--med); }
+.ic.trn { color: var(--trn); } .ic.agr { color: var(--agr); } .ic.com { color: var(--com); }
+.cardhead { display: flex; justify-content: space-between; align-items: center; }
+.sectors .card { border-radius: 0 0 12px 12px; }
+
+/* fault card anatomy */
+.anat { display: flex; gap: 72px; margin-top: 48px; align-items: flex-start; }
+.mock { width: 900px; background: #F4F2EC; color: var(--ink); border-radius: 14px; border-left: 14px solid var(--pow); padding: 32px 40px; box-shadow: 0 24px 60px #00000066; }
+.mock .row { display: flex; gap: 16px; align-items: center; }
+.mock .chip { color: #F4F2EC; font-family: var(--head); font-weight: 700; font-size: 24px; padding: 4px 14px; border-radius: 6px; }
+.mock .fcode { font-family: var(--head); font-weight: 700; font-size: 36px; }
+.mock .sev { font-family: var(--head); font-size: 24px; font-weight: 600; color: var(--med); }
+.mock .ftitle { font-family: var(--head); font-weight: 600; font-size: 44px; margin-top: 12px; }
+.mock .symp { font-size: 24px; color: var(--soft-dark); margin-top: 6px; }
+.mock .facts { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 12px; margin-top: 24px; }
+.mock .fact { background: var(--card); border-radius: 8px; padding: 12px 16px; }
+.mock .k { font-family: var(--head); font-size: 24px; font-weight: 600; letter-spacing: 2px; color: var(--soft-dark); }
+.mock .v { font-size: 28px; font-weight: 600; }
+.mock .entry { display: flex; gap: 12px; margin-top: 24px; align-items: center; }
+.mock .field { flex: 1; border: 3px solid var(--ink); border-radius: 8px; padding: 10px 18px; font-family: var(--head); font-size: 32px; font-weight: 600; }
+.mock .btn { background: var(--ink); color: #F4F2EC; font-family: var(--head); font-weight: 700; font-size: 24px; padding: 16px 24px; border-radius: 8px; }
+.mock .reward { font-size: 24px; margin-top: 16px; color: var(--agr); font-weight: 600; }
+.badge { width: 44px; height: 44px; border-radius: 22px; background: var(--amber); color: var(--ink); font-family: var(--head); font-weight: 700; font-size: 24px; display: flex; align-items: center; justify-content: center; }
+.legend { flex: 1; display: flex; flex-direction: column; gap: 26px; }
+.legend .li { display: flex; gap: 20px; align-items: flex-start; }
+.legend .t { font-size: 26px; line-height: 1.35; color: var(--soft-light); }
+.legend .t b { color: #F4F2EC; }
+
+/* arc chart */
+.arc { display: flex; gap: 8px; align-items: flex-end; margin-top: 40px; }
+.col { display: flex; flex-direction: column; align-items: stretch; }
+.col .dl { font-family: var(--head); font-size: 24px; font-weight: 600; color: var(--amber); text-align: center; }
+.col .bar { background: var(--amber); border-radius: 8px 8px 0 0; margin-top: 8px; opacity: 0.9; }
+.col .blk { background: var(--panel); border-top: 4px solid var(--amber); padding: 14px 10px; }
+.col .lv { font-family: var(--head); font-size: 36px; font-weight: 700; text-align: center; }
+.col .mn { font-size: 24px; color: var(--soft-light); text-align: center; }
+.col .ft { font-size: 24px; color: var(--soft-light); text-align: center; margin-top: 10px; }
+.keyrow { display: flex; gap: 48px; margin-top: 32px; }
+.keyrow p { font-size: 24px; color: var(--soft-light); }
+
+/* ring */
+.ringwrap { display: flex; gap: 80px; align-items: center; margin-top: 8px; }
+.ring { position: relative; width: 640px; height: 640px; }
+.node { position: absolute; width: 150px; height: 150px; border-radius: 75px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #F4F2EC; border: 4px solid #F4F2EC; box-sizing: border-box; }
+.node .nc { font-family: var(--head); font-size: 36px; font-weight: 700; line-height: 1.0; }
+.node .nn { font-size: 24px; }
+.ring .mid { position: absolute; left: 200px; top: 270px; width: 240px; text-align: center; font-family: var(--head); font-size: 28px; font-weight: 600; color: var(--soft-light); }
+.ringtext { flex: 1; }
+.ringtext h3 { font-size: 44px; }
+.ringtext p { font-size: 28px; color: var(--soft-light); margin-top: 20px; }
+.ringtext .em { color: var(--amber); font-weight: 600; }
+
+/* cover ring */
+.coverring { position: absolute; right: 128px; top: 150px; width: 640px; height: 640px; }
+.coverring .node { width: 120px; height: 120px; border-radius: 60px; }
+.coverring .node .nc { font-size: 28px; }
+
+/* triage */
+.triage { display: flex; gap: 64px; margin-top: 40px; }
+.gauge { width: 520px; background: var(--ink); color: #F4F2EC; border-radius: 14px; padding: 32px 36px; }
+.gauge .gv { font-family: var(--head); font-size: 120px; font-weight: 700; line-height: 1.0; color: var(--amber); }
+.gauge .gl { font-size: 24px; color: var(--soft-light); margin-top: 8px; }
+.track { height: 28px; background: #2A3442; border-radius: 14px; margin-top: 24px; overflow: hidden; }
+.fill { height: 28px; width: 60%; background: var(--amber); border-radius: 14px; }
+.city { flex: 1; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+.sec { border-radius: 12px; padding: 22px 24px; color: #F4F2EC; }
+.sec .sc { font-family: var(--head); font-size: 44px; font-weight: 700; line-height: 1.0; }
+.sec .ss { font-size: 24px; margin-top: 8px; }
+.sec.out { background: #CFCAB9; color: var(--ink); border: 4px dashed var(--ink); }
+.steps { display: flex; gap: 12px; margin-top: 36px; }
+.stp { flex: 1; border-top: 6px solid var(--ink); padding-top: 12px; }
+.stp .when { font-family: var(--head); font-size: 28px; font-weight: 700; }
+.stp .what { font-size: 24px; color: var(--soft-dark); margin-top: 4px; }
+.stp.hot { border-top-color: var(--med); }
+.card .code.c-pow { color: var(--pow); } .card .code.c-wtr { color: var(--wtr); } .card .code.c-med { color: var(--med); }
+.card .code.c-trn { color: var(--trn); } .card .code.c-agr { color: var(--agr); } .card .code.c-com { color: var(--com); }
+
+/* pointer chain diagram (Level 6) */
+.chain { display: flex; align-items: center; gap: 14px; margin-top: 28px; }
+.lk { flex: 1; background: var(--card); border-radius: 12px; padding: 18px 22px; }
+.lk .k { font-family: var(--head); font-size: 24px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--amber-deep); }
+.lk .v { font-size: 24px; line-height: 1.3; margin-top: 4px; }
+.lk.end { background: var(--ink); color: #F4F2EC; }
+.lk.end .k { color: var(--amber); }
+.ar { width: 48px; height: 26px; background: var(--amber-deep); }
+.grid4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 20px; margin-top: 48px; }
+</style></head><body>
+<section id="cover" class="dark cover">
+<div class="coverring">
+<svg aria-label="Six sectors in a ring, each arrow pointing to the next sector" width="640" height="640" viewBox="0 0 640 640" xmlns="http://www.w3.org/2000/svg"><circle cx="320" cy="320" r="110" fill="#1C2633"/><circle cx="320" cy="320" r="62" fill="#F2A93B" opacity="0.9"/><path d="M406.0 95.9 A240 240 0 0 1 457.7 123.4" fill="none" stroke="#F2A93B" stroke-width="6" stroke-linecap="round"/><polygon points="471.0,133.5 463.0,111.6 447.9,130.2" fill="#F2A93B"/><path d="M557.0 282.5 A240 240 0 0 1 559.1 340.9" fill="none" stroke="#F2A93B" stroke-width="6" stroke-linecap="round"/><polygon points="557.0,357.5 572.0,339.7 548.3,335.9" fill="#F2A93B"/><path d="M471.0 506.5 A240 240 0 0 1 421.4 537.5" fill="none" stroke="#F2A93B" stroke-width="6" stroke-linecap="round"/><polygon points="406.0,544.1 429.0,548.1 420.4,525.7" fill="#F2A93B"/><path d="M234.0 544.1 A240 240 0 0 1 182.3 516.6" fill="none" stroke="#F2A93B" stroke-width="6" stroke-linecap="round"/><polygon points="169.0,506.5 177.0,528.4 192.1,509.8" fill="#F2A93B"/><path d="M83.0 357.5 A240 240 0 0 1 80.9 299.1" fill="none" stroke="#F2A93B" stroke-width="6" stroke-linecap="round"/><polygon points="83.0,282.5 68.0,300.3 91.7,304.1" fill="#F2A93B"/><path d="M169.0 133.5 A240 240 0 0 1 218.6 102.5" fill="none" stroke="#F2A93B" stroke-width="6" stroke-linecap="round"/><polygon points="234.0,95.9 211.0,91.9 219.6,114.3" fill="#F2A93B"/></svg>
+<div class="node f-pow" style="left:260px; top:20px"><p class="nc">POW</p></div>
+<div class="node f-wtr" style="left:468px; top:140px"><p class="nc">WTR</p></div>
+<div class="node f-med" style="left:468px; top:380px"><p class="nc">MED</p></div>
+<div class="node f-trn" style="left:260px; top:500px"><p class="nc">TRN</p></div>
+<div class="node f-agr" style="left:52px; top:380px"><p class="nc">AGR</p></div>
+<div class="node f-com" style="left:52px; top:140px"><p class="nc">COM</p></div>
+</div>
+<div>
+<p class="eyebrow">Game designer brief</p>
+<h1>HAVEN-9,<br>level by level</h1>
+<p class="lede" style="width:900px">How a session runs from Level 1 (Round 0) to Level 8 (Round 7): which faults fire, where they go, how teams solve them, and what every sector holds.</p>
+</div>
+<div class="stats">
+<div class="stat" style="--i:0"><p class="num">6</p><p class="lbl">sectors, one team each</p></div>
+<div class="stat" style="--i:1"><p class="num">8</p><p class="lbl">levels (Rounds 0–7)</p></div>
+<div class="stat" style="--i:2"><p class="num">60</p><p class="lbl">faults in the library</p></div>
+<div class="stat" style="--i:3"><p class="num">1</p><p class="lbl">facilitator firing every fault by hand</p></div>
+</div>
+<aside>This deck walks a game designer through one full session. A level is one round: Level 1 is Round 0 and Level 8 is Round 7. Screens only ever say “Round”; “level” is our briefing word. The ring on the right is the city: six sectors that depend on each other.</aside>
+</section>
+
+<section id="sectors" class="sectors">
+<p class="eyebrow">The city</p>
+<h2>Six sectors, one team each</h2>
+<div class="grid3">
+<div class="card b-pow" style="--i:0"><div class="cardhead"><p class="code c-pow">POW</p><x-icon name="Lightning" class="ic pow"></x-icon></div><p class="name">Power Grid</p><p class="txt">Makes +3 Power once a round. Power pays upkeep and many repairs.</p></div>
+<div class="card b-wtr" style="--i:1"><div class="cardhead"><p class="code c-wtr">WTR</p><x-icon name="Cloud" class="ic wtr"></x-icon></div><p class="name">Water</p><p class="txt">Makes +3 Water once a round. Water pays upkeep and many repairs.</p></div>
+<div class="card b-med" style="--i:2"><div class="cardhead"><p class="code c-med">MED</p><x-icon name="Activity" class="ic med"></x-icon></div><p class="name">Medical</p><p class="txt">The only sector that heals: up to 3 injured workers a round.</p></div>
+<div class="card b-trn" style="--i:3"><div class="cardhead"><p class="code c-trn">TRN</p><x-icon name="Link" class="ic trn"></x-icon></div><p class="name">Transit</p><p class="txt">The only sector that approves transfers between sectors: up to 3 a round.</p></div>
+<div class="card b-agr" style="--i:4"><div class="cardhead"><p class="code c-agr">AGR</p><x-icon name="Lightbulb" class="ic agr"></x-icon></div><p class="name">Agriculture</p><p class="txt">Dealt 3 cards a round and plays 1. From Level 3 each card has a gain and a trade-off.</p></div>
+<div class="card b-com" style="--i:5"><div class="cardhead"><p class="code c-com">COM</p><x-icon name="Globe" class="ic com"></x-icon></div><p class="name">Communications</p><p class="txt">Runs the city big screen: publishes the six sector figures and sends broadcasts.</p></div>
+</div>
+<aside>Every sector also repairs its own faults. The special jobs are what make sectors depend on each other: only TRN moves resources, only MED heals, only COM speaks to the whole city. The sector colours here are used through the rest of the deck.</aside>
+</section>
+
+<section id="kit" class="dark">
+<p class="eyebrow">Before Level 1</p>
+<h2>What every sector starts with</h2>
+<div class="tiles">
+<div class="tile" style="--i:0"><p class="big">100</p><p class="lbl">Health</p><p class="txt">Drains while a fault is open. Under 30 the sector turns red.</p></div>
+<div class="tile" style="--i:1"><p class="big">5</p><p class="lbl">Workers</p><p class="txt">Repairs need crew. Injured workers wait for MED.</p></div>
+<div class="tile" style="--i:2"><p class="big">3</p><p class="lbl">Power</p><p class="txt">Upkeep and repairs.</p></div>
+<div class="tile" style="--i:3"><p class="big">3</p><p class="lbl">Water</p><p class="txt">Upkeep and repairs.</p></div>
+<div class="tile" style="--i:4"><p class="big">3</p><p class="lbl">Parts</p><p class="txt">Used by most repairs.</p></div>
+<div class="tile" style="--i:5"><p class="big">1</p><p class="lbl">Med</p><p class="txt">Scarce. Some repairs need it.</p></div>
+</div>
+<div class="kitrow">
+<div class="card" style="--i:6"><p class="tag">Paper kit</p><p class="txt">A 9-page binder (procedures and value tables), role cards, transfer chits and a station log sheet.</p></div>
+<div class="card" style="--i:7"><p class="tag">Console</p><p class="txt">Shows the sector’s faults, resources and workers, and has the code entry field.</p></div>
+</div>
+<aside>The binder is the heart of the game. Each sector’s binder holds values that other sectors will need later, so the paper is what forces teams to talk.</aside>
+</section>
+
+<section id="loop">
+<p class="eyebrow">Same loop, every level</p>
+<h2>How any fault is solved</h2>
+<div class="grid5">
+<div class="card step" style="--i:0"><div class="cardhead"><p class="n">01</p><x-icon name="Warning" class="ic"></x-icon></div><h3>Card arrives</h3><p class="txt">The sector’s console shows the code, title, symptom, crew, materials and procedure (P-01 to P-10).</p></div>
+<div class="card step" style="--i:1"><div class="cardhead"><p class="n">02</p><x-icon name="Book" class="ic"></x-icon></div><h3>Open the binder</h3><p class="txt">The procedure page says which table and row hold the value.</p></div>
+<div class="card step" style="--i:2"><div class="cardhead"><p class="n">03</p><x-icon name="Search" class="ic"></x-icon></div><h3>Find the value</h3><p class="txt">Early levels: your own binder. Later: another sector’s binder, so you go and ask.</p></div>
+<div class="card step" style="--i:3"><div class="cardhead"><p class="n">04</p><x-icon name="Key" class="ic"></x-icon></div><h3>Commit and enter</h3><p class="txt">Commit the crew and materials, then type the code: procedure + value, P-0X-value.</p></div>
+<div class="card step" style="--i:4"><div class="cardhead"><p class="n">05</p><x-icon name="Star" class="ic"></x-icon></div><h3>Collect the reward</h3><p class="txt">Right code: fixed, plus one resource, +5 Health or a token. Wrong code: a wasted attempt.</p></div>
+</div>
+<p class="rulebar"><span class="hl">No fault fires by itself.</span> The facilitator fires each one by hand, to the console of the sector it belongs to.</p>
+<aside>Health keeps draining while the team works, so a wrong code costs time as well as an attempt. The reward is fixed per fault and paid once, on the repair.</aside>
+</section>
+
+<section id="fault-card" class="dark">
+<p class="eyebrow">What the team sees</p>
+<h2>Anatomy of a fault card</h2>
+<div class="anat">
+<div class="mock">
+<div class="row"><p class="chip f-pow">POW</p><p class="fcode">F-201</p><p class="sev">SEVERITY 2 · −1.5 HEALTH / MIN</p></div>
+<p class="ftitle">Coolant loop failure</p>
+<p class="symp">Turbine coolant pressure collapsing; needs reservoir rating from WTR.</p>
+<div class="facts">
+<div class="fact"><p class="k">CREW</p><p class="v">2 workers</p></div>
+<div class="fact"><p class="k">MATERIALS</p><p class="v">2 Parts + 1 Water</p></div>
+<div class="fact"><p class="k">PROCEDURE</p><p class="v">P-03</p></div>
+</div>
+<div class="entry"><p class="field">P-03-___</p><p class="btn">SUBMIT</p></div>
+<p class="reward">Repair reward: +1 Parts</p>
+</div>
+<div class="legend">
+<div class="li"><p class="badge">1</p><p class="t"><b>Sector and code.</b> The fault lands only on this sector’s console.</p></div>
+<div class="li"><p class="badge">2</p><p class="t"><b>Severity and drain.</b> Health falls every minute the fault stays open.</p></div>
+<div class="li"><p class="badge">3</p><p class="t"><b>Symptom.</b> Hints at whose binder holds the value: here, WTR.</p></div>
+<div class="li"><p class="badge">4</p><p class="t"><b>Crew, materials, procedure.</b> What to commit, and which binder page to open.</p></div>
+<div class="li"><p class="badge">5</p><p class="t"><b>Code entry.</b> Procedure plus the value. A correct code pays the reward.</p></div>
+</div>
+</div>
+<aside>This is a simplified mock of the console card, using a real fault from Level 3. The answer value is deliberately left blank: it lives in WTR’s binder, table W-4.</aside>
+</section>
+
+<section id="every-round" class="dark">
+<p class="eyebrow">Every level, every console</p>
+<h2>What happens each round</h2>
+<div class="grid3">
+<div class="card" style="--i:0"><div class="cardhead"><p class="tag">Upkeep</p><x-icon name="Clock" class="ic"></x-icon></div><p class="txt">Each sector pays 2 Power + 1 Water per round played, billed when the next round starts. Can’t pay all of it: pays nothing and loses 10 Health once.</p></div>
+<div class="card" style="--i:1"><div class="cardhead"><p class="tag">Generate</p><x-icon name="Lightning" class="ic"></x-icon></div><p class="txt">POW makes +3 Power and WTR makes +3 Water, once a round.</p></div>
+<div class="card" style="--i:2"><div class="cardhead"><p class="tag">Transfers</p><x-icon name="PaperPlane" class="ic"></x-icon></div><p class="txt">TRN approves up to 3 transfers between sectors a round. No one else can.</p></div>
+<div class="card" style="--i:3"><div class="cardhead"><p class="tag">Healing</p><x-icon name="Activity" class="ic"></x-icon></div><p class="txt">MED heals up to 3 injured workers a round. No one else can.</p></div>
+<div class="card" style="--i:4"><div class="cardhead"><p class="tag">AGR cards</p><x-icon name="Star" class="ic"></x-icon></div><p class="txt">AGR is dealt 3 cards and plays 1. Gains only in Levels 1–2; a gain plus a trade-off from Level 3.</p></div>
+<div class="card" style="--i:5"><div class="cardhead"><p class="tag">Big screen</p><x-icon name="Globe" class="ic"></x-icon></div><p class="txt">COM publishes the six sector figures and sends city-wide broadcasts.</p></div>
+</div>
+<aside>All of these allowances reset when the facilitator starts the next round. The first upkeep bill lands when Level 2 (Round 1) starts.</aside>
+</section>
+
+<section id="arc" class="dark">
+<p class="eyebrow">The arc · about 100 minutes of play</p>
+<h2>Pressure rises, peaks, then turns to puzzle</h2>
+<div class="arc">
+<div class="col" style="width:322px"><p class="dl">no drain</p><div class="bar" style="height:8px"></div><div class="blk"><p class="lv">L1</p><p class="mn">20 min</p></div><p class="ft">6 faults</p></div>
+<div class="col" style="width:241px"><p class="dl">≤1 / min</p><div class="bar" style="height:90px"></div><div class="blk"><p class="lv">L2</p><p class="mn">15 min</p></div><p class="ft">6 faults</p></div>
+<div class="col" style="width:241px"><p class="dl">≤2 / min</p><div class="bar" style="height:180px"></div><div class="blk"><p class="lv">L3</p><p class="mn">15 min</p></div><p class="ft">12 faults</p></div>
+<div class="col" style="width:193px"><p class="dl">≤3 / min</p><div class="bar" style="height:270px"></div><div class="blk"><p class="lv">L4</p><p class="mn">12 min</p></div><p class="ft">6 faults</p></div>
+<div class="col" style="width:129px"><p class="dl">≤2.5</p><div class="bar" style="height:225px"></div><div class="blk"><p class="lv">L5</p><p class="mn">8 min</p></div><p class="ft">6 faults</p></div>
+<div class="col" style="width:161px"><p class="dl">≤2 / min</p><div class="bar" style="height:180px"></div><div class="blk"><p class="lv">L6</p><p class="mn">10 min</p></div><p class="ft">12 faults</p></div>
+<div class="col" style="width:161px"><p class="dl">3 / min</p><div class="bar" style="height:270px"></div><div class="blk"><p class="lv">L7</p><p class="mn">10 min</p></div><p class="ft">6 faults</p></div>
+<div class="col" style="width:161px"><p class="dl">no drain</p><div class="bar" style="height:8px"></div><div class="blk"><p class="lv">L8</p><p class="mn">10 min</p></div><p class="ft">6 faults</p></div>
+</div>
+<div class="keyrow">
+<p><b>Bar height:</b> the fastest Health drain of any fault in that level.</p>
+<p><b>Block width:</b> the level’s length in minutes.</p>
+</div>
+<aside>Level 1 is the longest and safest. Drain climbs to its peak at Level 4, the crisis, while each level gets shorter. Level 5 is the shortest clock in the game. Level 7 matches the crisis drain with time-critical faults. Level 8 drops the drain entirely: its faults are the hardest puzzles, so the finish is about precision, not speed.</aside>
+</section>
+
+<section id="overview">
+<p class="eyebrow">The arc</p>
+<h2>Eight levels at a glance</h2>
+<table class="tbl">
+<tr class="hd"><th style="width:9%">Level</th><th style="width:10%">Round</th><th style="width:13%">Length</th><th style="width:19%">Faults</th><th style="width:14%">Procedure</th><th style="width:35%">New pressure</th></tr>
+<tr><td>1</td><td>R0</td><td>20 min</td><td>6, one per sector</td><td>P-01</td><td>Learn the loop. No Health drain.</td></tr>
+<tr class="band"><td>2</td><td>R1</td><td>15 min</td><td>6</td><td>P-02</td><td>Health drains. First upkeep bill.</td></tr>
+<tr><td>3</td><td>R2</td><td>15 min</td><td>12, two per sector</td><td>P-03, P-04</td><td>Every value sits in another sector’s binder.</td></tr>
+<tr class="band"><td>4</td><td>R3</td><td>12 min</td><td>6</td><td>P-05</td><td>Two values each, deadlines, brownout triage.</td></tr>
+<tr><td>5</td><td>R4</td><td>8 min</td><td>6</td><td>P-06</td><td>Values buried in appendices, short clock.</td></tr>
+<tr class="band"><td>6</td><td>R5</td><td>10 min</td><td>12, two per sector</td><td>P-07, P-09</td><td>Pointer chains plus three-value faults.</td></tr>
+<tr><td>7</td><td>R6</td><td>10 min</td><td>6</td><td>P-10</td><td>Time-critical: the fastest drain in the game.</td></tr>
+<tr class="band"><td>8</td><td>R7</td><td>10 min</td><td>6</td><td>P-08</td><td>Two chains plus a third value. No drain.</td></tr>
+</table>
+<aside>Each level adds one new pressure on top of the last. Levels 1 and 2 teach the loop; Level 3 forces talking; Level 4 forces choosing; Levels 5 to 8 test it all: speed, then the deepest puzzles to finish.</aside>
+</section>
+
+<section id="level1" class="level">
+<p class="eyebrow">Level 1 · Round 0 · 20 minutes</p>
+<h2>Learn the loop</h2>
+<p class="sub">6 faults, one per sector. Easiest severity, procedure P-01, crew 1, no Health drain.</p>
+<table class="tbl">
+<tr class="hd"><th style="width:10%">Fault</th><th style="width:11%">Goes to</th><th style="width:31%">What it is</th><th style="width:8%">Crew</th><th style="width:17%">Materials</th><th style="width:23%">Value from</th></tr>
+<tr><td>F-001</td><td class="c-pow">POW</td><td>Panel self-test failure</td><td>1</td><td>1 Parts</td><td>Own binder, P-1</td></tr>
+<tr class="band"><td>F-002</td><td class="c-wtr">WTR</td><td>Gauge recalibration</td><td>1</td><td>1 Parts</td><td>Own binder, W-3</td></tr>
+<tr><td>F-003</td><td class="c-med">MED</td><td>Sterile-stock audit</td><td>1</td><td>1 Med</td><td>Own binder, M-2</td></tr>
+<tr class="band"><td>F-004</td><td class="c-trn">TRN</td><td>Signal lamp burnout</td><td>1</td><td>1 Parts</td><td>Own binder, T-1</td></tr>
+<tr><td>F-005</td><td class="c-agr">AGR</td><td>Mix-tank flush</td><td>1</td><td>1 Water</td><td>Own binder, A-2</td></tr>
+<tr class="band"><td>F-006</td><td class="c-com">COM</td><td>Beacon check-in</td><td>1</td><td>1 Power</td><td>Own binder, C-1</td></tr>
+</table>
+<div class="bottom">
+<div class="card" style="--i:0"><p class="tag">Each sector gets</p><p class="txt">The starting kit. AGR’s cards are gains only. No upkeep is charged yet.</p></div>
+<div class="card" style="--i:1"><p class="tag">It teaches</p><p class="txt">Reading a card, finding a value in your own binder and entering a code.</p></div>
+</div>
+<aside>A safe level: nothing drains, every answer is in the team’s own binder. The facilitator can fire all six at once or one at a time.</aside>
+</section>
+
+<section id="level2" class="level">
+<p class="eyebrow">Level 2 · Round 1 · 15 minutes</p>
+<h2>Health starts draining</h2>
+<p class="sub">6 faults, one per sector. Procedure P-02, crew 1. Health drains 0.5–1 a minute while a fault is open.</p>
+<table class="tbl">
+<tr class="hd"><th style="width:10%">Fault</th><th style="width:11%">Goes to</th><th style="width:31%">What it is</th><th style="width:8%">Crew</th><th style="width:20%">Materials</th><th style="width:20%">Value from</th></tr>
+<tr><td>F-101</td><td class="c-pow">POW</td><td>Breaker cascade trip</td><td>1</td><td>1 Parts + 1 Water</td><td>Own binder, P-2</td></tr>
+<tr class="band"><td>F-102</td><td class="c-wtr">WTR</td><td>Pump cavitation</td><td>1</td><td>1 Power</td><td>Own binder, W-3</td></tr>
+<tr><td>F-103</td><td class="c-med">MED</td><td>HVAC contamination alert</td><td>1</td><td>1 Power + 1 Water</td><td>Own binder, M-5</td></tr>
+<tr class="band"><td>F-104</td><td class="c-trn">TRN</td><td>Track sensor drift</td><td>1</td><td>1 Parts</td><td>Own binder, T-1</td></tr>
+<tr><td>F-105</td><td class="c-agr">AGR</td><td>Nutrient pump airlock</td><td>1</td><td>1 Water</td><td>Own binder, A-2</td></tr>
+<tr class="band"><td>F-106</td><td class="c-com">COM</td><td>Antenna array desync</td><td>1</td><td>1 Power</td><td>Own binder, C-1</td></tr>
+</table>
+<div class="bottom">
+<div class="card" style="--i:0"><p class="tag">Each sector gets</p><p class="txt">The first upkeep bill as the level starts, then fresh allowances. Upgrades open. Some repairs need a resource another sector holds.</p></div>
+<div class="card" style="--i:1"><p class="tag">It teaches</p><p class="txt">Time pressure, and that you need other sectors: the first transfers through TRN happen here.</p></div>
+</div>
+<aside>Same binder lookups as Level 1, but now the clock hurts. Materials start crossing sectors: MED needs Power and Water it doesn’t make.</aside>
+</section>
+
+<section id="level3" class="level">
+<p class="eyebrow">Level 3 · Round 2 · 15 minutes</p>
+<h2>The answer is in someone else’s binder</h2>
+<p class="sub">12 faults, two per sector. Procedures P-03 and P-04, crew 2–3, drain 1–2 a minute.</p>
+<table class="tbl">
+<tr class="hd"><th style="width:11%">Goes to</th><th style="width:34%">Fault A</th><th style="width:10%">Value from</th><th style="width:35%">Fault B</th><th style="width:10%">Value from</th></tr>
+<tr><td class="c-pow">POW</td><td>F-201 Coolant loop failure</td><td class="c-wtr">WTR</td><td>F-202 Grid harmonic surge</td><td class="c-wtr">WTR</td></tr>
+<tr class="band"><td class="c-wtr">WTR</td><td>F-203 Reclaim plant fault</td><td class="c-med">MED</td><td>F-204 Sluice actuator jam</td><td class="c-med">MED</td></tr>
+<tr><td class="c-med">MED</td><td>F-205 Cold-chain failure</td><td class="c-trn">TRN</td><td>F-206 Oxygen scrubber overload</td><td class="c-trn">TRN</td></tr>
+<tr class="band"><td class="c-trn">TRN</td><td>F-207 Tunnel B partial collapse</td><td class="c-agr">AGR</td><td>F-208 Rail power flicker</td><td class="c-agr">AGR</td></tr>
+<tr><td class="c-agr">AGR</td><td>F-209 Grow-lamp bank failure</td><td class="c-com">COM</td><td>F-210 Irrigation main breach</td><td class="c-com">COM</td></tr>
+<tr class="band"><td class="c-com">COM</td><td>F-211 Uplink power sag</td><td class="c-pow">POW</td><td>F-212 Relay node blackout</td><td class="c-pow">POW</td></tr>
+</table>
+<div class="bottom3">
+<div class="card" style="--i:0"><p class="tag">The ring</p><p class="txt">POW → WTR → MED → TRN → AGR → COM → POW. F-207 needs crew 3 and injures 2 workers.</p></div>
+<div class="card" style="--i:1"><p class="tag">Planted mismatch</p><p class="txt">F-201: the binder and the big screen show different numbers. Both are accepted.</p></div>
+<div class="card" style="--i:2"><p class="tag">Each sector gets</p><p class="txt">AGR cards gain a trade-off. An announcement at 03:00. The one-minute Council timer.</p></div>
+</div>
+<aside>The ring means every sector must visit its neighbour. F-201 tests whether teams notice and check a discrepancy. The Council is a discussion clock only; it decides nothing by itself.</aside>
+</section>
+
+<section id="ring" class="dark">
+<p class="eyebrow">Level 3 · how the values flow</p>
+<div class="ringwrap">
+<div class="ring">
+<svg aria-label="Ring of six sectors. Arrows run POW to WTR to MED to TRN to AGR to COM and back to POW" width="640" height="640" viewBox="0 0 640 640" xmlns="http://www.w3.org/2000/svg"><circle cx="320" cy="320" r="150" fill="#1C2633"/><path d="M406.0 95.9 A240 240 0 0 1 457.7 123.4" fill="none" stroke="#F2A93B" stroke-width="6" stroke-linecap="round"/><polygon points="471.0,133.5 463.0,111.6 447.9,130.2" fill="#F2A93B"/><path d="M557.0 282.5 A240 240 0 0 1 559.1 340.9" fill="none" stroke="#F2A93B" stroke-width="6" stroke-linecap="round"/><polygon points="557.0,357.5 572.0,339.7 548.3,335.9" fill="#F2A93B"/><path d="M471.0 506.5 A240 240 0 0 1 421.4 537.5" fill="none" stroke="#F2A93B" stroke-width="6" stroke-linecap="round"/><polygon points="406.0,544.1 429.0,548.1 420.4,525.7" fill="#F2A93B"/><path d="M234.0 544.1 A240 240 0 0 1 182.3 516.6" fill="none" stroke="#F2A93B" stroke-width="6" stroke-linecap="round"/><polygon points="169.0,506.5 177.0,528.4 192.1,509.8" fill="#F2A93B"/><path d="M83.0 357.5 A240 240 0 0 1 80.9 299.1" fill="none" stroke="#F2A93B" stroke-width="6" stroke-linecap="round"/><polygon points="83.0,282.5 68.0,300.3 91.7,304.1" fill="#F2A93B"/><path d="M169.0 133.5 A240 240 0 0 1 218.6 102.5" fill="none" stroke="#F2A93B" stroke-width="6" stroke-linecap="round"/><polygon points="234.0,95.9 211.0,91.9 219.6,114.3" fill="#F2A93B"/></svg>
+<div class="node f-pow" style="left:245px; top:5px"><p class="nc">POW</p><p class="nn">Power</p></div>
+<div class="node f-wtr" style="left:453px; top:125px"><p class="nc">WTR</p><p class="nn">Water</p></div>
+<div class="node f-med" style="left:453px; top:365px"><p class="nc">MED</p><p class="nn">Medical</p></div>
+<div class="node f-trn" style="left:245px; top:485px"><p class="nc">TRN</p><p class="nn">Transit</p></div>
+<div class="node f-agr" style="left:37px; top:365px"><p class="nc">AGR</p><p class="nn">Agri</p></div>
+<div class="node f-com" style="left:37px; top:125px"><p class="nc">COM</p><p class="nn">Comms</p></div>
+<p class="mid">Arrow = whose binder you need</p>
+</div>
+<div class="ringtext">
+<h2>Everyone needs their neighbour</h2>
+<p>Each sector’s two Level 3 faults are both answered from the <span class="em">next sector’s binder</span>, going clockwise.</p>
+<p>POW asks WTR, WTR asks MED, MED asks TRN, TRN asks AGR, AGR asks COM, and COM asks POW.</p>
+<p>No sector can finish alone. The ring only closes if all six teams talk.</p>
+</div>
+</div>
+<aside>This is the moment the game stops being six separate puzzles. Watch for teams that wait to be asked versus teams that go out and ask; both have to happen for the ring to close.</aside>
+</section>
+
+<section id="crisis" class="accent statement">
+<p class="eyebrow">The turn</p>
+<p class="big">From Level 4, the city can’t save everything.</p>
+<p class="after">Faults get harder, clocks get shorter, and the Council has to pick two sectors to sacrifice to brownout.</p>
+<aside>Use this slide as the pause before the crisis level. Up to here the game rewards cooperation; from here it also asks teams to make a hard choice together.</aside>
+</section>
+
+<section id="level4" class="level">
+<p class="eyebrow">Level 4 · Round 3 · 12 minutes</p>
+<h2>Crisis: two values, two binders</h2>
+<p class="sub">6 hardest-severity faults, procedure P-05, crew 2–3, drain 2–3 a minute. Some values are buried in a binder’s Appendix C.</p>
+<table class="tbl">
+<tr class="hd"><th style="width:9%">Fault</th><th style="width:10%">Goes to</th><th style="width:29%">What it is</th><th style="width:28%">Values from</th><th style="width:24%">Special</th></tr>
+<tr><td>F-301</td><td class="c-pow">POW</td><td>Core coupling misalignment</td><td>WTR + MED</td><td>3 Parts + 2 Water</td></tr>
+<tr class="band"><td>F-302</td><td class="c-wtr">WTR</td><td>Reservoir breach imminent</td><td>MED + own binder, Appendix C</td><td>8-minute deadline</td></tr>
+<tr><td>F-303</td><td class="c-med">MED</td><td>Life-support brownout</td><td>TRN + POW</td><td>Injures 1 worker</td></tr>
+<tr class="band"><td>F-304</td><td class="c-trn">TRN</td><td>Blast door failure, Sector 4</td><td>AGR + COM</td><td>6-minute deadline, injures 1</td></tr>
+<tr><td>F-305</td><td class="c-agr">AGR</td><td>Hydroponic root-rot bloom</td><td>COM + own binder, Appendix C</td><td>2 Water + 1 Med</td></tr>
+<tr class="band"><td>F-306</td><td class="c-com">COM</td><td>Master sensor grid collapse</td><td>POW + TRN</td><td>2 Power + 1 Parts</td></tr>
+</table>
+<div class="bottom">
+<div class="card" style="--i:0"><p class="tag">Each sector gets</p><p class="txt">At 02:00 the city core drops to 60% on the big screen. The Council meets and puts two sectors into brownout.</p></div>
+<div class="card" style="--i:1"><p class="tag">It teaches</p><p class="txt">Triage. A brownout sector holds back workers and output so the rest of the city survives.</p></div>
+</div>
+<aside>Every fault here needs two lookups in two binders, and two of them have hard deadlines. The brownout is the BROWNOUT quick action on the console, chosen by the Council.</aside>
+</section>
+
+<section id="triage" class="level">
+<p class="eyebrow">Level 4 · the Council’s choice</p>
+<h2>Two sectors go into brownout</h2>
+<div class="triage">
+<div class="gauge">
+<p class="gl">CITY CORE AT 02:00</p>
+<p class="gv">60%</p>
+<div class="track"><div class="fill"></div></div>
+<p class="gl">Shown on the big screen to every team.</p>
+</div>
+<div class="city">
+<div class="sec f-pow"><p class="sc">POW</p><p class="ss">Running</p></div>
+<div class="sec f-wtr"><p class="sc">WTR</p><p class="ss">Running</p></div>
+<div class="sec f-med"><p class="sc">MED</p><p class="ss">Running</p></div>
+<div class="sec f-trn"><p class="sc">TRN</p><p class="ss">Running</p></div>
+<div class="sec out"><p class="sc">AGR</p><p class="ss">BROWNOUT: holds back workers and output</p></div>
+<div class="sec out"><p class="sc">COM</p><p class="ss">BROWNOUT: holds back workers and output</p></div>
+</div>
+</div>
+<div class="steps">
+<div class="stp"><p class="when">00:00</p><p class="what">Six hard faults can be fired</p></div>
+<div class="stp hot"><p class="when">02:00</p><p class="what">Core drops to 60%</p></div>
+<div class="stp"><p class="when">Council</p><p class="what">One-minute discussion timer</p></div>
+<div class="stp hot"><p class="when">Brownout</p><p class="what">Two sectors chosen and set</p></div>
+<div class="stp"><p class="when">12:00</p><p class="what">Level ends</p></div>
+</div>
+<aside>Which two sectors go dark is up to the players; AGR and COM here are only an example. The Council timer decides nothing by itself: the teams argue it out, then the BROWNOUT quick action is used on the chosen sectors.</aside>
+</section>
+
+<section id="level5" class="level">
+<p class="eyebrow">Level 5 · Round 4 · 8 minutes</p>
+<h2>Buried values, short clock</h2>
+<p class="sub">6 faults, procedure P-06, crew 2. Each needs one value from another sector’s Appendix C plus one from a normal table.</p>
+<table class="tbl">
+<tr class="hd"><th style="width:11%">Fault</th><th style="width:12%">Goes to</th><th style="width:42%">What it is</th><th style="width:35%">Values from</th></tr>
+<tr><td>F-401</td><td class="c-pow">POW</td><td>Core restart sequence fault</td><td>COM’s Appendix C + AGR</td></tr>
+<tr class="band"><td>F-402</td><td class="c-med">MED</td><td>Cryo-store failover</td><td>POW’s Appendix C + WTR</td></tr>
+<tr><td>F-403</td><td class="c-wtr">WTR</td><td>Aquifer pressure spike</td><td>TRN’s Appendix C + POW</td></tr>
+<tr class="band"><td>F-404</td><td class="c-trn">TRN</td><td>Evacuation route rerouting (10-minute deadline)</td><td>MED’s Appendix C + COM</td></tr>
+<tr><td>F-405</td><td class="c-agr">AGR</td><td>Flood-gate lockout</td><td>WTR’s Appendix C + TRN</td></tr>
+<tr class="band"><td>F-406</td><td class="c-com">COM</td><td>Perimeter mesh cold restart</td><td>AGR’s Appendix C + MED</td></tr>
+</table>
+<div class="bottom">
+<div class="card" style="--i:0"><p class="tag">Each sector gets</p><p class="txt">A transition alert at the start. At 02:30 the core reaches 70%.</p></div>
+<div class="card" style="--i:1"><p class="tag">It teaches</p><p class="txt">Reading deep into someone else’s binder, fast, under the shortest clock in the game.</p></div>
+</div>
+<aside>The facilitator fires the transition alert by hand. The appendix values are deliberately hard to find, so the owning sector has to help.</aside>
+</section>
+
+<section id="level6" class="level">
+<p class="eyebrow">Level 6 · Round 5 · 10 minutes · part 1 of 2</p>
+<h2>Follow the pointer</h2>
+<p class="sub">12 faults this level, two per sector. First, 6 one-hop chain faults (P-07), crew 2, no Health drain: the sector you ask holds a pointer, not the number.</p>
+<table class="tbl">
+<tr class="hd"><th style="width:8%">Fault</th><th style="width:9%">Goes to</th><th style="width:37%">What it is</th><th style="width:12%">Ask first</th><th style="width:14%">Value is in</th><th style="width:20%">Materials</th></tr>
+<tr><td>F-501</td><td class="c-pow">POW</td><td>Turbine coolant interlock mismatch</td><td class="c-wtr">WTR</td><td class="c-trn">TRN</td><td>1 Parts + 1 Water</td></tr>
+<tr class="band"><td>F-503</td><td class="c-wtr">WTR</td><td>Intake pump control desync</td><td class="c-agr">AGR</td><td class="c-pow">POW</td><td>1 Power + 1 Parts</td></tr>
+<tr><td>F-505</td><td class="c-med">MED</td><td>Ward pressure isolation mismatch</td><td class="c-wtr">WTR</td><td class="c-trn">TRN</td><td>1 Power + 1 Water</td></tr>
+<tr class="band"><td>F-507</td><td class="c-trn">TRN</td><td>Freight spur cooling signal mismatch</td><td class="c-wtr">WTR</td><td class="c-pow">POW</td><td>1 Power + 1 Parts</td></tr>
+<tr><td>F-509</td><td class="c-agr">AGR</td><td>Nutrient loop sensor mismatch</td><td class="c-com">COM</td><td class="c-wtr">WTR</td><td>1 Water + 1 Parts</td></tr>
+<tr class="band"><td>F-511</td><td class="c-com">COM</td><td>Relay cooling telemetry mismatch</td><td class="c-pow">POW</td><td class="c-wtr">WTR</td><td>1 Power + 1 Parts</td></tr>
+</table>
+<div class="chain">
+<div class="lk"><p class="k">1 · Card</p><p class="v">POW gets F-501</p></div>
+<x-shape kind="arrow-right" class="ar"></x-shape>
+<div class="lk"><p class="k">2 · Ask</p><p class="v">WTR’s reference directory</p></div>
+<x-shape kind="arrow-right" class="ar"></x-shape>
+<div class="lk"><p class="k">3 · Pointer</p><p class="v">“See TRN, table T-1”</p></div>
+<x-shape kind="arrow-right" class="ar"></x-shape>
+<div class="lk end"><p class="k">4 · Value</p><p class="v">Read it in TRN’s binder</p></div>
+</div>
+<aside>Reference chains test careful reading. The first sector a team asks doesn’t have the number; its reference directory sends them on to a second sector, whose table holds the value. These faults don’t drain Health, so the difficulty is the hunt, not the clock.</aside>
+</section>
+
+<section id="level6b" class="level">
+<p class="eyebrow">Level 6 · Round 5 · 10 minutes · part 2 of 2</p>
+<h2>Three values, three binders</h2>
+<p class="sub">Then 6 three-value faults (P-09), crew 2, drain 2 a minute. Each needs three values, usually one from the team’s own binder.</p>
+<table class="tbl">
+<tr class="hd"><th style="width:8%">Fault</th><th style="width:9%">Goes to</th><th style="width:36%">What it is</th><th style="width:27%">Values from</th><th style="width:20%">Materials</th></tr>
+<tr><td>F-601</td><td class="c-pow">POW</td><td>Turbine manifold pressure imbalance</td><td>WTR + own binder + COM</td><td>1 Parts + 1 Water</td></tr>
+<tr class="band"><td>F-603</td><td class="c-wtr">WTR</td><td>Reclaim sterilisation bypass failure</td><td>MED + AGR + COM</td><td>1 Power + 1 Med</td></tr>
+<tr><td>F-605</td><td class="c-med">MED</td><td>Surgical air-pressure collapse</td><td>WTR + COM + own binder</td><td>1 Power + 1 Med</td></tr>
+<tr class="band"><td>F-607</td><td class="c-trn">TRN</td><td>Freight tunnel ventilation failure</td><td>MED + COM + own Appendix C</td><td>1 Power + 1 Parts</td></tr>
+<tr><td>F-609</td><td class="c-agr">AGR</td><td>Seedling-bay dosing failure</td><td>WTR + own binder + POW</td><td>1 Water + 1 Parts</td></tr>
+<tr class="band"><td>F-611</td><td class="c-com">COM</td><td>Deep-sensor relay drift</td><td>TRN + WTR + own binder</td><td>1 Power + 1 Parts</td></tr>
+</table>
+<div class="bottom">
+<div class="card" style="--i:0"><p class="tag">Each sector gets</p><p class="txt">A transition alert at the start, fired by the facilitator. The same allowances as every round.</p></div>
+<div class="card" style="--i:1"><p class="tag">It teaches</p><p class="txt">Running two kinds of puzzle at once: following pointers, and gathering three values while Health drains.</p></div>
+</div>
+<aside>COM’s table C-3 feeds five of these six faults, so COM becomes a busy information desk this round. Watch whether COM organises itself or gets swamped.</aside>
+</section>
+
+<section id="level7" class="level">
+<p class="eyebrow">Level 7 · Round 6 · 10 minutes</p>
+<h2>Time-critical</h2>
+<p class="sub">6 faults (P-10), hardest severity, crew 3. Health drains 3 a minute, the fastest in the game. Two values each.</p>
+<table class="tbl">
+<tr class="hd"><th style="width:8%">Fault</th><th style="width:9%">Goes to</th><th style="width:38%">What it is</th><th style="width:20%">Values from</th><th style="width:25%">Materials</th></tr>
+<tr><td>F-602</td><td class="c-pow">POW</td><td>Ring-main emergency synchronisation fault</td><td>COM + TRN</td><td>2 Parts + 1 Water</td></tr>
+<tr class="band"><td>F-604</td><td class="c-wtr">WTR</td><td>Emergency tank isolation failure</td><td>POW + COM</td><td>2 Parts + 1 Power</td></tr>
+<tr><td>F-606</td><td class="c-med">MED</td><td>Triage backup-power failure</td><td>POW + TRN</td><td>2 Power + 1 Parts</td></tr>
+<tr class="band"><td>F-608</td><td class="c-trn">TRN</td><td>Rail interlock cascade</td><td>POW + WTR</td><td>2 Parts + 1 Power</td></tr>
+<tr><td>F-610</td><td class="c-agr">AGR</td><td>Seed Vault climate-control collapse</td><td>MED + COM</td><td>2 Water + 1 Power + 1 Med</td></tr>
+<tr class="band"><td>F-612</td><td class="c-com">COM</td><td>Emergency uplink routing failure</td><td>POW + MED</td><td>2 Power + 2 Parts</td></tr>
+</table>
+<div class="bottom">
+<div class="card" style="--i:0"><p class="tag">Each sector gets</p><p class="txt">A transition alert at the start. Every repair costs 3–4 materials, so transfers through TRN decide who gets fixed first.</p></div>
+<div class="card" style="--i:1"><p class="tag">It teaches</p><p class="txt">Speed under the worst drain, and choosing which fault to fix first when you can’t fix them all.</p></div>
+</div>
+<aside>POW’s binder (table P-2) is needed by four of these six faults, so POW is under siege this round. All six need crew 3, which strains every sector’s five workers.</aside>
+</section>
+
+<section id="level8" class="level">
+<p class="eyebrow">Level 8 · Round 7 · 10 minutes · the final round</p>
+<h2>Two chains and a third value</h2>
+<p class="sub">6 faults (P-08), hardest severity, crew 3. No Health drain: the hardest puzzle in the game. Each code needs three values.</p>
+<table class="tbl">
+<tr class="hd"><th style="width:8%">Fault</th><th style="width:9%">Goes to</th><th style="width:34%">What it is</th><th style="width:15%">Chain 1</th><th style="width:15%">Chain 2</th><th style="width:19%">Third value</th></tr>
+<tr><td>F-502</td><td class="c-pow">POW</td><td>Core auxiliary feed mismatch</td><td>MED → COM</td><td>TRN → WTR</td><td>Own binder</td></tr>
+<tr class="band"><td>F-504</td><td class="c-wtr">WTR</td><td>Reclaim sterilisation lock</td><td>MED → AGR</td><td>TRN → POW</td><td>Own Appendix C</td></tr>
+<tr><td>F-506</td><td class="c-med">MED</td><td>ICU failover routing conflict</td><td>TRN → POW</td><td>COM → MED</td><td>WTR</td></tr>
+<tr class="band"><td>F-508</td><td class="c-trn">TRN</td><td>Emergency tunnel routing blackout</td><td>COM → AGR</td><td>AGR → TRN</td><td>POW</td></tr>
+<tr><td>F-510</td><td class="c-agr">AGR</td><td>Seed vault climate interlock</td><td>MED → COM</td><td>POW → MED</td><td>Own Appendix C</td></tr>
+<tr class="band"><td>F-512</td><td class="c-com">COM</td><td>Uplink emergency power-route conflict</td><td>POW → TRN</td><td>AGR → MED</td><td>Own Appendix C</td></tr>
+</table>
+<div class="bottom">
+<div class="card" style="--i:0"><p class="tag">Each sector gets</p><p class="txt">A transition alert at the start. When this round ends, the game ends and the debrief begins.</p></div>
+<div class="card" style="--i:1"><p class="tag">It teaches</p><p class="txt">Patience and precision: a slow, careful finish after the time-critical rush of Level 7.</p></div>
+</div>
+<aside>A chain reads “ask this sector → its pointer leads to that sector”. Materials: F-502 2 Parts + 1 Water; F-504 1 Power + 1 Med + 1 Parts; F-506 2 Power + 1 Med; F-508 2 Parts + 1 Power; F-510 2 Water + 1 Power + 1 Med; F-512 2 Power + 1 Parts. The debrief compares this round with Round 3.</aside>
+</section>
+
+<section id="facilitator">
+<p class="eyebrow">Any level</p>
+<h2>Facilitator tools and the debrief</h2>
+<div class="grid4">
+<div class="card" style="--i:0"><div class="cardhead"><p class="tag">City events</p><x-icon name="Globe" class="ic"></x-icon></div><p class="txt">Nine one-press events, 5 good and 4 bad: Health up or down for every sector, an extra or missing worker, more or less TRN and MED capacity, cheaper or dearer Power upkeep. Screens glow green or red while one is active.</p></div>
+<div class="card" style="--i:1"><div class="cardhead"><p class="tag">Manual firing</p><x-icon name="Play" class="ic"></x-icon></div><p class="txt">Any fault from the library, in any order, to the sector it belongs to. Nothing is dealt automatically.</p></div>
+<div class="card" style="--i:2"><div class="cardhead"><p class="tag">False alarms</p><x-icon name="Warning" class="ic"></x-icon></div><p class="txt">Fake fault cards <span style="white-space:nowrap">F-701</span> to <span style="white-space:nowrap">F-706</span>. Only COM is told it’s an anomaly and can publish a correction. Clears at the next round; pays nothing.</p></div>
+<div class="card" style="--i:3"><div class="cardhead"><p class="tag">Admin grants</p><x-icon name="Key" class="ic"></x-icon></div><p class="txt">Give or take a resource or a token from any sector, to rescue a team or tighten the screws.</p></div>
+</div>
+<p class="rulebar"><span class="hl">The debrief compares Round 3 with Round 7:</span> the first crisis against the final shift, to show how much the teams improved.</p>
+<aside>Good events: City Systems Stabilised, Transport Corridor Cleared, Emergency Maintenance Crew, Utility Reserve Released, City Recovery Protocol. Bad events: Tunnel Network Damage, Core Energy Instability, Citywide Structural Damage, Emergency Lockdown.</aside>
+</section>
+
+</body></html>

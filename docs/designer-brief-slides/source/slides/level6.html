@@ -1,0 +1,24 @@
+<section id="level6" class="level">
+<p class="eyebrow">Level 6 · Round 5 · 10 minutes · part 1 of 2</p>
+<h2>Follow the pointer</h2>
+<p class="sub">12 faults this level, two per sector. First, 6 one-hop chain faults (P-07), crew 2, no Health drain: the sector you ask holds a pointer, not the number.</p>
+<table class="tbl">
+<tr class="hd"><th style="width:8%">Fault</th><th style="width:9%">Goes to</th><th style="width:37%">What it is</th><th style="width:12%">Ask first</th><th style="width:14%">Value is in</th><th style="width:20%">Materials</th></tr>
+<tr><td>F-501</td><td class="c-pow">POW</td><td>Turbine coolant interlock mismatch</td><td class="c-wtr">WTR</td><td class="c-trn">TRN</td><td>1 Parts + 1 Water</td></tr>
+<tr class="band"><td>F-503</td><td class="c-wtr">WTR</td><td>Intake pump control desync</td><td class="c-agr">AGR</td><td class="c-pow">POW</td><td>1 Power + 1 Parts</td></tr>
+<tr><td>F-505</td><td class="c-med">MED</td><td>Ward pressure isolation mismatch</td><td class="c-wtr">WTR</td><td class="c-trn">TRN</td><td>1 Power + 1 Water</td></tr>
+<tr class="band"><td>F-507</td><td class="c-trn">TRN</td><td>Freight spur cooling signal mismatch</td><td class="c-wtr">WTR</td><td class="c-pow">POW</td><td>1 Power + 1 Parts</td></tr>
+<tr><td>F-509</td><td class="c-agr">AGR</td><td>Nutrient loop sensor mismatch</td><td class="c-com">COM</td><td class="c-wtr">WTR</td><td>1 Water + 1 Parts</td></tr>
+<tr class="band"><td>F-511</td><td class="c-com">COM</td><td>Relay cooling telemetry mismatch</td><td class="c-pow">POW</td><td class="c-wtr">WTR</td><td>1 Power + 1 Parts</td></tr>
+</table>
+<div class="chain">
+<div class="lk"><p class="k">1 · Card</p><p class="v">POW gets F-501</p></div>
+<x-shape kind="arrow-right" class="ar"></x-shape>
+<div class="lk"><p class="k">2 · Ask</p><p class="v">WTR’s reference directory</p></div>
+<x-shape kind="arrow-right" class="ar"></x-shape>
+<div class="lk"><p class="k">3 · Pointer</p><p class="v">“See TRN, table T-1”</p></div>
+<x-shape kind="arrow-right" class="ar"></x-shape>
+<div class="lk end"><p class="k">4 · Value</p><p class="v">Read it in TRN’s binder</p></div>
+</div>
+<aside>Reference chains test careful reading. The first sector a team asks doesn’t have the number; its reference directory sends them on to a second sector, whose table holds the value. These faults don’t drain Health, so the difficulty is the hunt, not the clock.</aside>
+</section>
