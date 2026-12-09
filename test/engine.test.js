@@ -2572,9 +2572,10 @@ test('a log entry carries phase, round and time', () => {
 
 test('the console markup: four destinations, OVERVIEW first, one PAUSE, no city figure, phase and round shown, STOP CLOCK ≠ NEXT PHASE', () => {
   const html = CONTROL_INDEX; const js = CONTROL_SCRIPT;
-  const primary = [...html.matchAll(/<nav class="primary"[\s\S]*?<\/nav>/g)][0][0];
-  assert.deepEqual([...primary.matchAll(/data-view="([a-z]+)"/g)].map((m) => m[1]), ['overview', 'events', 'systems', 'debrief']);
-  assert.ok(/data-view="overview" class="on"/.test(html) && /id="view-overview"[^>]*class="view on"|class="view on" id="view-overview"/.test(html), 'OVERVIEW is not the default');
+  // The sidebar (2026-12-09) names every page, grouped under the same four destinations, in order.
+  const primary = [...html.matchAll(/<nav class="side-nav"[\s\S]*?<\/nav>/g)][0][0];
+  assert.deepEqual([...new Set([...primary.matchAll(/data-go="([a-z]+)/g)].map((m) => m[1]))], ['overview', 'events', 'systems', 'debrief']);
+  assert.ok(/class="nav-item on" data-go="overview"/.test(html) && /id="view-overview"[^>]*class="view on"|class="view on" id="view-overview"/.test(html), 'OVERVIEW is not the default');
   assert.equal((html.match(/id="btn-pause"/g) || []).length, 1);
   assert.ok(!/quick-pause|data-quick="pause"/.test(html) && !/data-quick="pause"/.test(js), 'a second PAUSE remains');
   assert.ok(!/id="city-value"|>CITY<|CITY HEALTH/.test(html), 'a city figure is on the console');

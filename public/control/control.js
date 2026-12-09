@@ -210,13 +210,37 @@
 
   // -- navigation: four destinations, one click back to OVERVIEW ----------------
 
+  /** Every page, in plain words: its name and what it is for. Shown at the top of the page. */
+  const PAGES = {
+    overview: ['Overview', 'Where the city stands right now. Deal with Needs attention first, then keep an eye on the six sectors.'],
+    'events:faults': ['Faults', 'Fire a fault at a sector, watch the live ones, queue a preset wave, or send a false alert.'],
+    'events:timeline': ['Timeline', "This round's script. AUTO items fire themselves; MANUAL items wait until you press FIRE."],
+    'events:pressure': ['Pressure', 'Turn up the heat: extra faults, supply cuts, blackouts, the emergency overlay and announcements.'],
+    'events:city': ['City events', 'Nine city-wide events, good and bad. One press applies the event to every screen.'],
+    'events:ai': ['AI attacks', 'Send the AI at one sector. It gets a few seconds to hide, or it loses Health.'],
+    'systems:transfers': ['Transfers', 'Resources moving between sectors, and what TRN still has to approve.'],
+    'systems:workforce': ['Workforce · MED', 'Workers in every sector, who is injured, and how many heals MED has left.'],
+    'systems:com': ['COM', 'What COM has told the city, next to the real numbers. Never corrected for them.'],
+    'systems:agr': ['AGR', "AGR's cards this round, the one it played, and anything it still owes."],
+    'systems:core': ['Core', 'Core output, the upkeep bill at round end, and what COM can see.'],
+    'systems:overrides': ['Admin overrides', 'Change the game state by hand. Every change shows before and after, asks why, and is logged.'],
+    'debrief:log': ['Event log', 'Everything that has happened this run, newest first. Filter it by kind.'],
+    'debrief:overrides': ['Override log', 'Every direct change made from this console, with its reason.'],
+    'debrief:analysis': ['Analysis & export', 'Fold the run log into numbers for the debrief, and download it.'],
+    settings: ['Settings', 'Scenario values for this run. Changes apply live; save them as a scenario to keep them.'],
+  };
+  const pageKey = () => (sub[view] !== undefined ? `${view}:${sub[view]}` : view);
+
   function go(next, subName = null) {
     view = next;
-    for (const b of $('nav').querySelectorAll('[data-view]')) b.classList.toggle('on', b.dataset.view === view);
     for (const v of document.querySelectorAll('.view')) v.classList.toggle('on', v.id === `view-${view}`);
-    $('crumb').classList.toggle('hidden', view !== 'settings');
-    $('crumb').textContent = view === 'settings' ? 'OVERVIEW › ••• › SETTINGS' : '';
     if (subName && sub[view] !== undefined) sub[view] = subName;
+    const key = pageKey();
+    for (const b of $('shell').querySelectorAll('.nav-item[data-go]')) b.classList.toggle('on', b.dataset.go === key);
+    const [title, desc] = PAGES[key] || [key, ''];
+    $('page-title').textContent = title;
+    $('page-desc').textContent = desc;
+    $('shell').querySelector('.views').scrollTop = 0;
     showSub(view);
     if (view === 'debrief' && sub.debrief === 'analysis' && !debriefData) loadDebrief();
     if (view === 'settings' && state) renderSettings(true);
@@ -229,7 +253,6 @@
     const root = $(`view-${v}`);
     for (const panel of root.querySelectorAll('.sub')) panel.classList.toggle('on', panel.id === `sub-${active}` || (v === 'debrief' && active === 'overrides' && panel.id === 'sub-overrides-log'));
   }
-  for (const b of $('nav').querySelectorAll('[data-view]')) b.addEventListener('click', () => go(b.dataset.view));
   for (const nav of document.querySelectorAll('.subnav')) {
     for (const b of nav.querySelectorAll('[data-sub]')) b.addEventListener('click', () => go(nav.dataset.for, b.dataset.sub));
   }
@@ -382,6 +405,18 @@
     $('urls').classList.remove('hidden');
   });
   $('urls-close').addEventListener('click', () => $('urls').classList.add('hidden'));
+  $('btn-side-urls').addEventListener('click', () => $('btn-urls').click());
+
+  // -- SEND TO EVERY SCREEN: the overview's one-line announcement -------------------
+  function sayToCity() {
+    const t = $('ov-say').value.trim();
+    if (!t) { $('ov-say').focus(); return; }
+    send({ type: 'announce', text: t });
+    $('ov-say').value = '';
+    toast('ANNOUNCEMENT SENT TO EVERY SCREEN', 'ok');
+  }
+  $('ov-say-send').addEventListener('click', sayToCity);
+  $('ov-say').addEventListener('keydown', (e) => { if (e.key === 'Enter') sayToCity(); });
 
   // -- ROUND TIME — this round's clock, adjusted by hand; every change asks why --------
   $('btn-timer').addEventListener('click', () => { $('timer-pop').classList.toggle('hidden'); if (state) renderClocks(); });
@@ -407,7 +442,7 @@
 
   // -- quick actions + picker -----------------------------------------------------
 
-  for (const btn of document.querySelectorAll('.quick-groups button[data-quick]')) btn.addEventListener('click', () => quick(btn.dataset.quick));
+  for (const btn of document.querySelectorAll('button[data-quick]')) btn.addEventListener('click', () => quick(btn.dataset.quick));
   $('picker-close').addEventListener('click', closePicker);
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { closePicker(); $('urls').classList.add('hidden'); $('timer-pop').classList.add('hidden'); closeModal(); $('more').classList.add('hidden'); }
@@ -640,10 +675,13 @@
     $('btn-next-phase').disabled = !next;
     $('btn-prev-round').textContent = prev ? `‹ ${roundLabel(prev)}` : '‹ PREV ROUND';
     $('btn-prev-round').disabled = !prev;
-    $('btn-sound').textContent = state.sound_enabled ? '🔊 AUDIO ON' : '🔇 AUDIO OFF';
+    $('btn-sound').textContent = state.sound_enabled ? 'AUDIO · ON' : 'AUDIO · OFF';
     const core = $('core-value');
     core.textContent = `${state.core_output}%`;
     core.className = state.core_output < 50 ? 'low' : state.core_output < 70 ? 'warn' : '';
+    const coreBar = $('core-bar');
+    coreBar.style.width = `${clamp(state.core_output)}%`;
+    coreBar.className = state.core_output < 50 ? 'bad' : state.core_output < 70 ? 'warn' : '';
   }
 
   function renderProgress() {
@@ -702,6 +740,7 @@
       });
     }
     $('attn-count').textContent = String(items.length);
+    navBadge('overview', items.length, items.some((a) => a.priority <= 1) ? 'hot' : 'warn');
     $('attention-panel').classList.toggle('quiet', items.length === 0);
     $('attention-panel').classList.toggle('hot', items.some((a) => a.priority <= 1));
     const shown = attnAll ? items : items.slice(0, 6);
@@ -748,34 +787,127 @@
     }
   }
 
+  // Health over the run, per sector, sampled on this screen only: a new point
+  // whenever Health moves, and at least every 10 s, so the line keeps time.
+  const healthHistory = {};
+  let historyRun = null;
+  function sampleHealth() {
+    if (historyRun !== state.run_id) { historyRun = state.run_id; for (const k of Object.keys(healthHistory)) delete healthHistory[k]; }
+    const now = Date.now();
+    for (const [code, s] of Object.entries(state.sectors)) {
+      const h = healthHistory[code] || (healthHistory[code] = []);
+      const v = Math.max(0, Math.round(s.integrity));
+      const last = h[h.length - 1];
+      if (!last || last.v !== v || now - last.t >= 10000) h.push({ t: now, v });
+      if (h.length > 48) h.splice(0, h.length - 48);
+    }
+  }
+
+  /** A small line of Health over time, 0–100 on the vertical. */
+  function sparkline(points) {
+    const W = 140; const H = 40;
+    const pts = points.length > 1 ? points : [{ v: points.length ? points[0].v : 0 }, { v: points.length ? points[0].v : 0 }];
+    const step = W / (pts.length - 1);
+    const y = (v) => (H - 3 - (Math.max(0, Math.min(100, v)) / 100) * (H - 6)).toFixed(1);
+    const line = pts.map((p, i) => `${(i * step).toFixed(1)},${y(p.v)}`).join(' ');
+    const last = pts[pts.length - 1].v;
+    const cls = last < 30 ? 'bad' : last < 60 ? 'warn' : '';
+    return `<svg class="spark ${cls}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+      <line class="spark-ref" x1="0" x2="${W}" y1="${y(30)}" y2="${y(30)}"/>
+      <polyline points="${line}"/></svg>`;
+  }
+
+  const STATUS_TEXT = { STABLE: 'Stable', ACTIVE: 'Stable', DEGRADED: 'Degraded', CRITICAL: 'Critical', BROWNOUT: 'Brownout', DARK: 'Dark', HIDDEN: 'Hidden' };
+
   function renderSectors() {
+    sampleHealth();
+    const maxStock = Math.max(6, ...Object.values(state.sectors).flatMap((s) => RESOURCES.map((r) => Number(s.inventory[r]) || 0)));
     const html = Object.entries(state.sectors).map(([code, s]) => {
       const live = s.faults.filter((f) => !f.resolved);
       const word = s.status_word || s.status;
       const [capLabel, capText, capCls] = capability(code, s);
       const short = s.upkeep_status === 'SHORTFALL';
+      const hp = Math.max(0, Math.round(s.integrity));
       return `<article class="sec ${word}" data-sector="${code}">
         <div class="sec-head">
-          <span class="sec-code" style="color:${s.colour}">${U.SECTOR_GLYPH[code] || ''} ${code}</span>
-          <span class="sec-name">${esc(s.name.toUpperCase())}</span>
-          <span class="sec-status ${word}">${word}</span>
+          <span class="sec-dot ${word}"></span>
+          <div class="sec-title">
+            <span class="sec-code"><i class="sec-swatch" style="background:${s.colour}"></i>${code}<span class="sec-name">${esc(s.name)}</span></span>
+            <span class="sec-sub">${s.workforce.available}/${s.workforce.total} workers available · ${live.length} fault${live.length === 1 ? '' : 's'} active</span>
+          </div>
+          <span class="sec-status ${word}">${esc(STATUS_TEXT[word] || word)}</span>
         </div>
-        <div class="sec-int"><b>${Math.round(s.integrity)}%</b><span class="sec-int-label">HEALTH</span>
-          <div class="bar ${U.integrityClass(s.integrity)}"><i style="width:${Math.max(0, s.integrity)}%"></i></div></div>
-        <div class="sec-row"><span class="k">REAL INVENTORY</span><span class="v sec-res">${RESOURCES.map((r) => `<span class="${s.low[r] ? 'low' : ''}">${U.GLYPH[r]}${s.inventory[r]}</span>`).join('')}</span></div>
-        <div class="sec-row"><span class="k">WORKERS</span><span class="v">${s.workforce.available}/${s.workforce.total} AVAILABLE${s.workforce.injured ? ` · <b class="warn">${s.workforce.injured} INJURED</b>` : ''}${s.workforce.loaned ? ` · ${s.workforce.loaned} LOANED` : ''}</span></div>
-        <div class="sec-row"><span class="k">FAULTS</span><span class="v ${live.length ? 'warn' : ''}">${live.length} ACTIVE${live.length ? ` · ${live.map((f) => f.code).join(' ')}` : ''}</span></div>
-        <div class="sec-row"><span class="k">NEXT UPKEEP</span><span class="v ${short ? 'bad' : 'ok'}">${short ? `⚠ SHORTFALL · MISSING ${esc(Object.entries(s.upkeep_short || {}).map(([k, v]) => `${v} ${RES_NAME[k] || k}`).join(', '))}` : 'READY'}</span></div>
-        <div class="sec-row"><span class="k">LAST UPKEEP</span><span class="v ${s.last_upkeep ? (s.last_upkeep.status === 'UNPAID' ? 'bad' : 'ok') : ''}">${s.last_upkeep ? `R${s.last_upkeep.round_number} · ${s.last_upkeep.status}${s.last_upkeep.status === 'UNPAID' ? ` · −${s.last_upkeep.health_penalty} HEALTH → ${s.last_upkeep.health_after}%` : ''}` : '— (none charged yet)'}</span></div>
-        <div class="sec-row"><span class="k">${capLabel}</span><span class="v ${capCls}">${esc(capText)}</span></div>
-        <button class="sec-open" data-open="${code}">OPEN SECTOR</button>
+        <div class="sec-mid">
+          <div class="sec-int"><b class="${U.integrityClass(s.integrity)}">${hp}<small>%</small></b><span class="sec-int-label">HEALTH</span></div>
+          ${sparkline(healthHistory[code] || [])}
+        </div>
+        <div class="bar ${U.integrityClass(s.integrity)}"><i style="width:${hp}%"></i></div>
+        <span class="sec-label">REAL INVENTORY</span>
+        <div class="sec-inv">${RESOURCES.map((r) => {
+          const n = Number(s.inventory[r]) || 0;
+          return `<div class="inv${s.low[r] ? ' low' : ''}"><span>${RES_NAME[r]}</span><b>${n}</b><div class="meter thin"><i style="width:${Math.min(100, (n / maxStock) * 100)}%"></i></div></div>`;
+        }).join('')}</div>
+        <div class="sec-rows">
+          <div class="sec-row"><span class="k">WORKERS</span><span class="v">${s.workforce.available}/${s.workforce.total} AVAILABLE${s.workforce.injured ? ` · <b class="warn">${s.workforce.injured} INJURED</b>` : ''}${s.workforce.loaned ? ` · ${s.workforce.loaned} LOANED` : ''}</span></div>
+          <div class="sec-row"><span class="k">FAULTS</span><span class="v ${live.length ? 'warn' : ''}">${live.length} ACTIVE${live.length ? ` · ${live.map((f) => f.code).join(' ')}` : ''}</span></div>
+          <div class="sec-row"><span class="k">NEXT UPKEEP</span><span class="v ${short ? 'bad' : 'ok'}">${short ? `SHORTFALL · MISSING ${esc(Object.entries(s.upkeep_short || {}).map(([k, v]) => `${v} ${RES_NAME[k] || k}`).join(', '))}` : 'READY'}</span></div>
+          <div class="sec-row"><span class="k">LAST UPKEEP</span><span class="v ${s.last_upkeep ? (s.last_upkeep.status === 'UNPAID' ? 'bad' : 'ok') : 'dim'}">${s.last_upkeep ? `R${s.last_upkeep.round_number} · ${s.last_upkeep.status}${s.last_upkeep.status === 'UNPAID' ? ` · −${s.last_upkeep.health_penalty} HEALTH → ${s.last_upkeep.health_after}%` : ''}` : 'none charged yet'}</span></div>
+          <div class="sec-row"><span class="k">${capLabel}</span><span class="v ${capCls}">${esc(capText)}</span></div>
+        </div>
+        <div class="sec-btns">
+          <button class="primary sec-open" data-open="${code}">OPEN SECTOR</button>
+          <button data-sec-fault="${code}">FIRE FAULT…</button>
+        </div>
       </article>`;
     }).join('');
     if ($('sectors').dataset.sig !== html) {
       $('sectors').dataset.sig = html;
       $('sectors').innerHTML = html;
       for (const b of $('sectors').querySelectorAll('[data-open]')) b.addEventListener('click', () => openSector(b.dataset.open));
+      for (const b of $('sectors').querySelectorAll('[data-sec-fault]')) b.addEventListener('click', () => pickFault(b.dataset.secFault));
     }
+  }
+
+  // -- the overview's one-line summary and the sidebar's badges --------------------------
+
+  function renderOverviewSummary() {
+    const secs = Object.values(state.sectors);
+    const words = secs.map((s) => s.status_word || s.status);
+    const critical = words.filter((w) => w === 'CRITICAL').length;
+    const dark = words.filter((w) => w === 'DARK').length;
+    const faults = secs.reduce((n, s) => n + s.faults.filter((f) => !f.resolved).length, 0);
+    const avail = secs.reduce((n, s) => n + s.workforce.available, 0);
+    const total = secs.reduce((n, s) => n + s.workforce.total, 0);
+    const avg = secs.length ? Math.round(secs.reduce((n, s) => n + Math.max(0, s.integrity), 0) / secs.length) : 0;
+    $('ov-summary').innerHTML = `
+      <span><b>${secs.length}</b> sectors</span>
+      <span class="${critical ? 'bad' : ''}"><b>${critical}</b> critical</span>
+      ${dark ? `<span class="bad"><b>${dark}</b> dark</span>` : ''}
+      <span class="${faults ? 'warn' : ''}"><b>${faults}</b> fault${faults === 1 ? '' : 's'} active</span>
+      <span><b>${avail}/${total}</b> workers available</span>
+      <span>average Health <b>${avg}%</b></span>`;
+  }
+
+  /** A count beside a sidebar item; 'hot' paints it red, otherwise it is quiet grey. */
+  function navBadge(key, n, tone = '') {
+    const el = document.querySelector(`[data-nb="${key}"]`);
+    if (!el) return;
+    el.textContent = n > 0 ? String(n) : '';
+    el.className = `nb${n > 0 ? ' on' : ''}${n > 0 && tone ? ` ${tone}` : ''}`;
+  }
+
+  function renderNavBadges() {
+    const secs = Object.values(state.sectors);
+    const faults = secs.reduce((n, s) => n + s.faults.filter((f) => !f.resolved).length, 0);
+    navBadge('faults', faults, faults ? 'warn' : '');
+    const pend = (state.transfers || []).filter((t) => t.status === 'PENDING_TRN_APPROVAL').length;
+    navBadge('transfers', pend);
+    const injured = secs.reduce((n, s) => n + s.workforce.injured, 0);
+    navBadge('workforce', injured, 'warn');
+    const ai = state.ai_attacks || {};
+    navBadge('ai', ai.pending ? 1 : (ai.hidden || []).length, ai.pending ? 'hot' : '');
+    const ce = ((state.city_events && state.city_events.events) || []).filter((e) => e.active);
+    navBadge('city', ce.length, ce.some((e) => e.type === 'BAD') ? 'hot' : 'good');
   }
 
   // -- the sector drawer: one level deeper ----------------------------------------------
@@ -988,6 +1120,9 @@
 
   // -- system summaries on the overview --------------------------------------------------
 
+  /** A labelled bar: value of max, filled in the accent unless a tone is given. */
+  const meter = (value, max, tone = '') => `<div class="meter"><i class="${tone}" style="width:${max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0}%"></i></div>`;
+
   function renderSummaries() {
     const live = [];
     for (const s of Object.values(state.sectors)) for (const f of s.faults) if (!f.resolved) live.push({ ...f, sector: s.code });
@@ -997,13 +1132,15 @@
     const tc = state.transfer_capacity || {};
     const pend = (state.transfers || []).filter((t) => t.status === 'PENDING_TRN_APPROVAL').length;
     const open = (state.requests || []).filter((r) => r.status === 'REQUESTED').length;
-    $('sum-transfers').innerHTML = `<b class="${tc.remaining ? '' : 'warn'}">${tc.used}/${tc.capacity} APPROVALS USED</b><div>${pend} waiting for TRN</div><div>${open} waiting for a supplier</div>`;
+    $('sum-transfers').innerHTML = `<b class="${tc.remaining ? '' : 'warn'}">${tc.used}/${tc.capacity} APPROVALS USED</b>${meter(tc.used, tc.capacity, tc.remaining ? '' : 'warn')}<div>${pend} waiting for TRN</div><div>${open} waiting for a supplier</div>`;
     const wf = Object.values(state.sectors).reduce((a, s) => ({ avail: a.avail + s.workforce.available, total: a.total + s.workforce.total, injured: a.injured + s.workforce.injured }), { avail: 0, total: 0, injured: 0 });
     const hc = state.healing_capacity || {};
-    $('sum-workforce').innerHTML = `<b>${wf.avail}/${wf.total} AVAILABLE</b><div class="${wf.injured ? 'warn' : ''}">${wf.injured} injured</div><div>MED ${hc.used}/${hc.capacity} heals used</div>`;
+    $('sum-workforce').innerHTML = `<b>${wf.avail}/${wf.total} AVAILABLE</b>${meter(wf.avail, wf.total, 'ok')}<div class="${wf.injured ? 'warn' : ''}">${wf.injured} injured</div><div>MED ${hc.used}/${hc.capacity} heals used</div>${meter(hc.used, hc.capacity, hc.remaining ? '' : 'warn')}`;
     const f = comFreshness();
     const a = (state.broadcast || {}).announcement;
-    $('sum-com').innerHTML = `<b class="${f.OUTDATED + f['NOT UPDATED'] ? 'warn' : ''}">${f.CURRENT} CURRENT · ${f.STALE} STALE · ${f.OUTDATED + f['NOT UPDATED']} OUTDATED/NOT UPDATED</b><div>${a ? `Broadcast: ${esc(a.headline)}` : 'No broadcast on the wall'}</div>`;
+    const fTotal = f.CURRENT + f.STALE + f.OUTDATED + f['NOT UPDATED'];
+    const seg = (n, cls) => (fTotal && n ? `<i class="${cls}" style="width:${(n / fTotal) * 100}%"></i>` : '');
+    $('sum-com').innerHTML = `<b class="${f.OUTDATED + f['NOT UPDATED'] ? 'warn' : ''}">${f.CURRENT} CURRENT · ${f.STALE} STALE · ${f.OUTDATED + f['NOT UPDATED']} OUTDATED/NOT UPDATED</b><div class="meter stack">${seg(f.CURRENT, 'ok')}${seg(f.STALE, 'warn')}${seg(f.OUTDATED + f['NOT UPDATED'], 'bad')}</div><div>${a ? `Broadcast: ${esc(a.headline)}` : 'No broadcast on the wall'}</div>`;
     const agr = state.agr || {};
     $('sum-agr').innerHTML = `<b class="${agr.used ? 'ok' : ''}">${agr.used ? 'INTERVENTION USED' : 'INTERVENTION READY'}</b><div>${agr.round || '—'} · ${(agr.offered || []).length} cards dealt${agr.used ? ` · ${esc(agr.selected)}` : ''}</div>`;
   }
@@ -1232,6 +1369,7 @@
     const tab = document.querySelector('.subnav[data-for="events"] [data-sub="timeline"]');
     tab.classList.toggle('attn', ready > 0);
     tab.textContent = ready ? `TIMELINE (${ready})` : 'TIMELINE';
+    navBadge('timeline', ready, 'hot');
   }
 
   // -- EVENTS: pressure ------------------------------------------------------------------
@@ -1998,6 +2136,8 @@
     renderProgress();
     renderAttention();
     renderSectors();
+    renderOverviewSummary();
+    renderNavBadges();
     renderSummaries();
     renderRecent();
     if (drawerSector) renderDrawer();
@@ -2045,6 +2185,10 @@
     // 00:00 stops the clock and moves nothing; NEXT PHASE ends the round (and charges its upkeep).
     $('clock-note').textContent = `— ${timerStatus()}`;
     $('master-clock').classList.toggle('expired', state.round_clock.status === 'expired' && state.mode !== 'ENDED');
+    // the bar under the clock: how much of this round's time is left
+    const len = roundLength();
+    $('clock-bar').style.width = `${len > 0 ? Math.max(0, Math.min(100, (rc / len) * 100)) : 0}%`;
+    $('clock-bar').className = rc <= 60 ? 'bad' : '';
     // v18: the timer popover reads the same clock
     $('timer-remaining').textContent = U.mmss(rc);
     $('timer-status').textContent = timerStatus();

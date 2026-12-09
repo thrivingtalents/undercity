@@ -29,86 +29,164 @@
   Direct changes to authoritative state live one level deeper, ask for a
   reason, and are logged as ADMIN OVERRIDE events.
 -->
+<!-- Line icons for the sidebar: one sprite, drawn at 16 px in currentColor. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-overview" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1"/><rect x="9" y="9" width="5.5" height="5.5" rx="1"/></symbol>
+  <symbol id="i-fault" viewBox="0 0 16 16"><path d="M8 1.8 14.6 13.6H1.4Z"/><path d="M8 6v3.6M8 11.4v.2"/></symbol>
+  <symbol id="i-timeline" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.4"/><path d="M8 4.4V8l2.6 1.6"/></symbol>
+  <symbol id="i-pressure" viewBox="0 0 16 16"><path d="M2.2 11.6a6 6 0 1 1 11.6 0"/><path d="M8 10 10.8 5.6"/><circle cx="8" cy="10.4" r="1"/></symbol>
+  <symbol id="i-city" viewBox="0 0 16 16"><path d="M3 14.5V2"/><path d="M3 2.6h8.6l-1.8 2.8 1.8 2.8H3"/></symbol>
+  <symbol id="i-ai" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="2"/><path d="M8 .8v3M8 12.2v3M.8 8h3M12.2 8h3"/></symbol>
+  <symbol id="i-transfer" viewBox="0 0 16 16"><path d="M2 5h11M10 2l3 3-3 3"/><path d="M14 11H3M6 8l-3 3 3 3"/></symbol>
+  <symbol id="i-workers" viewBox="0 0 16 16"><circle cx="8" cy="5" r="2.8"/><path d="M2.4 14.5c.6-3 2.8-4.6 5.6-4.6s5 1.6 5.6 4.6"/></symbol>
+  <symbol id="i-com" viewBox="0 0 16 16"><circle cx="8" cy="8" r="1.4"/><path d="M5 5a4.2 4.2 0 0 0 0 6M11 5a4.2 4.2 0 0 1 0 6M2.8 2.8a7.4 7.4 0 0 0 0 10.4M13.2 2.8a7.4 7.4 0 0 1 0 10.4"/></symbol>
+  <symbol id="i-agr" viewBox="0 0 16 16"><rect x="4.4" y="1.6" width="8" height="11" rx="1"/><path d="M2.6 4.2v9.2c0 .6.4 1 1 1h6.6"/></symbol>
+  <symbol id="i-core" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.4"/><circle cx="8" cy="8" r="2.6"/></symbol>
+  <symbol id="i-override" viewBox="0 0 16 16"><path d="M2 4h7M12 4h2M2 8h2M7 8h7M2 12h8M13 12h1"/><circle cx="10.5" cy="4" r="1.5"/><circle cx="5.5" cy="8" r="1.5"/><circle cx="11.5" cy="12" r="1.5"/></symbol>
+  <symbol id="i-log" viewBox="0 0 16 16"><path d="M5.5 3.5h9M5.5 8h9M5.5 12.5h9"/><path d="M1.6 3.5h1M1.6 8h1M1.6 12.5h1"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 16 16"><path d="M8 1.6 13.6 3.6v4c0 3.4-2.4 5.8-5.6 6.8-3.2-1-5.6-3.4-5.6-6.8v-4Z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 16 16"><path d="M1.6 14.4h12.8"/><path d="M3.6 12V8.4M7 12V4M10.4 12V6.4M13.6 12V2.4"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.4"/><path d="M8 1.2v2M8 12.8v2M1.2 8h2M12.8 8h2M3.2 3.2l1.4 1.4M11.4 11.4l1.4 1.4M3.2 12.8l1.4-1.4M11.4 4.6l1.4-1.4"/></symbol>
+</svg>
+
+<!--
+  THE FACILITATOR'S COMMAND CENTRE (v16), laid out as a control panel:
+  every page is named in the sidebar, the round bar on top carries what is
+  pressed repeatedly, and each page opens with a one-line note on what it is
+  for. OVERVIEW is the default; EVENTS runs the scenario; CITY SYSTEMS
+  inspects authoritative state; SESSION REVIEW looks back — for the
+  facilitator alone. Direct changes to authoritative state ask for a reason
+  and are logged as ADMIN OVERRIDE events.
+-->
 <div class="shell" id="shell">
 
-  <header class="topbar">
-    <div class="tb-ident">
-      <h1>UNDERCITY <span class="sub">ADMIN</span></h1>
-      <span class="runid" id="run-id">—</span>
-      <span class="scenario" id="scenario-name">—</span>
-    </div>
-
-    <!-- SIMPLIFIED ROUND DISPLAY (2026-09-21): a number, and never a name.
-         What Round 3 does to the city is in the runbook, on paper — printing
-         it here puts it one screenshot away from the room. -->
-    <div class="tb-stat tb-phase">
-      <span class="label">CURRENT ROUND</span>
-      <b id="phase-name">—</b>
-      <span class="pill" id="mode-pill">—</span>
-    </div>
-
-    <div class="tb-stat tb-clock">
-      <span class="label">ROUND TIME <em id="clock-note"></em></span>
-      <!-- P0: one minute a click, right beside the clock. Admin only — no
-           participant screen carries these; the wall and the sectors show the
-           same time, read-only. -->
-      <div class="clock-row">
-        <button type="button" id="clock-minus" class="clock-step" data-clock-delta="-60" title="One minute off the round timer">−</button>
-        <b id="master-clock">--:--</b>
-        <button type="button" id="clock-plus" class="clock-step" data-clock-delta="60" title="One minute on to the round timer">+</button>
+  <!-- SIDEBAR: every destination, always visible -->
+  <aside class="side">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="5"/><path d="M9 23V14M14 23V9M19 23v-6M24 23V12"/></svg>
+      <div class="brand-text">
+        <h1>UNDERCITY</h1>
+        <span>Admin console</span>
       </div>
     </div>
 
-    <div class="tb-stat">
-      <span class="label">CORE</span>
-      <b id="core-value">—</b>
-    </div>
+    <nav class="side-nav" id="nav">
+      <div class="side-label">Control room</div>
+      <button class="nav-item on" data-go="overview"><svg class="ic"><use href="#i-overview"/></svg><span>Overview</span><i class="nb" data-nb="overview"></i></button>
 
-    <div class="tb-buttons">
-      <button id="btn-start" class="primary">START</button>
-      <button id="btn-pause">PAUSE</button>
-      <button id="btn-timer" title="Add or take time, set MM:SS, reset to the round's length — the one round timer every screen shows">TIMER ▾</button>
-      <button id="btn-prev-round" class="ghost" title="Back one round. Nothing in the city is reset or replayed — only which inject pool is armed changes, and that round's timer loads fresh.">‹ PREV ROUND</button>
-      <button id="btn-next-phase" class="primary">NEXT ROUND ›</button>
-      <button id="btn-end-phase" class="ghost" title="Stop the round timer at 00:00. The round does not change; NEXT ROUND does that.">STOP CLOCK</button>
-      <button id="btn-end-sim" class="ghost" title="End the simulation: every live timer stops and the final city state stands. Nothing is cleared, refilled or reset, and no debrief screen is launched at the room.">END SIMULATION</button>
-    </div>
+      <div class="side-label">Events</div>
+      <button class="nav-item" data-go="events:faults"><svg class="ic"><use href="#i-fault"/></svg><span>Faults</span><i class="nb" data-nb="faults"></i></button>
+      <button class="nav-item" data-go="events:timeline"><svg class="ic"><use href="#i-timeline"/></svg><span>Timeline</span><i class="nb" data-nb="timeline"></i></button>
+      <button class="nav-item" data-go="events:pressure"><svg class="ic"><use href="#i-pressure"/></svg><span>Pressure</span></button>
+      <button class="nav-item" data-go="events:city"><svg class="ic"><use href="#i-city"/></svg><span>City events</span><i class="nb" data-nb="city"></i></button>
+      <button class="nav-item" data-go="events:ai"><svg class="ic"><use href="#i-ai"/></svg><span>AI attacks</span><i class="nb" data-nb="ai"></i></button>
 
-    <div class="tb-right">
-      <div class="conn" id="conn" data-status="down">
-        <span class="dot"></span><span class="text" id="conn-text">CONNECTING</span>
+      <div class="side-label">City systems</div>
+      <button class="nav-item" data-go="systems:transfers"><svg class="ic"><use href="#i-transfer"/></svg><span>Transfers</span><i class="nb" data-nb="transfers"></i></button>
+      <button class="nav-item" data-go="systems:workforce"><svg class="ic"><use href="#i-workers"/></svg><span>Workforce · MED</span><i class="nb" data-nb="workforce"></i></button>
+      <button class="nav-item" data-go="systems:com"><svg class="ic"><use href="#i-com"/></svg><span>COM</span></button>
+      <button class="nav-item" data-go="systems:agr"><svg class="ic"><use href="#i-agr"/></svg><span>AGR</span></button>
+      <button class="nav-item" data-go="systems:core"><svg class="ic"><use href="#i-core"/></svg><span>Core</span></button>
+      <button class="nav-item nav-warn" data-go="systems:overrides"><svg class="ic"><use href="#i-override"/></svg><span>Admin overrides</span></button>
+
+      <div class="side-label">Session review</div>
+      <button class="nav-item" data-go="debrief:log"><svg class="ic"><use href="#i-log"/></svg><span>Event log</span></button>
+      <button class="nav-item" data-go="debrief:overrides"><svg class="ic"><use href="#i-shield"/></svg><span>Override log</span></button>
+      <button class="nav-item" data-go="debrief:analysis"><svg class="ic"><use href="#i-chart"/></svg><span>Analysis &amp; export</span></button>
+    </nav>
+
+    <div class="side-foot">
+      <button class="nav-item" data-go="settings"><svg class="ic"><use href="#i-settings"/></svg><span>Settings</span></button>
+      <div class="session-card">
+        <b id="scenario-name">—</b>
+        <span class="runid" id="run-id">—</span>
+        <div class="conn" id="conn" data-status="down">
+          <span class="dot"></span><span class="text" id="conn-text">CONNECTING</span>
+        </div>
       </div>
-      <span class="pill paused hidden" id="paused-pill">PAUSED</span>
-      <button id="btn-more" title="Audio, room URLs, snapshot, export, settings, dangerous actions">•••</button>
+      <button class="primary wide" id="btn-side-urls">Room addresses</button>
     </div>
-  </header>
+  </aside>
 
-  <!-- MORE menu: the things a facilitator does once a session -->
-  <div class="menu hidden" id="more">
-    <button id="btn-sound">🔊 AUDIO</button>
-    <button id="btn-urls">ROOM URLS</button>
-    <button id="btn-snapshot">SNAPSHOT</button>
-    <button id="btn-export">EXPORT LOG</button>
-    <button id="btn-settings">SETTINGS</button>
-    <button id="btn-calibrate">MAP CALIBRATION…</button>
-    <div class="menu-sep">DANGEROUS ACTIONS</div>
-    <button id="btn-reset" class="danger">RESET SESSION…</button>
-  </div>
+  <div class="main">
 
-  <!-- PRIMARY NAVIGATION: four destinations -->
-  <nav class="primary" id="nav">
-    <button data-view="overview" class="on">OVERVIEW</button>
-    <button data-view="events">EVENTS</button>
-    <button data-view="systems">CITY SYSTEMS</button>
-    <button data-view="debrief">SESSION REVIEW</button>
-    <span class="crumb hidden" id="crumb"></span>
-  </nav>
+    <!-- ROUND BAR: where the session is, and what is pressed repeatedly -->
+    <header class="topbar">
+      <!-- SIMPLIFIED ROUND DISPLAY (2026-09-21): a number, and never a name.
+           What Round 3 does to the city is in the runbook, on paper — printing
+           it here puts it one screenshot away from the room. -->
+      <div class="tb-stat tb-phase">
+        <span class="label">CURRENT ROUND</span>
+        <div class="tb-phase-row"><b id="phase-name">—</b><span class="pill" id="mode-pill">—</span></div>
+      </div>
+
+      <div class="tb-stat tb-clock">
+        <span class="label">ROUND TIME <em id="clock-note"></em></span>
+        <!-- P0: one minute a click, right beside the clock. Admin only — no
+             participant screen carries these; the wall and the sectors show the
+             same time, read-only. -->
+        <div class="clock-row">
+          <button type="button" id="clock-minus" class="clock-step" data-clock-delta="-60" title="One minute off the round timer">−</button>
+          <b id="master-clock">--:--</b>
+          <button type="button" id="clock-plus" class="clock-step" data-clock-delta="60" title="One minute on to the round timer">+</button>
+        </div>
+        <div class="meter thin"><i id="clock-bar"></i></div>
+      </div>
+
+      <div class="tb-stat tb-core">
+        <span class="label">CORE OUTPUT</span>
+        <b id="core-value">—</b>
+        <div class="meter thin"><i id="core-bar"></i></div>
+      </div>
+
+      <div class="tb-buttons">
+        <button id="btn-start" class="primary">START</button>
+        <button id="btn-pause">PAUSE</button>
+        <button id="btn-timer" title="Add or take time, set MM:SS, reset to the round's length — the one round timer every screen shows">TIMER ▾</button>
+        <span class="tb-sep"></span>
+        <button id="btn-prev-round" class="ghost" title="Back one round. Nothing in the city is reset or replayed — only which inject pool is armed changes, and that round's timer loads fresh.">‹ PREV ROUND</button>
+        <button id="btn-next-phase" class="primary">NEXT ROUND ›</button>
+        <span class="tb-sep"></span>
+        <button id="btn-end-phase" class="ghost" title="Stop the round timer at 00:00. The round does not change; NEXT ROUND does that.">STOP CLOCK</button>
+        <button id="btn-end-sim" class="ghost" title="End the simulation: every live timer stops and the final city state stands. Nothing is cleared, refilled or reset, and no debrief screen is launched at the room.">END SIMULATION</button>
+      </div>
+
+      <div class="tb-right">
+        <span class="pill paused hidden" id="paused-pill">PAUSED</span>
+        <button id="btn-more" title="Audio, room URLs, snapshot, export, settings, dangerous actions">More ▾</button>
+      </div>
+    </header>
+
+    <!-- MORE menu: the things a facilitator does once a session -->
+    <div class="menu hidden" id="more">
+      <button id="btn-sound">AUDIO</button>
+      <button id="btn-urls">ROOM URLS</button>
+      <button id="btn-snapshot">SNAPSHOT</button>
+      <button id="btn-export">EXPORT LOG</button>
+      <button id="btn-settings">SETTINGS</button>
+      <button id="btn-calibrate">MAP CALIBRATION…</button>
+      <div class="menu-sep">DANGEROUS ACTIONS</div>
+      <button id="btn-reset" class="danger">RESET SESSION…</button>
+    </div>
 
   <main class="views">
 
+    <!-- PAGE HEADER: the page's name and, in one line, what it is for -->
+    <div class="page-head">
+      <div>
+        <h2 id="page-title">Overview</h2>
+        <p id="page-desc">Where the city stands right now. Deal with Needs attention first, then keep an eye on the six sectors.</p>
+      </div>
+    </div>
+
     <!-- ================= OVERVIEW ================= -->
     <section class="view on" id="view-overview">
-      <div class="progress" id="progress"></div>
+      <div class="ov-summary" id="ov-summary"></div>
+
+      <section class="panel track-card">
+        <h3 class="card-title">Rounds <span class="hint">click a round to activate it · the orange one is live</span></h3>
+        <div class="progress" id="progress"></div>
+      </section>
 
       <div class="quick-groups">
         <!-- THE COUNCIL (2026-09-29): a discussion timer, nothing more. Brownout stays its own control beside it. -->
@@ -137,11 +215,6 @@
           <button id="btn-ai-quick" class="q-ai">AI ATTACK</button>
           <span class="ai-quick-left" id="ai-quick-left"></span>
         </div>
-        <div class="qg">
-          <span class="qg-title">COMMUNICATION</span>
-          <button data-quick="announce">ANNOUNCEMENT</button>
-          <button data-quick="alert">ALERT</button>
-        </div>
       </div>
 
       <section class="panel attention" id="attention-panel">
@@ -150,8 +223,8 @@
         <button class="ghost attn-more hidden" id="attn-more">SHOW ALL</button>
       </section>
 
-      <section class="panel grid-wrap">
-        <h2 class="col-title">SECTORS <span class="hint">real inventory · HEALTH is the authoritative value</span></h2>
+      <section class="grid-wrap">
+        <h2 class="col-title">SECTORS <span class="hint">real inventory · HEALTH is the authoritative value · the line is Health over this run</span></h2>
         <div class="sector-grid" id="sectors"></div>
       </section>
 
@@ -166,9 +239,20 @@
       <div class="bottom-row">
         <section class="panel recent">
           <h2 class="col-title">RECENT ACTIVITY <button class="ghost tiny" id="btn-expand-log">EXPAND LOG</button></h2>
-          <div class="feed" id="recent"></div>
+          <div class="feed console" id="recent"></div>
         </section>
       </div>
+
+      <!-- SAY TO THE CITY: the one-line announcement, always at hand -->
+      <section class="panel say-bar">
+        <h3 class="card-title">Send to every screen</h3>
+        <div class="row">
+          <input type="text" id="ov-say" maxlength="160" placeholder="An announcement for the whole city…" autocomplete="off">
+          <button id="ov-say-send" class="primary">ANNOUNCEMENT</button>
+          <button data-quick="announce">PRESETS…</button>
+          <button data-quick="alert">ALERT…</button>
+        </div>
+      </section>
     </section>
 
     <!-- ================= EVENTS ================= -->
@@ -586,6 +670,7 @@
       </div>
     </section>
   </main>
+  </div><!-- /.main -->
 
   <!-- SECTOR DRAWER: one level deeper -->
   <aside class="drawer hidden" id="drawer">
